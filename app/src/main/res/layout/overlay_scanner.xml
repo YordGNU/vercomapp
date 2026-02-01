@@ -1,0 +1,65 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Máscara oscura -->
+    <View
+        android:id="@+id/mask"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#80000000" />
+
+    <!-- Área de escaneo -->
+    <FrameLayout
+        android:id="@+id/scanArea"
+        android:layout_width="260dp"
+        android:layout_height="260dp"
+        android:layout_gravity="center">
+
+        <!-- Esquinas -->
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:background="#00E676"
+            android:layout_gravity="top|start" />
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:background="#00E676"
+            android:layout_gravity="top|end" />
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:background="#00E676"
+            android:layout_gravity="bottom|start" />
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:background="#00E676"
+            android:layout_gravity="bottom|end" />
+
+        <!-- Láser -->
+        <View
+            android:id="@+id/laser"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:background="#FF1744"
+            android:layout_gravity="top" />
+
+    </FrameLayout>
+
+    <!-- Texto guía -->
+    <TextView
+        android:id="@+id/txtGuide"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Alinea el código QR dentro del recuadro"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:layout_gravity="center_horizontal|bottom"
+        android:layout_marginBottom="80dp" />
+
+</FrameLayout>

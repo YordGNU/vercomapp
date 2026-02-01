@@ -1,0 +1,55 @@
+package com.geniumsoft.vercom.data.local.dao
+
+import androidx.lifecycle.LiveData
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
+import com.geniumsoft.vercom.data.local.entities.SaldoProducto
+
+@Dao
+interface SaldoProductoDao {
+
+    // Insertar o actualizar saldo de un producto
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun guardarSaldoProducto(saldo: SaldoProducto)
+
+    // Obtener último saldo de un producto en relación a la fecha de cierre
+
+
+    // Obtener todos los saldos de un producto
+    @Query("SELECT * FROM saldo_producto WHERE productoId = :productoId ORDER BY fecha DESC")
+    suspend fun obtenerHistorialProducto(productoId: Int): List<SaldoProducto>
+
+    // Obtener todos los saldos registrados (para reportes globales)
+    @Query("SELECT * FROM saldo_producto ORDER BY fecha DESC")
+    suspend fun obtenerTodosLosSaldos(): List<SaldoProducto>
+
+    @Query("""
+    SELECT * FROM saldo_producto
+    WHERE productoId = :productoId
+    ORDER BY fecha DESC
+    LIMIT 1""")
+    suspend fun obtenerUltimoSaldoPorProducto(productoId: Int): SaldoProducto?
+
+    @Transaction
+    @Query("SELECT * FROM saldo_producto WHERE fecha >= :fechaCierre  AND fecha <= :fechaCierre ORDER BY fecha DESC")
+    fun obtenerSaldoProductosPorFecha(fechaCierre: Long): LiveData<List<SaldoProducto>>
+
+    @Query("""
+    SELECT * FROM saldo_producto
+    WHERE productoId = :productoId
+    AND fecha <= :fechaCierre
+    ORDER BY fecha DESC
+    LIMIT 1
+    """)
+    suspend fun obtenerUltimoSaldoAntesDeFecha(
+        productoId: Int,
+        fechaCierre: Long
+    ): SaldoProducto?
+
+    @Query("SELECT IFNULL(SUM(saldoInicial), 0) FROM saldo_producto")
+    suspend fun obtenerSumaSaldoInicial(): Double
+}

@@ -1,0 +1,8 @@
+package com.geniumsoft.vercom.domain.models
+
+data class DetalleProductoResumen(
+    val productoNombre: String,
+    val productoSKU:String,
+    val cantidad: Double,
+    val importe: Double
+)
