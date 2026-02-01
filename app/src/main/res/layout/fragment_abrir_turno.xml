@@ -1,0 +1,56 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Usuario -->
+    <TextView
+        android:id="@+id/tvUsuario"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Operador: "
+        android:textStyle="bold"/>
+
+    <!-- Fecha apertura -->
+    <TextView
+        android:id="@+id/tvFechaApertura"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Fecha: "/>
+
+    <!-- Saldo inicial -->
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Input.Outlined.Rounded"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Saldo inicial">
+        <com.google.android.material.textfield.TextInputEditText
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/etSaldoInicial"
+            android:inputType="numberDecimal"/>
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Observaciones -->
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Input.Outlined.Rounded"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Observaciones">
+        <com.google.android.material.textfield.TextInputEditText
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/etObservaciones"
+            android:inputType="text"/>
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Botón abrir turno -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAbrirTurno"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Abrir turno"
+        style="@style/Widget.Material3.Button.IconButton.Filled"/>
+</LinearLayout>

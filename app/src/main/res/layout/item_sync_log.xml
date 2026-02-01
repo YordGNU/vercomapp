@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:gravity="center_vertical">
+
+        <!-- Contenedor del Icono de Estado -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/statusIconContainer"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:cardBackgroundColor="?attr/colorTertiaryContainer">
+
+            <ImageView
+                android:id="@+id/ivSyncStatus"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_sync_ok"
+                app:tint="?attr/colorOnTertiaryContainer" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Información del Evento -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="16dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvSyncTitle"
+                style="?attr/textAppearanceTitleMedium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Sincronización Exitosa"
+
+                tools:text="Sincronización Exitosa" />
+
+            <TextView
+                android:id="@+id/tvMensajeLog"
+                style="?attr/textAppearanceBodySmall"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="producto sincronizado"
+                tools:text="producto sincronizado" />
+
+            <TextView
+                android:id="@+id/tvSyncTime"
+                style="?attr/textAppearanceBodySmall"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="24 Oct 2023 - 15:45"
+                tools:text="24 Oct 2023 - 15:45" />
+
+        </LinearLayout>
+
+        <!-- Indicador opcional -->
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_sync"
+            android:alpha="0.3"
+            app:tint="?attr/colorOnSurface" />
+
+    </LinearLayout>
+
+    <!-- Divisor sutil entre items -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginHorizontal="12dp"
+        android:background="?attr/colorOutlineVariant"
+        android:alpha="0.5" />
+
+</LinearLayout>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="120dp"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="?attr/colorSurface"
+    app:cardBackgroundColor="?attr/colorSurface">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?attr/colorSurface">
+        <!-- BADGE ESTADO (icono sync) -->
+
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imgProducto"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@drawable/avatar_14"
+            android:scaleType="centerCrop"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.0"
+            app:layout_constraintWidth_percent="0.25"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.None" />
+
+        <!-- BOTÓN MENÚ -->
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/badgeEstado"
+            style="@style/Widget.Material3.Button.Icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_margin="8dp"
+            android:layout_marginStart="268dp"
+            android:layout_marginTop="64dp"
+            android:background="@drawable/bg_badge_circle"
+            android:padding="4dp"
+            android:src="@drawable/ic_sync"
+            app:layout_constraintStart_toStartOf="@id/imgProducto"
+            app:layout_constraintTop_toTopOf="@id/imgProducto"
+            app:tint="?attr/colorPrimary" />
+
+        <!-- NOMBRE -->
+
+        <!-- CÓDIGO -->
+        <ImageButton
+            android:id="@+id/btnMenu"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_margin="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_more_vert"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/txtNombre"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:text="Reloj Premium"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+            app:layout_constraintEnd_toStartOf="@id/btnMenu"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toEndOf="@id/imgProducto"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/txtCodigo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="SMNS3TRSD"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            app:layout_constraintStart_toStartOf="@id/txtNombre"
+            app:layout_constraintTop_toBottomOf="@id/txtNombre" />
+
+        <!-- PRECIO -->
+        <TextView
+            android:id="@+id/txtPrecio"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Precio: $299.00"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            app:layout_constraintStart_toStartOf="@id/txtNombre"
+            app:layout_constraintTop_toBottomOf="@id/txtCodigo" />
+        <!-- Costo -->
+
+        <!-- STOCK -->
+
+        <TextView
+            android:id="@+id/txtCosto"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Costo: $150.00"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            app:layout_constraintStart_toStartOf="@id/txtPrecio"
+            app:layout_constraintTop_toBottomOf="@+id/txtPrecio" />
+
+        <TextView
+            android:id="@+id/txtStock"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Stock: 45 unidades"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            app:layout_constraintStart_toStartOf="@id/txtCosto"
+            app:layout_constraintTop_toBottomOf="@+id/txtCosto" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipEstado"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sincronizado"
+            android:textSize="8sp"
+            app:chipBackgroundColor="@color/success_container"
+            app:chipCornerRadius="24dp"
+            app:chipIcon="@drawable/ic_sync_ok"
+            app:chipIconTint="@color/success"
+            app:chipStrokeWidth="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="@+id/btnMenu"
+            app:layout_constraintHorizontal_bias="1.0"
+            app:layout_constraintStart_toEndOf="@+id/imgProducto"
+            app:layout_constraintTop_toBottomOf="@+id/txtStock"
+            app:layout_constraintVertical_bias="1.0" />
+        <!-- CHIP ESTADO -->
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mobile_navigation"
+    app:startDestination="@+id/nav_home">
+    <fragment
+        android:id="@+id/nav_home"
+        android:name="com.geniumsoft.vercom.ui.home.HomeFragment"
+        android:label="@string/Dashboard"
+        tools:layout="@layout/fragment_home" >
+        <action
+            android:id="@+id/action_nav_home_to_historiaCierresFragment"
+            app:destination="@id/historialCierreFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_productos"
+        android:name="com.geniumsoft.vercom.ui.features.productos.ProductosFragment"
+        android:label="@string/Inventario"
+        tools:layout="@layout/fragment_productos" >
+        <action
+            android:id="@+id/action_nav_productos_to_detalleProducto"
+            app:destination="@id/detalleProducto" />
+        <action
+            android:id="@+id/action_nav_productos_to_agregarProducto"
+            app:destination="@id/agregarProducto" />
+    </fragment>
+    <fragment
+        android:id="@+id/agregarProducto"
+        android:name="com.geniumsoft.vercom.ui.features.productos.AgregarProductoFragment"
+        android:label="@string/agregar_producto"
+        tools:layout="@layout/fragment_agregar_producto" >
+        <action
+            android:id="@+id/action_agregarProducto_to_nav_productos"
+            app:destination="@id/nav_productos" />
+        <action
+            android:id="@+id/action_agregarProducto_to_zxing_barcode_scanner"
+            app:destination="@id/zxing_barcode_scanner" />
+    </fragment>
+    <fragment
+        android:id="@+id/detalleProducto"
+        android:name="com.geniumsoft.vercom.ui.features.productos.DetalleProductoFragment"
+        android:label="@string/detalle_producto"
+        tools:layout="@layout/fragment_detalle_producto" >
+        <action
+            android:id="@+id/action_detalleProducto_to_nav_productos"
+            app:destination="@id/nav_productos" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_operaciones"
+        android:name="com.geniumsoft.vercom.ui.features.operaciones.OperacionFragment"
+        android:label="@string/Operaciones"
+        tools:layout="@layout/fragment_operaciones" >
+        <action
+            android:id="@+id/action_nav_operaciones_to_agregarOperacion"
+            app:destination="@id/agregarOperacion" />
+        <action
+            android:id="@+id/action_nav_operaciones_to_detallesOperacion"
+            app:destination="@id/detallesOperacion" />
+        <action
+            android:id="@+id/action_nav_operaciones_to_cerrarTurnoFragment"
+            app:destination="@id/cerrarTurnoFragment" />
+        <action
+            android:id="@+id/action_nav_operaciones_to_turnoFragment"
+            app:destination="@id/turnoFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/agregarOperacion"
+        android:name="com.geniumsoft.vercom.ui.features.operaciones.AgregarOperacionFragment"
+        android:label="@string/agregar_operacion"
+        tools:layout="@layout/fragment_agregar_operacion" >
+        <action
+            android:id="@+id/action_agregarOperacion_to_nav_operaciones"
+            app:destination="@id/nav_operaciones" />
+        <action
+            android:id="@+id/action_agregarOperacion_to_zxing_barcode_scanner"
+            app:destination="@id/zxing_barcode_scanner" />
+    </fragment>
+    <fragment
+        android:id="@+id/detallesOperacion"
+        android:name="com.geniumsoft.vercom.ui.features.operaciones.DetalleOperacionFragment"
+        android:label="@string/detalle_operacion"
+        tools:layout="@layout/fragment_detalle_operacion" >
+        <action
+            android:id="@+id/action_detallesOperacion_to_nav_operaciones"
+            app:destination="@id/nav_operaciones" />
+        <action
+            android:id="@+id/action_detallesOperacion_to_nav_reportes"
+            app:destination="@id/nav_reportes" />
+    </fragment>
+    <fragment
+        android:id="@+id/zxing_barcode_scanner"
+        android:name="com.geniumsoft.vercom.ui.features.scanner.ScannerQRFragment"
+        android:label="@string/Scanner"
+        tools:layout="@layout/fragment_scanner" >
+        <action
+            android:id="@+id/action_zxing_barcode_scanner_to_agregarProducto"
+            app:destination="@id/agregarProducto" />
+        <action
+            android:id="@+id/action_zxing_barcode_scanner_to_agregarOperacion"
+            app:destination="@id/agregarOperacion" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_reportes"
+        android:name="com.geniumsoft.vercom.ui.features.reporte.ReporteFragment"
+        android:label="@string/Reporte"
+        tools:layout="@layout/fragment_reporte" >
+        <action
+            android:id="@+id/action_nav_reportes_to_detallesOperacion"
+            app:destination="@id/detallesOperacion" />
+    </fragment>
+    <fragment
+        android:id="@+id/nav_ajustes"
+        android:name="com.geniumsoft.vercom.ui.features.ajustes.AjustesFragment"
+        android:label="@string/Ajustes"
+        tools:layout="@layout/fragment_settings" />
+    <fragment
+        android:id="@+id/cerrarTurnoFragment"
+        android:name="com.geniumsoft.vercom.ui.features.cierre.CerrarTurnoFragment"
+        android:label="Cerrar Turno"
+        tools:layout="@layout/fragment_cerrar_turno" >
+        <action
+            android:id="@+id/action_cerrarTurnoFragment_to_nav_operaciones"
+            app:destination="@id/nav_operaciones" />
+    </fragment>
+    <fragment
+        android:id="@+id/turnoFragment"
+        android:name="com.geniumsoft.vercom.ui.features.turno.TurnoFragment"
+        android:label="TurnoFragment"
+        tools:layout="@layout/fragment_abrir_turno">
+        <action
+            android:id="@+id/action_turnoFragment_to_nav_operaciones"
+            app:destination="@id/nav_operaciones" />
+    </fragment>
+    <fragment
+        android:id="@+id/historialCierreFragment"
+        android:name="com.geniumsoft.vercom.ui.features.cierre.HistorialCierreFragment"
+        android:label="Historial de cierre"
+        tools:layout="@layout/fragment_historial_cierre">
+        <action
+            android:id="@+id/action_historiaCierresFragment_to_nav_home"
+            app:destination="@id/nav_home" />
+        <action
+            android:id="@+id/action_historiaCierresFragment_to_detalleHistorialCierreFragment"
+            app:destination="@id/detalleHistorialCierreFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/detalleHistorialCierreFragment"
+        tools:layout="@layout/fragment_detalle_historial_cierre"
+        android:name="com.geniumsoft.vercom.ui.features.cierre.DetalleHistorialCierreFragment"
+        android:label="Detalles de cierre">
+        <action
+            android:id="@+id/action_detalleHistorialCierreFragment_to_historiaCierresFragment"
+            app:destination="@id/historialCierreFragment" />
+    </fragment>
+</navigation>

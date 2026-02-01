@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string-array name="tipos_operacion">
+        <item>ENTRADA</item>
+        <item>VENTA</item>
+        <item>DEVOLUCION</item>
+        <item>MERMA</item>
+    </string-array>
+
+    <string-array name="categorias">
+        <item>I</item>
+        <item>D</item>
+    </string-array>
+</resources>

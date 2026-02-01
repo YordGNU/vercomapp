@@ -1,0 +1,98 @@
+package com.geniumsoft.vercom.di
+
+import com.geniumsoft.vercom.data.local.AppDatabase
+import com.geniumsoft.vercom.data.local.dao.AuditoriaDao
+import com.geniumsoft.vercom.data.local.dao.OperacionDao
+import com.geniumsoft.vercom.data.local.dao.OperacionDetalleDao
+import com.geniumsoft.vercom.data.local.dao.ProductoDao
+import com.geniumsoft.vercom.data.local.dao.SaldoProductoDao
+import com.geniumsoft.vercom.data.local.dao.SaldoTurnoDao
+import com.geniumsoft.vercom.data.local.dao.SyncLogDao
+import com.geniumsoft.vercom.data.local.dao.TurnoDao
+import com.geniumsoft.vercom.data.remote.api.OperacionApiService
+import com.geniumsoft.vercom.data.remote.api.ProductoApiService
+import com.geniumsoft.vercom.data.repository.interfaces.AuditoriaRepository
+import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
+import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
+import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
+import com.geniumsoft.vercom.data.repository.interfaces.SaldoTurnoRepository
+import com.geniumsoft.vercom.data.repository.interfaces.SyncLogRepository
+import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object RepositoryModule {
+    @Provides
+    @Singleton
+    fun provideProductosRepository(
+        productoDao: ProductoDao,
+        syncLogDao: SyncLogDao,
+        apiService: ProductoApiService
+    ): ProductoRepository =
+        ProductoRepository(productoDao, syncLogDao, apiService)
+
+    @Provides
+    @Singleton
+    fun provideAuditoriaRepository(
+        auditoriaDao: AuditoriaDao
+    ): AuditoriaRepository =
+        AuditoriaRepository(auditoriaDao)
+
+    @Provides
+    @Singleton
+    fun provideTurnoRepository(
+        turnoDao: TurnoDao
+    ): TurnoRepository =
+        TurnoRepository(turnoDao)
+
+    @Provides
+    @Singleton
+    fun provideSaldoTurnoRepository(
+        saldoTurnoDao: SaldoTurnoDao
+    ): SaldoTurnoRepository =
+        SaldoTurnoRepository(saldoTurnoDao)
+
+    @Provides
+    @Singleton
+    fun provideSaldoProductoRepository(
+        saldoProductoDao: SaldoProductoDao
+    ): SaldoProductoRepository =
+        SaldoProductoRepository(saldoProductoDao)
+
+    @Provides
+    @Singleton
+    fun provideOperacionesRepository(
+        db: AppDatabase,
+        operacionDao: OperacionDao,
+        productoDao: ProductoDao,
+        turnoDao: TurnoDao,
+        operacionDetalleDao: OperacionDetalleDao,
+        syncLogDao: SyncLogDao,
+        apiService: OperacionApiService,
+        auditoriaRepository: AuditoriaRepository
+    ): OperacionRepository =
+        OperacionRepository(
+            db,
+            operacionDao,
+            productoDao,
+            turnoDao,
+            operacionDetalleDao,
+            syncLogDao,
+            apiService,
+            auditoriaRepository
+        )
+
+    @Provides
+    @Singleton
+    fun provideSyncLogRepository(
+        syncLogDao: SyncLogDao
+    ): SyncLogRepository =
+        SyncLogRepository(syncLogDao)
+
+
+}
