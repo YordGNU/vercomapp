@@ -125,13 +125,7 @@ class DetalleOperacionFragment : Fragment() {
 
     private fun observarViewModel() {
         viewModel.estaCerrada.observe(viewLifecycleOwner){ cerrada ->
-            if(cerrada){
-              binding.OperacionDetalleContainer.isEnabled = false
-              binding.layoutResumen.isEnabled = false
-            }else{
-                binding.OperacionDetalleContainer.isEnabled = true
-                binding.layoutResumen.isEnabled = true
-            }
+          configurarUI(cerrada)
         }
 
         // Datos generales de la operación
@@ -163,6 +157,23 @@ class DetalleOperacionFragment : Fragment() {
 
         // Notificaciones (SweetAlert o tu NotificationHelper)
         configurarNotificaciones()
+    }
+    private fun configurarUI(turnoCerrado: Boolean) {
+        if (turnoCerrado) {
+            // 🔹 Deshabilitar botones
+            binding.btnGuardarOperacion.isEnabled = false
+            binding.btnDelete.isEnabled = false
+            // 🔹 Deshabilitar edición en campos
+            binding.rvProductsDetail.isEnabled = false
+            // 🔹 Aplicar color gris a todo el contenido
+            binding.root.alpha = 0.5f
+        } else {
+            // 🔹 Habilitar normalmente
+            binding.btnGuardarOperacion.isEnabled = true
+            binding.btnDelete.isEnabled = true
+            binding.rvProductsDetail.isEnabled = true
+            binding.root.alpha = 1f
+        }
     }
 
     private fun configurarNotificaciones() {
@@ -276,6 +287,14 @@ class DetalleOperacionFragment : Fragment() {
                 if(viewModel.operacion.value?.tipoOperacionId == 2){
                     binding.swTanfer.isEnabled = true
                 }
+                if(viewModel.estaCerrada.value == true){
+                    binding.btnMas.isEnabled = false
+                    binding.btnMenos.isEnabled = false
+                    binding.btnEliminar.isEnabled = false
+                    binding.swTanfer.isEnabled = false
+                    binding.txtCantidad.isEnabled = false
+                }
+
                 if(detalle.metodoPago == true){
                     binding.swTanfer.isChecked = true
                 }
