@@ -3,16 +3,16 @@ package com.geniumsoft.vercom.ui.features.cierre.adapter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.domain.models.DetalleProductoResumen
-import com.geniumsoft.vercom.domain.models.ResumenOperacion
-import kotlin.collections.forEach
+import com.geniumsoft.vercom.domain.models.ResumenPago
 
-class ResumenOperacionesAdapter(
-    val items: MutableList<ResumenOperacion>
+class ResumenPagoAdapter(
+    private val items: MutableList<ResumenPago>
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     companion object {
@@ -35,18 +35,6 @@ class ResumenOperacionesAdapter(
         throw IllegalStateException("Invalid position $position")
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return if (viewType == TYPE_HEADER) {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.item_header_operacion, parent, false)
-            HeaderViewHolder(view)
-        } else {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.item_detalle_cierre_operacion_producto, parent, false)
-            ChildViewHolder(view)
-        }
-    }
-
     override fun getItemCount(): Int {
         var count = items.size
         items.forEach { resumen ->
@@ -55,11 +43,22 @@ class ResumenOperacionesAdapter(
         return count
     }
 
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType == ResumenPagoAdapter.TYPE_HEADER) {
+            val view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_header_pago, parent, false)
+            HeaderViewHolder(view)
+        } else {
+            val view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_detalle_pago_producto, parent, false)
+            ChildViewHolder(view)
+        }
+    }
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         var count = 0
         items.forEachIndexed { index, resumen ->
             if (position == count) {
-                (holder as HeaderViewHolder).bind(resumen) {
+                (holder as ResumenPagoAdapter.HeaderViewHolder).bind(resumen) {
                     resumen.expanded = !resumen.expanded
                     notifyDataSetChanged()
                 }
@@ -69,7 +68,7 @@ class ResumenOperacionesAdapter(
             if (resumen.expanded) {
                 resumen.detalles.forEach { detalle ->
                     if (position == count) {
-                        (holder as ChildViewHolder).bind(detalle)
+                        (holder as ResumenPagoAdapter.ChildViewHolder).bind(detalle)
                         return
                     }
                     count++
@@ -79,24 +78,22 @@ class ResumenOperacionesAdapter(
     }
 
     class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tvTipoOperacion: TextView = itemView.findViewById(R.id.tvTipoOperacion)
+        private val tvTipoPago: TextView = itemView.findViewById(R.id.tvTipoPago)
         private val tvTotalCantidad: TextView = itemView.findViewById(R.id.tvTotalCantidad)
         private val tvTotalImporte: TextView = itemView.findViewById(R.id.tvTotalImporte)
+        private val icArrow: ImageView = itemView.findViewById(R.id.icArrow)
 
-        fun bind(resumen: ResumenOperacion, onClick: () -> Unit) {
-            val tipo = when (resumen.tipoOperacion) {
-                1 -> "ENTRADA"
-                2 -> "VENTA"
-                3 -> "DEVOLUCIÓN"
-                4 -> "MERMA"
-                else -> "OTRO"
-            }
-
+        fun bind(resumen: ResumenPago, onClick: () -> Unit) {
             var contador = " "
             if(resumen.detalles.isNotEmpty()){ contador = "+(${resumen.detalles.size}) "}
-            tvTipoOperacion.text = tipo
+            tvTipoPago.text = resumen.metodo_pago
             tvTotalCantidad.text = contador
             tvTotalImporte.text = "IMP: ${Utils.formatCurrency(resumen.totalImporte)}"
+
+            // 🔹 Animación de flecha
+            val rotation = if (resumen.expanded) 180f else 0f
+            icArrow.animate().rotation(rotation).setDuration(200).start()
+
             itemView.setOnClickListener { onClick() }
         }
     }
@@ -110,8 +107,8 @@ class ResumenOperacionesAdapter(
         fun bind(detalle: DetalleProductoResumen) {
             tvProductoNombre.text = detalle.productoNombre
             tvProductoSKU.text = detalle.productoSKU
-            tvCantidad.text = "CANT: ${ detalle.cantidad}"
-            tvImporte.text = "IMP: ${detalle.importe}"
+            tvCantidad.text = "CANT: ${detalle.cantidad}"
+            tvImporte.text = "IMP: ${Utils.formatCurrency(detalle.importe)}"
         }
     }
 }

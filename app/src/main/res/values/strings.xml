@@ -132,4 +132,12 @@
         "For example, position the FAB to one side of stream of a cards so the FAB won’t interfere "
         "when a user tries to pick up one of cards.\n\n"
     </string>
+    <string name="saldo_inicial">SALDO INICIAL</string>
+    <string name="saldo_final">SALDO FINAL</string>
+    <string name="observaciones">Observaciones</string>
+    <string name="resumen_por_operaciones">Resumen por operaciones</string>
+    <string name="Cancelar">Cancelar</string>
+    <string name="cerrar_turno">Cerrar turno</string>
+    <string name="saldo_por_producto">Saldo por producto</string>
+    <string name="resumen_por_metodo_de_pago">Resumen por metodo de pago</string>
 </resources>

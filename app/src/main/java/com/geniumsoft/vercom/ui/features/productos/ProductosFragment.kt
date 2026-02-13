@@ -320,10 +320,10 @@ class ProductosFragment : Fragment() {
 
             // Nombre, código, precio, stock
             holder.tvNombre.text = producto.nombre
-            holder.tvCodigo.text = producto.codigo
-            holder.tvPrecio.text = "Precio: $${producto.precio}"
-            holder.tvCosto.text = "Costo: $${producto.costo}"
-            holder.tvStock.text = "Stock: ${producto.stock}"
+            holder.tvCodigo.text = "SKU: ${producto.codigo}"
+            holder.tvPrecio.text = "PRECIO: ${Utils.formatCurrency(producto.precio)}"
+            holder.tvCosto.text = "COSTO: ${Utils.formatCurrency(producto.costo)}"
+            holder.tvStock.text = "STOCK: ${producto.stock}"
 
             if (producto.imagenUri != null) {
                 holder.imgProducto.setImageBitmap(Utils.decodeBitmapCorrigiendoOrientacion(producto.imagenUri))

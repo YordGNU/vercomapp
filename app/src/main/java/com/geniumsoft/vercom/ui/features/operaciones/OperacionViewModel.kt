@@ -103,6 +103,8 @@ class OperacionViewModel @Inject constructor(
             }
             // Entrada (1) no requiere validación
             // 🔹 Crear detalle
+            val mpago = null
+            if(tipoOperacionId == 2) { mpago == false }
             val detalle = OperacionDetalle(
                 operacionId = 0, // se asigna al guardar
                 productoId = producto.idLocal,
@@ -112,7 +114,7 @@ class OperacionViewModel @Inject constructor(
                 precioUnitario = producto.precio,
                 costoUnitario = producto.costo * cantidad,
                 importe = cantidad * producto.precio,
-                metodoPago = if(tipoOperacionId == 2) false else null,
+                metodoPago = mpago,
                 permiteDecimales = producto.permiteDecimales,
                 productoSKU = producto.codigo.uppercase(),
                 metaDescripcion = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(
@@ -351,15 +353,15 @@ class OperacionViewModel @Inject constructor(
             val operacion = repository.obtenerOperacionPorId(opId)
             val detalles = repository.obtenerDetallesPorOperacion(opId)
             var cerrada = false
-            if(operacion != null){
-                val turnoC = repoTurno.obtenerUltimoTurnoCerrado()
-                operacion.fecha?.let {
-                    if (it <= turnoC?.saldoFinalFecha) {
+            val turnoC = repoTurno.obtenerUltimoTurnoCerrado()
+
+            withContext(Dispatchers.Main) {
+                operacion?.fecha?.let {
+                    if(turnoC != null)
+                    if (it <= turnoC.saldoFinalFecha) {
                         cerrada = true
                     }
                 }
-            }
-            withContext(Dispatchers.Main) {
                 _operacion.value = operacion
                 _productos.value = detalles
                 _operacion_cerrada.postValue(cerrada)

@@ -6,12 +6,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.navigation.fragment.navArgs
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.databinding.FragmentDetalleHistorialCierreBinding
 import com.geniumsoft.vercom.ui.features.cierre.adapter.MovimientosInventarioAdapter
-import com.geniumsoft.vercom.ui.features.cierre.adapter.ResumenOperacionesAdapter
+import com.geniumsoft.vercom.ui.features.cierre.adapter.ResumenTOperacionAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -24,7 +21,7 @@ class DetalleHistorialCierreFragment : Fragment() {
 
     private val viewModel: DetalleHistorialCierreViewModel by viewModels()
 
-    private lateinit var operacionesAdapter: ResumenOperacionesAdapter
+    private lateinit var operacionesAdapter: ResumenTOperacionAdapter
     private lateinit var inventarioAdapter: MovimientosInventarioAdapter
 
     override fun onCreateView(
@@ -34,7 +31,7 @@ class DetalleHistorialCierreFragment : Fragment() {
         _binding = FragmentDetalleHistorialCierreBinding.inflate(inflater, container, false)
 
         // 🔹 Usar tu adapter ya creado
-        operacionesAdapter = ResumenOperacionesAdapter(mutableListOf())
+        operacionesAdapter = ResumenTOperacionAdapter(mutableListOf())
         inventarioAdapter = MovimientosInventarioAdapter()
 
         binding.recyclerOperaciones.adapter = operacionesAdapter

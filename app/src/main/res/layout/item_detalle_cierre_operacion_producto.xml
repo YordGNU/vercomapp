@@ -25,6 +25,7 @@
                 android:id="@+id/tvProductoSKU"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
                 android:layout_weight="1" />
         </LinearLayout>
 

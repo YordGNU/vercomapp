@@ -29,12 +29,12 @@
 
                 <!-- Entrada -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardEntrada"
+                    android:id="@+id/cardTurno"
                     android:layout_width="0dp"
                     android:layout_height="160dp"
                     android:layout_columnWeight="1"
                     android:layout_margin="8dp"
-                    app:cardBackgroundColor="#F0E6FF"
+                    app:cardBackgroundColor="#E0F7FA"
                     app:cardCornerRadius="28dp"
                     app:cardElevation="0dp">
 
@@ -44,10 +44,41 @@
                         android:padding="20dp">
 
                         <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:src="@drawable/ic_open"
+                            app:tint="#00BCD4" />
+
+                        <TextView
+                            style="?attr/textAppearanceTitleMedium"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentBottom="true"
+                            android:text="Abrir Turno"
+                            android:textColor="#00BCD4" />
+                    </RelativeLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardEntrada"
+                    android:layout_width="0dp"
+                    android:layout_height="160dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="8dp"
+                    app:cardBackgroundColor="#E3F2FD"
+                    app:cardCornerRadius="28dp"
+                    app:cardElevation="0dp">
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="20dp">
+
+                        <ImageView
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:src="@drawable/ic_inbox"
-                            app:tint="#6750A4" />
+                            app:tint="#3F51B5" />
 
                         <TextView
                             style="?attr/textAppearanceTitleMedium"
@@ -55,7 +86,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentBottom="true"
                             android:text="Entrada"
-                            android:textColor="#6750A4" />
+                            android:textColor="#3F51B5" />
 
                     </RelativeLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -67,7 +98,7 @@
                     android:layout_height="160dp"
                     android:layout_columnWeight="1"
                     android:layout_margin="8dp"
-                    app:cardBackgroundColor="#E0E7FF"
+                    app:cardBackgroundColor="#E0F2F1"
                     app:cardCornerRadius="28dp"
                     app:cardElevation="0dp">
 
@@ -77,10 +108,10 @@
                         android:padding="20dp">
 
                         <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:src="@drawable/ic_shopping_cart"
-                            app:tint="#3F51B5" />
+                            app:tint="#009688" />
 
                         <TextView
                             style="?attr/textAppearanceTitleMedium"
@@ -88,7 +119,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentBottom="true"
                             android:text="Venta"
-                            android:textColor="#3F51B5" />
+                            android:textColor="#009688" />
 
                     </RelativeLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -100,7 +131,7 @@
                     android:layout_height="160dp"
                     android:layout_columnWeight="1"
                     android:layout_margin="8dp"
-                    app:cardBackgroundColor="#FFE4E8"
+                    app:cardBackgroundColor="#F9FBE7"
                     app:cardCornerRadius="28dp"
                     app:cardElevation="0dp">
 
@@ -110,10 +141,10 @@
                         android:padding="20dp">
 
                         <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:src="@drawable/ic_arrow_back"
-                            app:tint="#B3261E" />
+                            app:tint="#FF9800" />
 
                         <TextView
                             style="?attr/textAppearanceTitleMedium"
@@ -121,7 +152,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentBottom="true"
                             android:text="Devolución"
-                            android:textColor="#B3261E" />
+                            android:textColor="#FF9800" />
 
                     </RelativeLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -133,7 +164,7 @@
                     android:layout_height="160dp"
                     android:layout_columnWeight="1"
                     android:layout_margin="8dp"
-                    app:cardBackgroundColor="#E6E1E5"
+                    app:cardBackgroundColor="#E8EAF6"
                     app:cardCornerRadius="28dp"
                     app:cardElevation="0dp">
 
@@ -143,10 +174,10 @@
                         android:padding="20dp">
 
                         <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:src="@drawable/ic_file_download"
-                            app:tint="#49454F" />
+                            app:tint="#673AB7" />
 
                         <TextView
                             style="?attr/textAppearanceTitleMedium"
@@ -154,19 +185,18 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentBottom="true"
                             android:text="Merma"
-                            android:textColor="#49454F" />
+                            android:textColor="#673AB7" />
 
                     </RelativeLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- CIERRE -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardCierre"
                     android:layout_width="0dp"
                     android:layout_height="160dp"
                     android:layout_columnWeight="1"
                     android:layout_margin="8dp"
-                    app:cardBackgroundColor="#E6E1E5"
+                    app:cardBackgroundColor="#FFEBEE"
                     app:cardCornerRadius="28dp"
                     app:cardElevation="0dp">
 
@@ -176,10 +206,10 @@
                         android:padding="20dp">
 
                         <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:src="@drawable/ic_file_download"
-                            app:tint="#49454F" />
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:src="@drawable/ic_cierre"
+                            app:tint="#F44336" />
 
                         <TextView
                             style="?attr/textAppearanceTitleMedium"
@@ -187,41 +217,13 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentBottom="true"
                             android:text="Cierre"
-                            android:textColor="#49454F" />
+                            android:textColor="#F44336" />
 
                     </RelativeLayout>
                 </com.google.android.material.card.MaterialCardView>
+
+                <!-- CIERRE -->
                 <!-- ARBIR TURNO -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardTurno"
-                    android:layout_width="0dp"
-                    android:layout_height="160dp"
-                    android:layout_columnWeight="1"
-                    android:layout_margin="8dp"
-                    app:cardBackgroundColor="#E6E1E5"
-                    app:cardCornerRadius="28dp"
-                    app:cardElevation="0dp">
-
-                    <RelativeLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:padding="20dp">
-
-                        <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:src="@drawable/ic_open"
-                            app:tint="#49454F" />
-
-                        <TextView
-                            style="?attr/textAppearanceTitleMedium"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_alignParentBottom="true"
-                            android:text="Abrir Turno"
-                            android:textColor="#49454F" />
-                    </RelativeLayout>
-                </com.google.android.material.card.MaterialCardView>
             </GridLayout>
 
             <!-- Cabecera de Resumen -->

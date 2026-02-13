@@ -74,6 +74,8 @@ class TurnoViewModel @Inject constructor(
                     dispositivo = Build.MODEL,
                     versionApp = BuildConfig.VERSION_NAME
                 )
+
+
                 turnoRepository.abrirTurno(nuevoTurno)
                 notificationManager.mostrar("Turno abierto correctamente", TipoNotificacion.SUCCESS)
 

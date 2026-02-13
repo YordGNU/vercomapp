@@ -16,11 +16,12 @@ class MovimientosInventarioAdapter :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: SaldoProductoUI) {
-            binding.txtNombreProducto.text = "(${item.codigo}) ${item.nombre}"
-            binding.txtCantInicial.text = "Cant. Inicial: ${item.cantidadInicial}"
-            binding.txtSaldoInicial.text = "Importe: ${Utils.formatCurrency(item.saldoInicial)}"
-            binding.txtCantFinal.text = "Cant. Final: ${item.cantidadFinal}"
-            binding.txtSaldoFinal.text = "Importe: ${Utils.formatCurrency(item.saldoFinal)}"
+            binding.txtNombreProducto.text =  item.nombre
+            binding.txtCodigoProducto.text =  "SKU: ${item.codigo}"
+            binding.txtCantInicial.text = "CANT: ${item.cantidadInicial}"
+            binding.txtSaldoInicial.text = "IMP: ${Utils.formatCurrency(item.saldoInicial)}"
+            binding.txtCantFinal.text = "CANT: ${item.cantidadFinal}"
+            binding.txtSaldoFinal.text = "IMP: ${Utils.formatCurrency(item.saldoFinal)}"
         }
     }
 

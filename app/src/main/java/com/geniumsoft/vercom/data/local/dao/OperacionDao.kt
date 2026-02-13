@@ -146,5 +146,21 @@ interface OperacionDao {
         categoria: String?
     ): List<OperacionConDetalles>
 
+    @Transaction
+    @Query("""
+    SELECT DISTINCT o.*
+    FROM operaciones o
+    INNER JOIN operacion_detalles d ON d.operacionId = o.id
+    INNER JOIN productos p ON p.idLocal = d.productoId
+    WHERE o.fecha BETWEEN :fechaInicio AND :fechaFin
+    AND tipoOperacionId == 2
+    AND (:categoria IS NULL OR p.categoria = :categoria)
+    ORDER BY o.fecha DESC""")
+    suspend fun filtrarOperacionesDeVentaPorCategoria(
+        fechaInicio: Long,
+        fechaFin: Long,
+        categoria: String?
+    ): List<OperacionConDetalles>
+
 
 }

@@ -280,4 +280,16 @@ class OperacionRepository @Inject constructor(
         )
     }
 
+    suspend fun obtenerOperacionesDeVentaDelTurno(
+        inicio: Long,
+        fin: Long,
+        categoria: String? = null
+    ): List<OperacionConDetalles> {
+        return operacionDao.filtrarOperacionesDeVentaPorCategoria(
+            fechaInicio = inicio,
+            fechaFin = fin,
+            categoria = categoria
+        )
+    }
+
 }

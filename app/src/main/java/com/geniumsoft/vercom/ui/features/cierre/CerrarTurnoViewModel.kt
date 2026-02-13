@@ -5,7 +5,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.core.utils.NotificationManager
-import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
@@ -18,14 +17,19 @@ import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
 import com.geniumsoft.vercom.domain.models.DetalleProductoResumen
 import com.geniumsoft.vercom.domain.models.Notificacion
 import com.geniumsoft.vercom.domain.models.ResumenOperacion
+import com.geniumsoft.vercom.domain.models.ResumenPago
 import com.geniumsoft.vercom.domain.models.SaldoProductoUI
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Date
 import javax.inject.Inject
+import kotlin.collections.component1
+import kotlin.collections.component2
 
 @HiltViewModel
 class CerrarTurnoViewModel @Inject constructor(
@@ -36,8 +40,12 @@ class CerrarTurnoViewModel @Inject constructor(
     val notificationManager: NotificationManager
 ) : ViewModel() {
 
-    private val _resumenes = MutableLiveData<List<ResumenOperacion>>()
-    val resumenes: LiveData<List<ResumenOperacion>> get() = _resumenes
+    private val _resumenTOperacion = MutableLiveData<List<ResumenOperacion>>()
+
+    val resumenTOperacion: LiveData<List<ResumenOperacion>> get() = _resumenTOperacion
+
+    private val _resumen_mpago = MutableLiveData<List<ResumenPago>>()
+    val resumen_metodopago: LiveData<List<ResumenPago>> get() = _resumen_mpago
 
     private val _saldoInicial = MutableLiveData<Double?>()
     val saldoInicial: LiveData<Double?> get() = _saldoInicial
@@ -47,6 +55,15 @@ class CerrarTurnoViewModel @Inject constructor(
 
     private val _cierres = MutableLiveData<List<Turno>>()
     val cierres: LiveData<List<Turno>> get() = _cierres
+
+    private val _saldosProductos = MutableStateFlow<List<SaldoProductoUI>>(emptyList())
+    val saldosProductos: StateFlow<List<SaldoProductoUI>> = _saldosProductos
+
+    private val _saldoGlobal = MutableStateFlow<SaldoTurno?>(null)
+    val saldoGlobal: StateFlow<SaldoTurno?> = _saldoGlobal
+
+    private val _notificacion = MutableStateFlow<Notificacion?>(null)
+    val notificacion: StateFlow<Notificacion?> = _notificacion
 
     fun cargarCierres(fechaInicio: Date? = null, fechaFin: Date? = null) {
         viewModelScope.launch {
@@ -58,14 +75,22 @@ class CerrarTurnoViewModel @Inject constructor(
         }
     }
 
-    fun cargarResumenCierre() {
+    fun cargarResumenCierre(productos: List<Producto>) {
         viewModelScope.launch {
-            val operaciones = repoOperacion.obtenerOperacionesParaCierrePorCategoria()
-            val resumen = generarResumenPorOperacion(operaciones)
-            _resumenes.postValue(resumen)
             val turnoActual = repoSaldoTurno.obtenerTurnoActual()
-            _saldoInicial.postValue(turnoActual?.saldoInicial?:0.0)
-            _saldoFinal.postValue(turnoActual?.saldoFinal?: 0.0)
+            if (turnoActual == null) {
+                notificationManager.mostrar("No existe un turno abierto", TipoNotificacion.ERROR)
+                return@launch
+            }
+
+            val operaciones = repoOperacion.obtenerOperacionesParaCierrePorCategoria()
+            val resumenTOperacion = generarResumenPorOperacion(operaciones)
+            _resumenTOperacion.postValue(resumenTOperacion)
+            val resumenPago= generarResumenPorMetodoPago(turnoActual.id)
+            val resumenProductos = generarResumenPorProducto(productos)
+            _saldoInicial.postValue(turnoActual.saldoInicial)
+            _saldoFinal.postValue(turnoActual.saldoFinal ?: 0.0)
+
         }
     }
 
@@ -90,29 +115,65 @@ class CerrarTurnoViewModel @Inject constructor(
             }
     }
 
-    private val _saldosProductos = MutableStateFlow<List<SaldoProductoUI>>(emptyList())
-    val saldosProductos: StateFlow<List<SaldoProductoUI>> = _saldosProductos
+    private fun generarResumenPorMetodoPago(turnoId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val turnoEntity = repoTurno.obtenerTurnoPorId(turnoId) ?: return@launch
 
-    private val _saldoGlobal = MutableStateFlow<SaldoTurno?>(null)
-    val saldoGlobal: StateFlow<SaldoTurno?> = _saldoGlobal
+            val operaciones = repoOperacion.obtenerOperacionesDeVentaDelTurno(
+                inicio = turnoEntity.saldoInicialFecha.time,
+                fin = turnoEntity.saldoFinalFecha?.time ?: System.currentTimeMillis()
+            )
 
-    private val _notificacion = MutableStateFlow<Notificacion?>(null)
-    val notificacion: StateFlow<Notificacion?> = _notificacion
 
+            // 🔹 Tomar todos los detalles de todas las operaciones
+            val todosLosDetalles = operaciones.flatMap { it.detalles }
+
+            // 🔹 Agrupar por tipo de pago
+            val resumenPorPago = todosLosDetalles.groupBy { it.metodoPago }
+                .map { (tipoPagoId, detalles) ->
+                    val metodo = if(tipoPagoId == true){
+                        "TRANFER."
+                    } else {
+                        "EFECTIVO"
+                    }
+                    val totalCantidad = detalles.sumOf { it.cantidad }
+                    val totalImporte = detalles.sumOf { it.importe }
+                    val detallesResumen = detalles.groupBy { it.productoSKU }
+                        .map { (sku, items) ->
+                            DetalleProductoResumen(
+                                productoNombre = items[0].nombreProducto,
+                                productoSKU = sku,
+                                cantidad = items.sumOf { it.cantidad },
+                                importe = items.sumOf { it.importe }
+                            )
+                        }
+
+                    ResumenPago(
+                        metodo_pago = metodo,
+                        totalCantidad = totalCantidad,
+                        totalImporte = totalImporte,
+                        detalles = detallesResumen
+                    )
+                }
+
+            withContext(Dispatchers.Main) {
+                _resumen_mpago.value = resumenPorPago
+            }
+        }
+    }
     // -------------------------------
-    // Generar listado de cierre
-    // -------------------------------
-    fun cargarDatosDeCierre(productos: List<Producto>, fechaCierre: Date) {
+   private fun generarResumenPorProducto(productos: List<Producto>) {
         viewModelScope.launch {
-            val fechaMillis = fechaCierre.time
+            val fechaMillis = Date().time
+            val turnoActual = repoSaldoTurno.obtenerTurnoActual()
 
             val listaUI = productos.map { producto ->
-                val ultimoSaldo = repoSaldoProducto.obtenerUltimoSaldoPorFecha(
+                val ultimoSaldo = repoSaldoProducto.obtenerUltimoSaldoInicial(
                     producto.idLocal,
                     fechaMillis
                 )
 
-                val cantidadInicial = ultimoSaldo?.cantidadFinal ?: 0.0
+                val cantidadInicial = ultimoSaldo?.cantidadInicial ?: 0.0
                 val saldoInicial = ultimoSaldo?.saldoFinal ?: 0.0
 
                 val cantidadFinal = producto.stock
@@ -120,7 +181,7 @@ class CerrarTurnoViewModel @Inject constructor(
 
                 if (ultimoSaldo == null) {
                     notificationManager.mostrar(
-                        "Producto ${producto.nombre} no tiene saldo previo registrado",
+                        "Producto (${producto.codigo}) ${producto.nombre} no tiene saldo previo registrado",
                         TipoNotificacion.WARNING
                     )
                 }
@@ -137,16 +198,9 @@ class CerrarTurnoViewModel @Inject constructor(
             }
 
             _saldosProductos.value = listaUI
-
-            val turnoActual = repoSaldoTurno.obtenerTurnoActual()
-            if (turnoActual == null) {
-                notificationManager.mostrar("No existe un turno abierto", TipoNotificacion.ERROR)
-                return@launch
-            }
-
             _saldoGlobal.value = SaldoTurno(
-                fecha = fechaCierre,
-                saldoInicial = turnoActual.saldoInicial,
+                fecha = Date(),
+                saldoInicial = turnoActual?.saldoInicial,
                 saldoFinal = listaUI.sumOf { it.saldoFinal },
                 observaciones = null
             )

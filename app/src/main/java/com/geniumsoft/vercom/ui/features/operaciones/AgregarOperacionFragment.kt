@@ -235,7 +235,7 @@ class AgregarOperacionFragment() : Fragment() {
             viewmodel.agregarProducto(
                 productoId = producto.idLocal,
                 cantidad = cantidad,
-                tipoOperacionId = tipoOperacion
+                tipoOperacionId = tipoOperacion,
             )
 
             // 🔹 Limpiar campos
@@ -539,9 +539,10 @@ class AgregarOperacionFragment() : Fragment() {
             @SuppressLint("SetTextI18n")
             fun bind(detalle: OperacionDetalle) {
                 binding.txtNombre.text = detalle.nombreProducto
-                binding.txtPrecio.text = "Precio: $${"%.2f".format(detalle.precioUnitario)}"
+                binding.txtSKU.text = "SKU: ${detalle.productoSKU}"
+                binding.txtPrecio.text = "PRECIO: $${"%.2f".format(detalle.precioUnitario)}"
                 binding.txtCantidad.setText(detalle.cantidad.toInt().toString())
-                binding.txtImporte.text = "Importe: $${"%.2f".format(detalle.importe)}"
+                binding.txtImporte.text = "IMP: $${"%.2f".format(detalle.importe)}"
                 if(viewModel.tipoOperacionId.value == 2) {
                      binding.swTanfer.isEnabled = true
                      detalle.metodoPago = false
@@ -555,11 +556,11 @@ class AgregarOperacionFragment() : Fragment() {
 
             @SuppressLint("SetTextI18n")
             fun bindPayloads(payload: Bundle) {
-                payload.getDouble("cantidad", -1.0).takeIf { it >= 0 }?.let {
+                payload.getDouble("CANT:", -1.0).takeIf { it >= 0 }?.let {
                     binding.txtCantidad.setText(it.toInt().toString())
                 }
-                payload.getDouble("importe", -1.0).takeIf { it >= 0 }?.let {
-                    binding.txtImporte.text = "Importe: $${"%.2f".format(it)}"
+                payload.getDouble("IMP:", -1.0).takeIf { it >= 0 }?.let {
+                    binding.txtImporte.text = "IMP: $${"%.2f".format(it)}"
                 }
             }
         }

@@ -166,13 +166,12 @@ class DetalleOperacionFragment : Fragment() {
             // 🔹 Deshabilitar edición en campos
             binding.rvProductsDetail.isEnabled = false
             // 🔹 Aplicar color gris a todo el contenido
-            binding.root.alpha = 0.5f
+
         } else {
             // 🔹 Habilitar normalmente
             binding.btnGuardarOperacion.isEnabled = true
             binding.btnDelete.isEnabled = true
             binding.rvProductsDetail.isEnabled = true
-            binding.root.alpha = 1f
         }
     }
 
@@ -281,9 +280,10 @@ class DetalleOperacionFragment : Fragment() {
 
             fun bind(detalle: OperacionDetalle) {
                 binding.txtNombre.text = detalle.nombreProducto
-                binding.txtPrecio.text = "Precio: $${"%.2f".format(detalle.precioUnitario)}"
+                binding.txtSKU.text = "SKU: ${detalle.productoSKU}"
+                binding.txtPrecio.text = "PRECIO: ${Utils.formatCurrency(detalle.precioUnitario)}"
                 binding.txtCantidad.setText(detalle.cantidad.toInt().toString())
-                binding.txtImporte.text = "Importe: $${"%.2f".format(detalle.importe)}"
+                binding.txtImporte.text = "IMP: ${Utils.formatCurrency(detalle.importe)}"
                 if(viewModel.operacion.value?.tipoOperacionId == 2){
                     binding.swTanfer.isEnabled = true
                 }
@@ -306,11 +306,11 @@ class DetalleOperacionFragment : Fragment() {
             }
 
             fun bindPayloads(payload: Bundle) {
-                payload.getDouble("cantidad", -1.0).takeIf { it >= 0 }?.let {
+                payload.getDouble("CANT:", -1.0).takeIf { it >= 0 }?.let {
                     binding.txtCantidad.setText(it.toInt().toString())
                 }
-                payload.getDouble("importe", -1.0).takeIf { it >= 0 }?.let {
-                    binding.txtImporte.text = "Importe: $${"%.2f".format(it)}"
+                payload.getDouble("IMP:", -1.0).takeIf { it >= 0 }?.let {
+                    binding.txtImporte.text = "IMP: $${"%.2f".format(it)}"
                 }
             }
         }
@@ -349,11 +349,11 @@ class DetalleOperacionFragment : Fragment() {
             val diff = Bundle()
 
             if (oldItem.cantidad != newItem.cantidad) {
-                diff.putDouble("cantidad", newItem.cantidad)
+                diff.putDouble("CANT:", newItem.cantidad)
             }
 
             if (oldItem.importe != newItem.importe) {
-                diff.putDouble("importe", newItem.importe)
+                diff.putDouble("IMP:", newItem.importe)
             }
             return if (diff.isEmpty) null else diff
         }

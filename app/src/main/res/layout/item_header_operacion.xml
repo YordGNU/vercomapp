@@ -49,5 +49,11 @@
                 android:layout_height="wrap_content"
                 tools:layout_weight="1" />
         </LinearLayout>
+        <ImageView
+            android:id="@+id/icArrow"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_span"
+            app:tint="@color/material_on_surface_emphasis_medium" />
     </LinearLayout>
 </androidx.cardview.widget.CardView>

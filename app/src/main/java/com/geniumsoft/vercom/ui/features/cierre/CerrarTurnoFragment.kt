@@ -1,5 +1,6 @@
 package com.geniumsoft.vercom.ui.features.cierre
 
+import android.animation.LayoutTransition
 import android.content.Context
 import android.os.Bundle
 import android.view.View
@@ -14,7 +15,8 @@ import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.databinding.FragmentCerrarTurnoBinding
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import com.geniumsoft.vercom.ui.features.cierre.adapter.MovimientosInventarioAdapter
-import com.geniumsoft.vercom.ui.features.cierre.adapter.ResumenOperacionesAdapter
+import com.geniumsoft.vercom.ui.features.cierre.adapter.ResumenPagoAdapter
+import com.geniumsoft.vercom.ui.features.cierre.adapter.ResumenTOperacionAdapter
 import com.geniumsoft.vercom.ui.features.productos.ProductosViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Date
@@ -27,7 +29,8 @@ class CerrarTurnoFragment : Fragment(R.layout.fragment_cerrar_turno) {
 
     private lateinit var binding: FragmentCerrarTurnoBinding
     private lateinit var inventarioAdapter: MovimientosInventarioAdapter
-    private lateinit var resumenOperacionesAdapter: ResumenOperacionesAdapter
+    private lateinit var resumenTOperacionAdapter: ResumenTOperacionAdapter
+    private lateinit var resumenMPagoAdapter: ResumenPagoAdapter
 
     object Notification {
 
@@ -47,43 +50,54 @@ class CerrarTurnoFragment : Fragment(R.layout.fragment_cerrar_turno) {
         binding = FragmentCerrarTurnoBinding.bind(view)
         configurarResumen()
         observarSaldoGlobal()
-        configurarRecycler()
         observarListado()
         configurarBotones()
         observarNotificaciones()
 
-        // 🔹 Cargar datos de cierre con fecha actual
-        lifecycleScope.launchWhenStarted {
-            viewModelProducto.productos.collect { lista ->
-                if (lista.isNotEmpty()) {
-                    viewModel.cargarDatosDeCierre(lista, Date())
-                }
-            }
-        }
+
     }
 
-    private fun configurarResumen() {
-        resumenOperacionesAdapter = ResumenOperacionesAdapter(mutableListOf())
-        binding.recyclerResumenOperaciones.layoutManager = LinearLayoutManager(requireContext())
-        binding.recyclerResumenOperaciones.adapter = resumenOperacionesAdapter
 
-        viewModel.resumenes.observe(viewLifecycleOwner) { resumenes ->
-            resumenOperacionesAdapter = ResumenOperacionesAdapter(resumenes.toMutableList())
-            binding.recyclerResumenOperaciones.adapter = resumenOperacionesAdapter
-        }
-
-        viewModel.cargarResumenCierre()
-    }
 
     // ---------------------------------------------------------
     // 1. CONFIGURAR RECYCLER
     // ---------------------------------------------------------
-    private fun configurarRecycler() {
+
+    private fun configurarResumen() {
+        resumenTOperacionAdapter = ResumenTOperacionAdapter(mutableListOf())
+        binding.recyclerResumenOperaciones.layoutManager = LinearLayoutManager(requireContext())
+        binding.recyclerResumenOperaciones.adapter = resumenTOperacionAdapter
+
+        resumenMPagoAdapter = ResumenPagoAdapter(mutableListOf())
+        binding.recyclerResumenMPago.layoutManager = LinearLayoutManager(requireContext())
+        binding.recyclerResumenMPago.adapter = resumenMPagoAdapter
+
         inventarioAdapter = MovimientosInventarioAdapter()
         binding.recyclerSaldosProductos.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerSaldosProductos.adapter = inventarioAdapter
-    }
 
+        viewModel.resumenTOperacion.observe(viewLifecycleOwner) { resumenes ->
+            resumenTOperacionAdapter = ResumenTOperacionAdapter(resumenes.toMutableList())
+            binding.recyclerResumenOperaciones.adapter = resumenTOperacionAdapter
+        }
+
+        viewModel.resumen_metodopago.observe(viewLifecycleOwner) { resumen ->
+            val adapter = ResumenPagoAdapter(resumen.toMutableList())
+            binding.recyclerResumenMPago.layoutManager = LinearLayoutManager(requireContext())
+            binding.recyclerResumenMPago.adapter = adapter
+        }
+        // 🔹 Cargar datos de cierre con fecha actual
+        lifecycleScope.launchWhenStarted {
+            viewModelProducto.productos.collect { lista ->
+                if (lista.isNotEmpty()) {
+                    viewModel.cargarResumenCierre(lista)
+                }
+            }
+        }
+
+
+
+    }
     // ---------------------------------------------------------
     // 2. OBSERVAR LISTADO DE PRODUCTOS CON SALDOS
     // ---------------------------------------------------------
@@ -102,8 +116,8 @@ class CerrarTurnoFragment : Fragment(R.layout.fragment_cerrar_turno) {
         lifecycleScope.launchWhenStarted {
             viewModel.saldoGlobal.collect { saldo ->
                 saldo?.let {
-                    it.saldoInicial?.let { valor -> binding.etSaldoInicial.setText(Utils.formatCurrency(valor)) }
-                    it.saldoFinal?.let { valor -> binding.etSaldoFinal.setText(Utils.formatCurrency(valor)) }
+                    it.saldoInicial?.let { valor -> binding.tvSaldoInicial.setText(Utils.formatCurrency(valor)) }
+                    it.saldoFinal?.let { valor -> binding.tvSaldoFinal.setText(Utils.formatCurrency(valor)) }
                 }
             }
         }
