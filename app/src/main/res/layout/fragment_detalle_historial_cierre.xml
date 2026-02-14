@@ -79,8 +79,21 @@ tools:context=".ui.features.cierre.CerrarTurnoFragment">
         android:id="@+id/recyclerOperaciones"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        tools:listitem="@layout/item_header_operacion"/>
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        android:text="@string/resumen_por_metodo_de_pago"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerResumenMPago"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="8dp"/>
 
     <!-- Resumen por producto -->
     <TextView
@@ -96,7 +109,6 @@ tools:context=".ui.features.cierre.CerrarTurnoFragment">
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        tools:listitem="@layout/item_detalle_cierre_operacion_producto"/>
-
+        />
 </LinearLayout>
 </androidx.core.widget.NestedScrollView>

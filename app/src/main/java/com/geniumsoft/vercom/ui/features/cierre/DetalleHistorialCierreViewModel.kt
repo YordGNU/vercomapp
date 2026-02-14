@@ -10,6 +10,7 @@ import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
 import com.geniumsoft.vercom.domain.models.DetalleProductoResumen
 import com.geniumsoft.vercom.domain.models.ResumenOperacion
+import com.geniumsoft.vercom.domain.models.ResumenPago
 import com.geniumsoft.vercom.domain.models.SaldoProductoUI
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,9 @@ class DetalleHistorialCierreViewModel @Inject constructor(
 
     private val _resumenOperaciones = MutableLiveData<List<ResumenOperacion>>()
     val resumenOperaciones: LiveData<List<ResumenOperacion>> = _resumenOperaciones
+
+    private val _resumen_mpago = MutableLiveData<List<ResumenPago>>()
+    val resumen_metodopago: LiveData<List<ResumenPago>> get() = _resumen_mpago
 
     private val _movimientosInventario = MutableLiveData<List<SaldoProductoUI>>()
     val movimientosInventario: LiveData<List<SaldoProductoUI>> = _movimientosInventario
@@ -79,11 +83,41 @@ class DetalleHistorialCierreViewModel @Inject constructor(
                     saldoFinal = saldo.saldoFinal,
                 )
             }
+            // 🔹 Tomar todos los detalles de todas las operaciones
+            val todosLosDetalles = operaciones.flatMap { it.detalles }
+
+
+            val resumenPorPago = todosLosDetalles.groupBy { it.metodoPago }
+                .map { (tipoPagoId, detalles) ->
+                    val metodo = if(tipoPagoId == true){
+                        "TRANFER."
+                    } else {
+                        "EFECTIVO"
+                    }
+                    val totalCantidad = detalles.sumOf { it.cantidad }
+                    val totalImporte = detalles.sumOf { it.importe }
+                    val detallesResumen = detalles.groupBy { it.productoSKU }
+                        .map { (sku, items) ->
+                            DetalleProductoResumen(
+                                productoNombre = items[0].nombreProducto,
+                                productoSKU = sku,
+                                cantidad = items.sumOf { it.cantidad },
+                                importe = items.sumOf { it.importe }
+                            )
+                        }
+                    ResumenPago(
+                        metodo_pago = metodo,
+                        totalCantidad = totalCantidad,
+                        totalImporte = totalImporte,
+                        detalles = detallesResumen
+                    )
+                }
 
             // 🔹 Actualizar LiveData en el hilo principal
             withContext(Dispatchers.Main) {
                 _resumenOperaciones.value = resumenPorCategoria
                 _movimientosInventario.value = movimientosInventario
+                _resumen_mpago.value = resumenPorPago
             }
         }
     }

@@ -12,7 +12,7 @@ import com.geniumsoft.vercom.domain.models.DetalleProductoResumen
 import com.geniumsoft.vercom.domain.models.ResumenPago
 
 class ResumenPagoAdapter(
-    private val items: MutableList<ResumenPago>
+     val items: MutableList<ResumenPago>
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     companion object {

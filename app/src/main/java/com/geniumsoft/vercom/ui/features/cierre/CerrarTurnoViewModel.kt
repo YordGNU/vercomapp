@@ -147,7 +147,6 @@ class CerrarTurnoViewModel @Inject constructor(
                                 importe = items.sumOf { it.importe }
                             )
                         }
-
                     ResumenPago(
                         metodo_pago = metodo,
                         totalCantidad = totalCantidad,
@@ -173,11 +172,11 @@ class CerrarTurnoViewModel @Inject constructor(
                     fechaMillis
                 )
 
-                val cantidadInicial = ultimoSaldo?.cantidadInicial ?: 0.0
+                val cantidadInicial = ultimoSaldo?.cantidadFinal ?: 0.0
                 val saldoInicial = ultimoSaldo?.saldoFinal ?: 0.0
 
                 val cantidadFinal = producto.stock
-                val saldoFinal = producto.stock * producto.precio
+                val saldoFinal = (producto.stock * producto.precio)
 
                 if (ultimoSaldo == null) {
                     notificationManager.mostrar(
@@ -185,7 +184,6 @@ class CerrarTurnoViewModel @Inject constructor(
                         TipoNotificacion.WARNING
                     )
                 }
-
                 SaldoProductoUI(
                     productoId = producto.idLocal,
                     nombre = producto.nombre,
@@ -268,6 +266,8 @@ class CerrarTurnoViewModel @Inject constructor(
     private fun limpiarCampos() {
         _saldoGlobal.value = null
         _saldosProductos.value = emptyList()
+        _resumen_mpago.value = emptyList()
+        _resumenTOperacion.value= emptyList()
         _saldoInicial.value = null
         _saldoFinal.value = null
     }

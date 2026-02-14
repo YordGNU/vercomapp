@@ -4,10 +4,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.camera.video.MediaStoreOutputOptions
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.geniumsoft.vercom.databinding.FragmentDetalleHistorialCierreBinding
 import com.geniumsoft.vercom.ui.features.cierre.adapter.MovimientosInventarioAdapter
+import com.geniumsoft.vercom.ui.features.cierre.adapter.ResumenPagoAdapter
 import com.geniumsoft.vercom.ui.features.cierre.adapter.ResumenTOperacionAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.SimpleDateFormat
@@ -22,6 +25,7 @@ class DetalleHistorialCierreFragment : Fragment() {
     private val viewModel: DetalleHistorialCierreViewModel by viewModels()
 
     private lateinit var operacionesAdapter: ResumenTOperacionAdapter
+    private lateinit var medioPagoAdapter: ResumenPagoAdapter
     private lateinit var inventarioAdapter: MovimientosInventarioAdapter
 
     override fun onCreateView(
@@ -32,6 +36,7 @@ class DetalleHistorialCierreFragment : Fragment() {
 
         // 🔹 Usar tu adapter ya creado
         operacionesAdapter = ResumenTOperacionAdapter(mutableListOf())
+        medioPagoAdapter = ResumenPagoAdapter(mutableListOf())
         inventarioAdapter = MovimientosInventarioAdapter()
 
         binding.recyclerOperaciones.adapter = operacionesAdapter
@@ -67,6 +72,12 @@ class DetalleHistorialCierreFragment : Fragment() {
                 items.addAll(resumen)
                 notifyDataSetChanged()
             }
+        }
+
+        viewModel.resumen_metodopago.observe(viewLifecycleOwner) { resumen ->
+            val adapter = ResumenPagoAdapter(resumen.toMutableList())
+            binding.recyclerResumenMPago.layoutManager = LinearLayoutManager(requireContext())
+            binding.recyclerResumenMPago.adapter = adapter
         }
 
         viewModel.movimientosInventario.observe(viewLifecycleOwner) { movimientos ->

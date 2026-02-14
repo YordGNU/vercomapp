@@ -51,7 +51,7 @@ class TurnoViewModel @Inject constructor(
     fun abrirTurno(usuarioId: Int, usuarioNombre: String, observaciones: String?) {
         viewModelScope.launch {
             try {
-                val saldo_inicial = _saldoInicial.value?: 0.0
+                val UltimoTurno = turnoRepository.obtenerUltimoTurnoCerrado()
                 val fechaActual = System.currentTimeMillis()
                 val turnoActual = turnoRepository.obtenerTurnoActual()
 
@@ -62,6 +62,13 @@ class TurnoViewModel @Inject constructor(
                         TipoNotificacion.ERROR
                     )
                     return@launch
+                }
+
+                val ultimoTurnoCerrado = turnoRepository.obtenerUltimoTurnoCerrado()
+                val saldo_inicial = if (ultimoTurnoCerrado != null) {
+                    ultimoTurnoCerrado.saldoFinal ?: 0.0
+                } else {
+                    saldoProductoDao.obtenerSumaSaldoInicial()
                 }
 
                 val nuevoTurno = Turno(
