@@ -142,11 +142,20 @@
                             app:iconGravity="textStart" />
                     </LinearLayout>
                 </LinearLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#FFF3E0"
+                    android:gravity="center"
+                    android:padding="3dp"
+                    android:text="DELIZA HACIA LA IZQUIERA/DERECHA PARA ELIMINAR ELEMENTO"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                    android:textColor="?attr/colorError" />
                 <!-- LISTA DE PRODUCTOS -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recyclerProductos"
                     android:layout_width="match_parent"
-                    android:layout_height="508dp"
+                    android:layout_height="match_parent"
                     android:padding="16dp"
                     tools:listitem="@layout/item_producto_operacion" />
 

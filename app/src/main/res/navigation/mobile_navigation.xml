@@ -111,7 +111,7 @@
     </fragment>
     <fragment
         android:id="@+id/nav_ajustes"
-        android:name="com.geniumsoft.vercom.ui.features.ajustes.AjustesFragment"
+        android:name="com.geniumsoft.vercom.ui.settings.SettingsFragment"
         android:label="@string/Ajustes"
         tools:layout="@layout/fragment_settings" />
     <fragment

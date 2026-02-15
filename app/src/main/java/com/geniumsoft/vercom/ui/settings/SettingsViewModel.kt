@@ -1,10 +1,10 @@
-package com.geniumsoft.vercom.ui.features.ajustes
+package com.geniumsoft.vercom.ui.settings
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 
-class AjustesViewModel : ViewModel() {
+class SettingsViewModel : ViewModel() {
 
     private val _text = MutableLiveData<String>().apply {
         value = "This is settings Fragment"

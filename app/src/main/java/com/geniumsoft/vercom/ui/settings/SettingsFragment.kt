@@ -1,4 +1,4 @@
-package com.geniumsoft.vercom.ui.features.ajustes
+package com.geniumsoft.vercom.ui.settings
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -7,11 +7,13 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import com.geniumsoft.vercom.databinding.FragmentAjustesBinding
+import com.geniumsoft.vercom.databinding.FragmentSettingsBinding
+import dagger.hilt.android.AndroidEntryPoint
 
-class AjustesFragment : Fragment() {
+@AndroidEntryPoint
+class SettingsFragment : Fragment() {
 
-    private var _binding: FragmentAjustesBinding? = null
+    private var _binding: FragmentSettingsBinding? = null
 
     // This property is only valid between onCreateView and
     // onDestroyView.
@@ -22,14 +24,14 @@ class AjustesFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val ajustesViewModel =
-            ViewModelProvider(this).get(AjustesViewModel::class.java)
+        val settingsViewModel =
+            ViewModelProvider(this).get(SettingsViewModel::class.java)
 
-        _binding = FragmentAjustesBinding.inflate(inflater, container, false)
+        _binding = FragmentSettingsBinding.inflate(inflater, container, false)
         val root: View = binding.root
 
         val textView: TextView = binding.textSettings
-        ajustesViewModel.text.observe(viewLifecycleOwner) {
+        settingsViewModel.text.observe(viewLifecycleOwner) {
             textView.text = it
         }
         return root

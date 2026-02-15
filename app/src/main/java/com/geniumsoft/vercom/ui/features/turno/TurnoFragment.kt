@@ -33,16 +33,17 @@ class TurnoFragment : Fragment(R.layout.fragment_abrir_turno) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding = FragmentAbrirTurnoBinding.bind(view)
+        binding.tvUsuario.text = "OPERADOR: Luis"
 
         // Mostrar fecha actual
-        binding.tvFechaApertura.text = "Fecha: ${SimpleDateFormat("dd/MM/yyyy HH:mm").format(Date())}"
+        binding.tvFechaInicio.text = "FECHA/HORA: ${SimpleDateFormat("dd/MM/yyyy HH:mm").format(Date())}"
 
         // Cargar saldo inicial automático
         viewModel.cargarSaldoInicial()
 
         // Observer para mostrar saldo inicial en el campo
         viewModel.saldoInicial.observe(viewLifecycleOwner) { saldo ->
-            binding.etSaldoInicial.setText(Utils.formatCurrency(saldo))
+            binding.tvSaldoInicial.setText("SALDO INICIAL: ${Utils.formatCurrency(saldo)}")
         }
 
         binding.btnAbrirTurno.setOnClickListener {

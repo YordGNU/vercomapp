@@ -65,6 +65,8 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.animation.core)
     implementation(libs.androidx.ui)
+    implementation(libs.androidx.annotation)
+
 
     kapt(libs.androidx.room.compiler)
 

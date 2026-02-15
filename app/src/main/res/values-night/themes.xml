@@ -16,12 +16,10 @@
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Material3.BodyMedium</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Material3.BodySmall</item>
     </style>
-
     <style name="Theme.Vercom.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
-
     <style name="Theme.Vercom.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
     <style name="Theme.Vercom.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 </resources>

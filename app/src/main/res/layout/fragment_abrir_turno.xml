@@ -1,56 +1,67 @@
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:padding="16dp"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Usuario -->
-    <TextView
-        android:id="@+id/tvUsuario"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Operador: "
-        android:textStyle="bold"/>
+        android:orientation="vertical"
+        android:padding="12dp">
 
-    <!-- Fecha apertura -->
-    <TextView
-        android:id="@+id/tvFechaApertura"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Fecha: "/>
 
-    <!-- Saldo inicial -->
-    <com.google.android.material.textfield.TextInputLayout
-        style="@style/Input.Outlined.Rounded"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Saldo inicial">
-        <com.google.android.material.textfield.TextInputEditText
+
+        <TextView
+            android:id="@+id/tvUsuario"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:id="@+id/etSaldoInicial"
-            android:inputType="numberDecimal"/>
-    </com.google.android.material.textfield.TextInputLayout>
+            android:text="Operador"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvSaldoInicial"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="S.Inicial: 0.0"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvFechaInicio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="F.Inicio: 02/03/1995 05.45" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_margin="0dp"
+            android:background="?attr/colorOutlineVariant" />
+    </LinearLayout>
 
     <!-- Observaciones -->
     <com.google.android.material.textfield.TextInputLayout
         style="@style/Input.Outlined.Rounded"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Observaciones">
+        android:layout_marginTop="8dp"
+        android:hint="@string/observaciones"
+        app:startIconDrawable="@drawable/ic_note">
         <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etObservaciones"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:id="@+id/etObservaciones"
-            android:inputType="text"/>
+            android:inputType="textCapSentences" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Botón abrir turno -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnAbrirTurno"
+        style="@style/Widget.Material3.Button.IconButton.Filled"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Abrir turno"
-        style="@style/Widget.Material3.Button.IconButton.Filled"/>
+        android:layout_marginTop="5dp"
+        android:text="Abrir turno" />
 </LinearLayout>

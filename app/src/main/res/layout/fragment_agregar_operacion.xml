@@ -125,22 +125,31 @@
                         <Space
                             android:layout_width="12dp"
                             android:layout_height="0dp" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnAgregarProducto"
                             style="@style/Widget.Material3.Button.IconButton.Filled"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:layout_weight="2"
                             android:text="Agregar producto"
                             app:icon="@drawable/ic_add"
                             app:iconGravity="textStart" />
                     </LinearLayout>
                 </LinearLayout>
-                <!-- LISTA DE PRODUCTOS -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#FFF3E0"
+                    android:gravity="center"
+                    android:padding="3dp"
+                    android:text="DELIZA HACIA LA IZQ./DER. PARA ELIMINAR ELEMENTO"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                    android:textColor="?attr/colorError" />
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recyclerProductos"
                     android:layout_width="match_parent"
-                    android:layout_height="508dp"
+                    android:layout_height="wrap_content"
                     android:padding="16dp"
                     tools:listitem="@layout/item_producto_operacion" />
 
