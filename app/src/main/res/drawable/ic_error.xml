@@ -1,22 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
-    android:tint="?attr/colorError">
-
-    <!-- Círculo exterior -->
-    <path
-        android:fillColor="@android:color/transparent"
-        android:strokeColor="?attr/colorError"
-        android:strokeWidth="2"
-        android:pathData="M12,2a10,10 0 1,0 0,20a10,10 0 1,0 0,-20z"/>
-
-    <!-- X central -->
-    <path
-        android:fillColor="@android:color/transparent"
-        android:strokeColor="?attr/colorError"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:pathData="M9,9 L15,15 M15,9 L9,15"/>
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+  <path
+      android:pathData="M7.674,2.296C9.63,2.296 11.586,2.897 13.091,4.402L24.225,14.483 34.909,4.853C37.918,2.146 42.733,2.146 45.742,4.853 48.753,7.562 48.753,11.925 45.742,14.634L35.059,24.414 45.141,33.592C48.15,36.3 48.15,40.664 45.141,43.373 42.132,46.08 37.317,46.08 34.306,43.373L24.225,34.193 13.694,43.673C10.683,46.382 5.868,46.382 2.859,43.673 -0.15,40.965 -0.15,36.601 2.859,33.893L13.392,24.414 2.258,14.183C-0.753,11.474 -0.753,7.11 2.258,4.402 3.762,3.049 5.718,2.296 7.674,2.296z"
+      android:fillColor="#F5EEEE"/>
 </vector>

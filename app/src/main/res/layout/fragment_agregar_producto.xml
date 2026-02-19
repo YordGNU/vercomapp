@@ -43,7 +43,7 @@
                         android:layout_height="120dp"
                         android:contentDescription="Imagen del producto"
                         android:scaleType="centerCrop"
-                        android:src="@drawable/avatar_3"
+                        android:src="@drawable/ic_producto"
                         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
                 </LinearLayout>
 
@@ -82,7 +82,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            app:icon="@drawable/ic_camera_black_24dp" />
+                            app:icon="@drawable/ic_camara" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>

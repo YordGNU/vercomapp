@@ -1,33 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="120dp"
+    android:layout_height="wrap_content"
     android:layout_margin="8dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
-    app:strokeWidth="1dp"
-    app:strokeColor="?attr/colorSurface"
-    app:cardBackgroundColor="?attr/colorSurface">
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="?attr/colorSurface">
+        android:layout_height="wrap_content">
         <!-- BADGE ESTADO (icono sync) -->
-
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/imgProducto"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:background="@drawable/avatar_14"
+            android:background="@drawable/ic_producto"
             android:scaleType="centerCrop"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.0"
-            app:layout_constraintWidth_percent="0.25"
+            app:layout_constraintWidth_percent="0.35"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.None" />
 
         <!-- BOTÓN MENÚ -->
@@ -41,6 +36,7 @@
             android:layout_marginStart="268dp"
             android:layout_marginTop="64dp"
             android:background="@drawable/bg_badge_circle"
+            android:contentDescription="@string/large_text"
             android:padding="4dp"
             android:src="@drawable/ic_sync"
             app:layout_constraintStart_toStartOf="@id/imgProducto"
@@ -117,28 +113,29 @@
             android:layout_height="wrap_content"
             android:text="Stock: 45 unidades"
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            android:textColor="?attr/colorPrimaryVariant"
+            android:textColor="?attr/colorTertiary"
             app:layout_constraintStart_toStartOf="@id/txtCosto"
             app:layout_constraintTop_toBottomOf="@+id/txtCosto" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipEstado"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:text="Sincronizado"
-            android:textSize="8sp"
-            app:chipBackgroundColor="@color/success_container"
+            app:chipBackgroundColor="@color/vercom_success_light"
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             app:chipCornerRadius="24dp"
-            app:chipIcon="@drawable/ic_sync_ok"
-            app:chipIconTint="@color/success"
+            app:chipIcon="@drawable/ic_sync"
+            app:chipIconTint="@color/vercom_success_dark"
             app:chipStrokeWidth="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@+id/btnMenu"
-            app:layout_constraintHorizontal_bias="1.0"
-            app:layout_constraintStart_toEndOf="@+id/imgProducto"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="@+id/txtStock"
             app:layout_constraintTop_toBottomOf="@+id/txtStock"
-            app:layout_constraintVertical_bias="1.0" />
+            app:layout_constraintVertical_bias="0.0" />
         <!-- CHIP ESTADO -->
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-</com.google.android.material.card.MaterialCardView>
+</androidx.cardview.widget.CardView>

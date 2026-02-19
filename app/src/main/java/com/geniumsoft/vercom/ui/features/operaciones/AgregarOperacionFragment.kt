@@ -216,6 +216,9 @@ class AgregarOperacionFragment() : Fragment() {
     }
 
     private fun configurarBotones() {
+        binding.btnCancelar.setOnClickListener {
+            findNavController().navigateUp()
+        }
         // 馃敼 Bot贸n para agregar producto
         binding.btnAgregarProducto.setOnClickListener {
             val producto = productoSeleccionado
@@ -381,7 +384,7 @@ class AgregarOperacionFragment() : Fragment() {
             ) {
                 val itemView = viewHolder.itemView
                 val background = ColorDrawable(Color.parseColor("#FF4444"))
-                val icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_delete_white_24dp)
+                val icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_delete)
 
                 // Fondo rojo
                 if (dX > 0) { // derecha
@@ -519,16 +522,20 @@ class AgregarOperacionFragment() : Fragment() {
                         true
                     } else false
                 }
+
+                // Botón +
                 // Botón +
                 binding.btnMas.setOnClickListener {
                     val detalle = getItem(bindingAdapterPosition)
                     viewModel.incrementarCantidad(detalle.productoId)
                 }
+
                 // Botón -
                 binding.btnMenos.setOnClickListener {
                     val detalle = getItem(bindingAdapterPosition)
                     viewModel.decrementarCantidad(detalle.productoId)
                 }
+
                 binding.swTanfer.setOnClickListener {
                     var isTranfer = binding.swTanfer.isChecked
                     var detalle = getItem(bindingAdapterPosition)
@@ -554,7 +561,6 @@ class AgregarOperacionFragment() : Fragment() {
                 }
             }
 
-            @SuppressLint("SetTextI18n")
             fun bindPayloads(payload: Bundle) {
                 payload.getDouble("CANT:", -1.0).takeIf { it >= 0 }?.let {
                     binding.txtCantidad.setText(it.toInt().toString())
@@ -592,7 +598,6 @@ class AgregarOperacionFragment() : Fragment() {
                 oldItem.productoId == newItem.productoId &&
                         oldItem.metodoPago == newItem.metodoPago
             } else {
-                // 🔹 Otros → solo productoId
                 oldItem.productoId == newItem.productoId
             }
         }
@@ -605,13 +610,12 @@ class AgregarOperacionFragment() : Fragment() {
             val diff = Bundle()
 
             if (oldItem.cantidad != newItem.cantidad) {
-                diff.putDouble("cantidad", newItem.cantidad)
+                diff.putDouble("CANT:", newItem.cantidad)
             }
 
             if (oldItem.importe != newItem.importe) {
-                diff.putDouble("importe", newItem.importe)
+                diff.putDouble("IMP:", newItem.importe)
             }
-
             return if (diff.isEmpty) null else diff
         }
     }

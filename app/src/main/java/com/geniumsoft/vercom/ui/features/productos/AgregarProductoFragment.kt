@@ -259,7 +259,7 @@ class AgregarProductoFragment : Fragment() {
         binding.etStock.text?.clear()
         // Si usas imagen
         imagenSeleccionada = null
-        binding.ivProduct.setImageResource(R.drawable.avatar_1)
+        binding.ivProduct.setImageResource(R.drawable.ic_producto)
         // Opcional: devolver el foco al primer campo
         binding.etNombre.requestFocus()
     }

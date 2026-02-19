@@ -63,7 +63,7 @@ class OperacionViewModel @Inject constructor(
     private val _enEdicionCantidad = MutableLiveData<Boolean>(false)
     val enEdicionCantidad: LiveData<Boolean> get() = _enEdicionCantidad
 
-    private val _operacion_cerrada = MutableLiveData<Boolean>(false)
+    private val _operacion_cerrada = MutableLiveData<Boolean>(true)
     val estaCerrada: LiveData<Boolean> get() = _operacion_cerrada
 
     fun obtenerPorCodigoDirecto(codigo: String, callback: (Producto?) -> Unit) {
@@ -149,6 +149,7 @@ class OperacionViewModel @Inject constructor(
                     cantidad = nuevaCantidad,
                     importe = nuevaCantidad * existente.precioUnitario
                 )
+
             } else {
                 // 🔹 Venta con distinto método de pago → se agrega como nuevo
                 // 🔹 Entrada/Devolución/Merma → producto nuevo

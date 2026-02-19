@@ -54,7 +54,7 @@ class DetalleOperacionFragment : Fragment() {
     ): View {
         _binding = FragmentDetalleOperacionBinding.inflate(inflater, container, false)
 
-        // Adapter especializado para edición
+       // Adapter especializado para edición
         adapter = DetalleOperacionAdapter(viewModel)
 
         adapter.onEliminarClick = { detalle ->
@@ -159,16 +159,7 @@ class DetalleOperacionFragment : Fragment() {
         configurarNotificaciones()
     }
     private fun configurarUI(turnoCerrado: Boolean) {
-        if (turnoCerrado) {
-            // 🔹 Deshabilitar botones
-            binding.btnGuardarOperacion.isEnabled = false
-            binding.btnDelete.isEnabled = false
-            // 🔹 Deshabilitar edición en campos
-            binding.rvProductsDetail.isEnabled = false
-            // 🔹 Aplicar color gris a todo el contenido
-
-        } else {
-            // 🔹 Habilitar normalmente
+        if (!turnoCerrado) {
             binding.btnGuardarOperacion.isEnabled = true
             binding.btnDelete.isEnabled = true
             binding.rvProductsDetail.isEnabled = true

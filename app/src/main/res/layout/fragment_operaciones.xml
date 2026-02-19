@@ -26,9 +26,8 @@
                 android:alignmentMode="alignMargins"
                 android:columnCount="2"
                 android:rowCount="2">
-
-                <!-- Entrada -->
-                <com.google.android.material.card.MaterialCardView
+                <!-- ARBIR TURNO -->
+                <androidx.cardview.widget.CardView
                     android:id="@+id/cardTurno"
                     android:layout_width="0dp"
                     android:layout_height="160dp"
@@ -57,9 +56,9 @@
                             android:text="Abrir Turno"
                             android:textColor="#00BCD4" />
                     </RelativeLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
+                </androidx.cardview.widget.CardView>
+                <!-- Entrada -->
+                <androidx.cardview.widget.CardView
                     android:id="@+id/cardEntrada"
                     android:layout_width="0dp"
                     android:layout_height="160dp"
@@ -77,7 +76,7 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@drawable/ic_inbox"
+                            android:src="@drawable/ic_entrada"
                             app:tint="#3F51B5" />
 
                         <TextView
@@ -89,10 +88,9 @@
                             android:textColor="#3F51B5" />
 
                     </RelativeLayout>
-                </com.google.android.material.card.MaterialCardView>
-
+                </androidx.cardview.widget.CardView>
                 <!-- Venta -->
-                <com.google.android.material.card.MaterialCardView
+                <androidx.cardview.widget.CardView
                     android:id="@+id/cardVenta"
                     android:layout_width="0dp"
                     android:layout_height="160dp"
@@ -110,7 +108,7 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@drawable/ic_shopping_cart"
+                            android:src="@drawable/ic_venta"
                             app:tint="#009688" />
 
                         <TextView
@@ -122,10 +120,9 @@
                             android:textColor="#009688" />
 
                     </RelativeLayout>
-                </com.google.android.material.card.MaterialCardView>
-
+                </androidx.cardview.widget.CardView>
                 <!-- Devolución -->
-                <com.google.android.material.card.MaterialCardView
+                <androidx.cardview.widget.CardView
                     android:id="@+id/cardDevolucion"
                     android:layout_width="0dp"
                     android:layout_height="160dp"
@@ -143,7 +140,7 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@drawable/ic_arrow_back"
+                            android:src="@drawable/ic_devolucion"
                             app:tint="#FF9800" />
 
                         <TextView
@@ -155,10 +152,9 @@
                             android:textColor="#FF9800" />
 
                     </RelativeLayout>
-                </com.google.android.material.card.MaterialCardView>
-
+                </androidx.cardview.widget.CardView>
                 <!-- Merma -->
-                <com.google.android.material.card.MaterialCardView
+                <androidx.cardview.widget.CardView
                     android:id="@+id/cardMerma"
                     android:layout_width="0dp"
                     android:layout_height="160dp"
@@ -176,7 +172,7 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@drawable/ic_file_download"
+                            android:src="@drawable/ic_merma"
                             app:tint="#673AB7" />
 
                         <TextView
@@ -188,9 +184,9 @@
                             android:textColor="#673AB7" />
 
                     </RelativeLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
+                </androidx.cardview.widget.CardView>
+                <!-- CIERRE -->
+                <androidx.cardview.widget.CardView
                     android:id="@+id/cardCierre"
                     android:layout_width="0dp"
                     android:layout_height="160dp"
@@ -220,10 +216,7 @@
                             android:textColor="#F44336" />
 
                     </RelativeLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- CIERRE -->
-                <!-- ARBIR TURNO -->
+                </androidx.cardview.widget.CardView>
             </GridLayout>
 
             <!-- Cabecera de Resumen -->
@@ -257,6 +250,7 @@
                 android:id="@+id/rvOperations"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:nestedScrollingEnabled="false"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 tools:listitem="@layout/item_operacion" />
 

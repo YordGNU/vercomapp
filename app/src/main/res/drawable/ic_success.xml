@@ -1,23 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
-    android:tint="?attr/colorPrimary">
-
-    <!-- Círculo exterior -->
-    <path
-        android:fillColor="@android:color/transparent"
-        android:strokeColor="?attr/colorPrimary"
-        android:strokeWidth="2"
-        android:pathData="M12,2a10,10 0 1,0 0,20a10,10 0 1,0 0,-20z"/>
-
-    <!-- ✔️ Check central -->
-    <path
-        android:fillColor="@android:color/transparent"
-        android:strokeColor="?attr/colorPrimary"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M8,12 L11,15 L16,9"/>
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+  <path
+      android:pathData="M35.4,14.4L20.4,27.6 13.2,19.35 9.15,22.95 19.8,35.4 38.85,18.6zM24,0C37.2,0 48,10.8 48,24 48,37.2 37.2,48 24,48 10.8,48 0,37.2 0,24 0,10.8 10.8,0 24,0z"
+      android:fillColor="#F5EEEE"/>
 </vector>

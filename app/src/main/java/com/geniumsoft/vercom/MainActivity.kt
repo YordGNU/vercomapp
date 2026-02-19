@@ -1,5 +1,7 @@
 package com.geniumsoft.vercom
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -25,6 +27,14 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.appBarMain.toolbar)
+
+        val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val firstRun = prefs.getBoolean("firstRun", true)
+
+        if (firstRun) {
+            startActivity(Intent(this, WizardActivity::class.java))
+            finish()
+        }
 
         val navHostFragment =
             supportFragmentManager.findFragmentById(R.id.nav_host_fragment_content_main) as NavHostFragment

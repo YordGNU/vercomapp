@@ -86,6 +86,7 @@ class CerrarTurnoFragment : Fragment(R.layout.fragment_cerrar_turno) {
             binding.recyclerResumenMPago.layoutManager = LinearLayoutManager(requireContext())
             binding.recyclerResumenMPago.adapter = adapter
         }
+
         // 🔹 Cargar datos de cierre con fecha actual
         lifecycleScope.launchWhenStarted {
             viewModelProducto.productos.collect { lista ->

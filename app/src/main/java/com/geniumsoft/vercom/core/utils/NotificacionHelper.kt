@@ -26,29 +26,33 @@ class NotificacionHelper(
         window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         setCancelable(true)
 
-        binding.tvTitle.text = title
         binding.tvMessage.text = message
 
         when (type) {
             TipoNotificacion.SUCCESS -> {
-                binding.iconContainer.setCardBackgroundColor(context.getColor(R.color.success))
+                binding.tvTitle.setText("Correcto")
+                binding.iconContainer.setCardBackgroundColor(context.getColor(R.color.vercom_success_light))
                 binding.ivIcon.setImageResource(R.drawable.ic_success)
-                binding.btnDone.setBackgroundColor(context.getColor(R.color.success))
+                binding.btnDone.setBackgroundColor(context.getColor(R.color.vercom_success_light))
+                dismiss()
             }
             TipoNotificacion.ERROR -> {
-                binding.iconContainer.setCardBackgroundColor(context.getColor(R.color.error))
+                binding.tvTitle.setText("Error")
+                binding.iconContainer.setCardBackgroundColor(context.getColor(R.color.vercom_error_light))
                 binding.ivIcon.setImageResource(R.drawable.ic_error)
-                binding.btnDone.setBackgroundColor(context.getColor(R.color.error))
+                binding.btnDone.setBackgroundColor(context.getColor(R.color.vercom_error_light))
             }
             TipoNotificacion.WARNING -> {
-                binding.iconContainer.setCardBackgroundColor(context.getColor(R.color.warning))
+                binding.tvTitle.setText("Advertencia")
+                binding.iconContainer.setCardBackgroundColor(context.getColor(R.color.vercom_warning_light))
                 binding.ivIcon.setImageResource(R.drawable.ic_warning)
-                binding.btnDone.setBackgroundColor(context.getColor(R.color.warning))
+                binding.btnDone.setBackgroundColor(context.getColor(R.color.vercom_warning_light))
             }
             TipoNotificacion.INFO -> {
-                binding.iconContainer.setCardBackgroundColor(context.getColor(R.color.info))
+                binding.tvTitle.setText("Información")
+                binding.iconContainer.setCardBackgroundColor(context.getColor(R.color.vercom_info_light))
                 binding.ivIcon.setImageResource(R.drawable.ic_info)
-                binding.btnDone.setBackgroundColor(context.getColor(R.color.info))
+                binding.btnDone.setBackgroundColor(context.getColor(R.color.vercom_info_light))
             }
         }
         binding.btnDone.setOnClickListener { dismiss() }

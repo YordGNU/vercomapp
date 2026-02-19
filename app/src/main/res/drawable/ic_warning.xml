@@ -1,24 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
-    android:tint="?attr/colorTertiary">
-
-    <!-- Triángulo exterior -->
-    <path
-        android:fillColor="@android:color/transparent"
-        android:strokeColor="?attr/colorTertiary"
-        android:strokeWidth="2"
-        android:pathData="M12,2L22,20H2z"/>
-
-    <!-- Línea de la exclamación -->
-    <path
-        android:fillColor="?attr/colorTertiary"
-        android:pathData="M11,9h2v5h-2z"/>
-
-    <!-- Punto inferior -->
-    <path
-        android:fillColor="?attr/colorTertiary"
-        android:pathData="M11,15h2v2h-2z"/>
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+  <path
+      android:pathData="M21.712,34.23L21.712,38.232 26.287,38.232 26.29,38.232 26.29,34.23zM22.426,15.201L21.712,30.951 26.287,30.951 25.567,15.201zM23.998,2.887C25.387,2.887 26.671,3.622 27.373,4.827L47.468,39.243C48.174,40.443 48.174,41.937 47.489,43.158 46.783,44.367 45.499,45.113 44.094,45.113L3.905,45.113C2.51,45.113 1.215,44.367 0.518,43.158 -0.176,41.937 -0.175,40.443 0.533,39.243L20.623,4.827C21.328,3.627 22.609,2.887 23.998,2.887z"
+      android:fillColor="#F5EEEE"/>
 </vector>

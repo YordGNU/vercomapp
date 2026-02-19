@@ -4,7 +4,6 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
-    android:backgroundTint="?attr/colorSurface"
     app:cardCornerRadius="12dp"
     app:cardElevation="4dp">
 
@@ -29,7 +28,7 @@
             android:layout_height="wrap_content"
             android:text="TextView"
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            android:textColor="?attr/colorTertiary"/>
+            android:textColor="?attr/colorTertiary" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -64,9 +63,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Cant. Inicial: 0.0"
-                android:textStyle="bold"
                 android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-                android:textColor="?attr/colorSecondary"/>
+                android:textColor="?attr/colorSecondary"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/txtCantFinal"
@@ -76,8 +75,8 @@
                 android:gravity="end"
                 android:text="Cant. Final: 0.0"
                 android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-                android:textStyle="bold"
-                android:textColor="?attr/colorSecondary"/>
+                android:textColor="?attr/colorSecondary"
+                android:textStyle="bold" />
         </LinearLayout>
         <!-- Saldos -->
         <LinearLayout
@@ -91,9 +90,10 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Inicial: $0.00"
-                android:textStyle="bold"
                 android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-                android:textColor="?attr/colorPrimary"/>
+
+                android:textColor="?attr/colorPrimary"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/txtSaldoFinal"
@@ -102,9 +102,9 @@
                 android:layout_weight="1"
                 android:gravity="end"
                 android:text="Final: $0.00"
-                android:textStyle="bold"
                 android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-                android:textColor="?attr/colorPrimary"/>
+                android:textColor="?attr/colorPrimary"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

@@ -254,10 +254,10 @@ class ReporteFragment : Fragment() {
                     else -> "OTRO"
                 }
                 val style = when (item.operacion.tipoOperacionId) {
-                    1 -> OperationStyle(R.drawable.ic_inbox, "#F0E6FF", "#E8F5E9", "#2E7D32")
-                    2 -> OperationStyle(R.drawable.ic_shopping_cart, "#E0E7FF", "#FFF3E0", "#E65100")
-                    3 -> OperationStyle(R.drawable.ic_arrow_back, "#FFE4E8", "#FFEBEE", "#C62828")
-                    else -> OperationStyle(R.drawable.ic_file_download, "#E6E1E5", "#EEEEEE", "#424242")
+                    1 -> OperationStyle(R.drawable.ic_entrada, "#F0E6FF", "#E8F5E9", "#2E7D32")
+                    2 -> OperationStyle(R.drawable.ic_venta, "#E0E7FF", "#FFF3E0", "#E65100")
+                    3 -> OperationStyle(R.drawable.ic_devolucion, "#FFE4E8", "#FFEBEE", "#C62828")
+                    else -> OperationStyle(R.drawable.ic_merma, "#E6E1E5", "#EEEEEE", "#424242")
                 }
                 binding.ivOperationType.setImageResource(style.iconRes)
                 binding.txtOperacionTitulo.text = "${tipo} #${item.operacion.id}"

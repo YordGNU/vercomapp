@@ -10,7 +10,6 @@
         android:id="@+id/headerContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
         android:elevation="2dp"
         android:orientation="vertical"
         android:padding="12dp"
@@ -54,7 +53,6 @@
         android:id="@+id/footerContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
         android:elevation="4dp"
         android:orientation="vertical"
         android:padding="8dp"
@@ -137,8 +135,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Sinc."
-                app:icon="@drawable/ic_sync"
+                android:text=" Sinc."
+                app:icon="@drawable/ic_sync_ok"
                 app:iconGravity="textStart" />
 
             <com.google.android.material.button.MaterialButton
@@ -149,6 +147,7 @@
                 android:layout_weight="1"
                 android:text="Eliminar"
                 app:icon="@drawable/ic_delete"
+                android:enabled="false"
                 app:iconGravity="textStart" />
 
             <com.google.android.material.button.MaterialButton
@@ -157,8 +156,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Actualizar"
+                android:text=" Actualizar"
                 app:icon="@drawable/ic_update"
+                android:enabled="false"
                 app:iconGravity="textStart" />
         </LinearLayout>
 

@@ -1,30 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="red">#E53935</color>
-    <color name="green">#43A047</color>
-    <color name="red_soft">#FFFFEBEE</color>   <!-- rojo muy suave -->
-    <color name="green_soft">#FFE8F5E9</color> <!-- verde muy suave -->
-    <color name="card_bg_light">#FFFFFFFF</color>
-    <color name="text_primary_light">#212121</color>
-    <color name="success">#05F5BB</color>
-    <color name="success_container">#05F5BB</color>
-    <color name="nav_colors">#29E4ED</color>
-    <color name="primary">#1BB0CC</color>
-    <color name="slate_700">#0091EA</color>
-    <color name="rose_800">#AD1457</color>
-    <color name="card_pink">#AD1457</color>
-    <color name="blue_800">#1565C0</color>
-    <color name="card_blue">#1565C0</color>
-    <color name="card_purple">#6A1B9A</color>
-    <color name="info_container">#26C6DA</color>
-    <color name="error">#F44336</color>
-    <color name="warning">#FF9800</color>
-    <color name="info">#03A9F4</color>
+<resources>s
+    <!-- Primary -->
+    <color name="vercom_primary_light">#1E88E5</color>
+    <color name="vercom_primary_dark">#90CAF9</color>
+    <color name="vercom_on_primary_light">#FFFFFF</color>
+    <color name="vercom_on_primary_dark">#0A0A0A</color>
+
+    <!-- Secondary -->
+    <color name="vercom_secondary_light">#00BCD4</color>
+    <color name="vercom_secondary_dark">#4DD0E1</color>
+    <color name="vercom_on_secondary_light">#FFFFFF</color>
+    <color name="vercom_on_secondary_dark">#0A0A0A</color>
+
+    <!-- Background & Surface -->
+    <color name="vercom_background_light">#F5F7FA</color>
+    <color name="vercom_background_dark">#0F1115</color>
+    <color name="vercom_surface_light">#FFFFFF</color>
+    <color name="vercom_surface_dark">#1A1D21</color>
+    <color name="vercom_on_background_light">#1A1A1A</color>
+    <color name="vercom_on_background_dark">#EDEDED</color>
+    <color name="vercom_on_surface_light">#222222</color>
+    <color name="vercom_on_surface_dark">#F5F5F5</color>
+
+    <!-- Estados -->
+    <color name="vercom_success_light">#4CAF50</color>
+    <color name="vercom_success_dark">#81C784</color>
+    <color name="vercom_error_light">#E53935</color>
+    <color name="vercom_error_dark">#EF9A9A</color>
+    <color name="vercom_warning_light">#FB8C00</color>
+    <color name="vercom_warning_dark">#FFB74D</color>
+    <color name="vercom_info_light">#29B6F6</color>
+    <color name="vercom_info_dark">#4FC3F7</color>
+    <color name="white">#FFFFFF</color>
+    <color name="light_blue_600">#FF039BE5</color>
+    <color name="light_blue_900">#FF01579B</color>
+    <color name="light_blue_A200">#FF40C4FF</color>
+    <color name="light_blue_A400">#FF00B0FF</color>
+    <color name="black_overlay">#66000000</color>
+
 </resources>

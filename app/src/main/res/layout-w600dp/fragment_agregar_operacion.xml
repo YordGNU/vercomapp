@@ -1,224 +1,211 @@
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:tools="http://schemas.android.com/tools">
+    android:fillViewport="true"
+    tools:context=".ui.features.cierre.CerrarTurnoFragment">
 
-    <!-- CONTENIDO SCROLLABLE -->
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_margin="0dp"
-        app:cardUseCompatPadding="false"
-        app:cardElevation="6dp"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.None">
-
-        <!-- SCROLL -->
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/nestedScroll"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <!-- FORMULARIO -->
+        <LinearLayout
+            android:id="@+id/layoutFormulario"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:weightSum="3">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:weightSum="3">
 
-                <!-- FORMULARIO -->
-                <LinearLayout
-                    android:id="@+id/layoutFormulario"
-                    android:layout_width="match_parent"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Input.Outlined.Rounded"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:background="?attr/colorSurface"
-                    android:gravity="center_vertical"
-                    android:orientation="vertical"
-                    android:padding="16dp"
-                    android:weightSum="3">
+                    android:layout_weight="1"
+                    android:hint="Fecha">
 
-                    <LinearLayout
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editFecha"
+                        style="@style/TextAppearance.Material3.TitleSmall"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:weightSum="6">
+                        android:inputType="date" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Input.Outlined.Rounded"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:hint="Fecha">
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="0dp" />
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/editFecha"
-                                style="@style/TextAppearance.Material3.TitleSmall"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="date" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/inputTipoOperacion"
+                    style="@style/Input.Dropdown.Rounded"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="2"
+                    android:hint="Tipo de operación">
 
-                        <Space
-                            android:layout_width="12dp"
-                            android:layout_height="0dp" />
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/inputTipoOperacion"
-                            style="@style/Input.Dropdown.Rounded"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="2"
-                            android:hint="Tipo de operación">
-
-                            <AutoCompleteTextView
-                                android:id="@+id/editTipoOperacion"
-                                style="@style/TextAppearance.Material3.TitleSmall"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:clickable="true"
-                                android:focusable="false"
-                                android:inputType="none" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <Space
-                            android:layout_width="12dp"
-                            android:layout_height="0dp" />
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/textInputLayoutProducto"
-                            style="@style/Input.Dropdown.Rounded"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="3"
-                            android:hint="Buscar producto"
-                            app:endIconMode="clear_text">
-                            <AutoCompleteTextView
-                                android:id="@+id/autoBuscarProducto"
-                                style="@style/TextAppearance.Material3.TitleSmall"
-                                android:imeOptions="actionDone"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="text" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                    </LinearLayout>
-
-                    <LinearLayout
+                    <AutoCompleteTextView
+                        android:id="@+id/editTipoOperacion"
+                        style="@style/TextAppearance.Material3.TitleSmall"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:weightSum="6">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Input.Outlined.Rounded"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:hint="Cantidad">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/editCantidad"
-                                style="@style/TextAppearance.Material3.TitleSmall"
-                                android:imeOptions="actionDone"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="numberDecimal" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <Space
-                            android:layout_width="12dp"
-                            android:layout_height="0dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAgregarProducto"
-                            style="@style/Widget.Material3.Button.IconButton.Filled"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="2"
-                            android:text="Agregar producto"
-                            app:icon="@drawable/ic_add"
-                            app:iconGravity="textStart" />
-                    </LinearLayout>
-                </LinearLayout>
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="#FFF3E0"
-                    android:gravity="center"
-                    android:padding="3dp"
-                    android:text="DELIZA HACIA LA IZQUIERA/DERECHA PARA ELIMINAR ELEMENTO"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                    android:textColor="?attr/colorError" />
-                <!-- LISTA DE PRODUCTOS -->
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/recyclerProductos"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:padding="16dp"
-                    tools:listitem="@layout/item_producto_operacion" />
+                        android:clickable="true"
+                        android:focusable="false"
+                        android:inputType="none" />
+                </com.google.android.material.textfield.TextInputLayout>
 
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-    </com.google.android.material.card.MaterialCardView>
 
-    <!-- FOOTER FLOTANTE -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/footer"
-        android:layout_width="250dp"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        app:cardBackgroundColor="?attr/colorSurface"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="8dp">
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/textInputLayoutProducto"
+                style="@style/Input.Dropdown.Rounded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="Buscar producto"
+                app:endIconMode="clear_text">
 
+                <AutoCompleteTextView
+                    android:id="@+id/autoBuscarProducto"
+                    style="@style/TextAppearance.Material3.TitleSmall"
+                    android:imeOptions="actionDone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:weightSum="3">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Input.Outlined.Rounded"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="Cantidad">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editCantidad"
+                        style="@style/TextAppearance.Material3.TitleSmall"
+                        android:imeOptions="actionDone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="0dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAgregarProducto"
+                    style="@style/Widget.Material3.Button.IconButton.Filled"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="2"
+                    android:text=" Agregar producto"
+                    app:icon="@drawable/ic_agregar_producto"
+                    app:iconGravity="textStart" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#FFF3E0"
+            android:gravity="center"
+            android:padding="3dp"
+            android:text="DELIZA HACIA LA IZQ./DER. PARA ELIMINAR ELEMENTO"
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+            android:textColor="?attr/colorError" />
+        <!-- Resumen por operaciones -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="8dp"
+            android:text="@string/resumen_por_operaciones"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerProductos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp"/>
         <LinearLayout
-            android:layout_width="257dp"
-            android:layout_height="match_parent"
-            android:background="@color/design_default_color_surface"
+            android:id="@+id/footer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface"
+            android:elevation="4dp"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:paddingBottom="8dp"
                 android:text="Resumen"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="14sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
-
+            <!-- Cantidad total -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="5dp">
+                android:layout_marginStart="5dp"
+                android:layout_marginEnd="5dp"
+                android:orientation="horizontal"
+                android:paddingTop="8dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Cantidad total de productos:"
-                    android:textSize="14sp" />
+                    android:layout_weight="1"
+                    android:text="Productos: " />
 
                 <TextView
                     android:id="@+id/textTotalProductos"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="00"
-                    android:textSize="14sp" />
+                    android:textStyle="bold" />
             </LinearLayout>
 
+            <!-- Total monetario -->
             <LinearLayout
+                android:id="@+id/layoutResumen"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="5dp">
+                android:layout_marginStart="5dp"
+                android:layout_marginEnd="5dp"
+                android:orientation="horizontal"
+                android:paddingTop="8dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:text="Total:"
-                    android:textSize="14sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -226,19 +213,53 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="$0.00"
-                    android:textSize="14sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGuardarOperacion"
-                style="@style/Widget.Material3.Button.IconButton.Filled"
+            <!-- BOTONES -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Guardar operación" />
+                android:gravity="end"
+                android:orientation="horizontal"
+                android:weightSum="3">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGuardarOperacion"
+                    style="@style/Widget.Material3.Button.IconButton.Filled"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Guardar"
+                    app:icon="@drawable/ic_update"
+                    app:iconGravity="end" />
+            </LinearLayout>
+
         </LinearLayout>
+        <!-- Botones -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end"
+            android:layout_marginTop="12dp">
 
-    </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                android:text="@string/Cancelar"/>
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCerrarTurno"
+                style="@style/Widget.Material3.Button.IconButton.Filled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/cerrar_turno"
+                android:layout_marginStart="8dp"/>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

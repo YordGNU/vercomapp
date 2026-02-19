@@ -9,17 +9,15 @@
     android:paddingBottom="24dp">
 
     <!-- Tarjeta principal -->
-    <com.google.android.material.card.MaterialCardView
+    <androidx.cardview.widget.CardView
         android:id="@+id/cardContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="32dp"
         android:clipChildren="false"
         android:clipToPadding="false"
-        app:cardBackgroundColor="@color/card_bg_light"
         app:cardCornerRadius="24dp"
-        app:cardElevation="6dp"
-        app:strokeColor="@android:color/white">
+        app:cardElevation="6dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -65,7 +63,7 @@
 
         </LinearLayout>
 
-    </com.google.android.material.card.MaterialCardView>
+    </androidx.cardview.widget.CardView>
 
     <!-- Ícono flotante -->
     <com.google.android.material.card.MaterialCardView

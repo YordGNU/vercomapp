@@ -45,5 +45,13 @@ class TurnoRepository @Inject constructor(
     fun obtenerTurnoPorId(turnoId: Int) : Turno?{
         return turnoDao.obtenerTurnoPorId(turnoId)
     }
+
+    fun resumenPorMetodo(turnoId: Long) {
+
+    }
+
+    fun resumenPorOperacion(turnoId: Long) {
+
+    }
 }
 

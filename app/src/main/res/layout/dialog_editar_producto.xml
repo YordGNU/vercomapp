@@ -9,7 +9,7 @@
     android:paddingTop="48dp"
     android:paddingBottom="24dp">
     <!-- Tarjeta principal -->
-    <com.google.android.material.card.MaterialCardView
+    <androidx.cardview.widget.CardView
         android:id="@+id/cardContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -17,10 +17,8 @@
         android:layout_marginHorizontal="32dp"
         android:clipChildren="false"
         android:clipToPadding="false"
-        app:cardBackgroundColor="@color/card_bg_light"
         app:cardCornerRadius="24dp"
-        app:cardElevation="6dp"
-        app:strokeColor="@android:color/white">
+        app:cardElevation="6dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -38,8 +36,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:hint="Nombre del producto"
-                app:startIconDrawable="@drawable/ic_sync_pending">
+                android:hint="Nombre del producto">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etProductName"
@@ -55,8 +52,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:hint="Precio"
-                app:prefixText="$"
-                app:startIconDrawable="@drawable/ic_check_circle">
+                app:prefixText="$">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etProductPrice"
@@ -73,8 +69,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:hint="Costo"
-                app:prefixText="$"
-                app:startIconDrawable="@drawable/ic_check_circle">
+                app:prefixText="$">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etProductCosto"
@@ -89,32 +84,32 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="5dp"
                 android:gravity="right"
                 android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnConfDone"
-                    style="@style/Widget.Material3.Button.IconButton.Filled"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Actualizar"
-                    app:icon="@drawable/ic_update"
-                    app:iconGravity="textStart" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnConfCancel"
                     style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cancelar"
+                    android:text=" Cancelar"
                     app:icon="@drawable/ic_cancel"
+                    app:iconGravity="textStart" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnConfDone"
+                    style="@style/Widget.Material3.Button.IconButton.Filled"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=" Actualizar"
+                    app:icon="@drawable/ic_update"
                     app:iconGravity="textStart" />
 
             </LinearLayout>
         </LinearLayout>
 
-    </com.google.android.material.card.MaterialCardView>
+    </androidx.cardview.widget.CardView>
 
     <!-- Ícono flotante -->
     <com.google.android.material.card.MaterialCardView
@@ -130,13 +125,12 @@
         app:cardElevation="10dp"
         app:strokeColor="@android:color/white"
         app:strokeWidth="4dp">
-
         <ImageView
             android:id="@+id/ivIcon"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_gravity="center"
-            android:src="@drawable/ic_note"
+            android:src="@drawable/ic_edit"
             app:tint="@android:color/white" />
     </com.google.android.material.card.MaterialCardView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

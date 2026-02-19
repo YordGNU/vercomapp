@@ -107,29 +107,9 @@ class ProductosFragment : Fragment() {
                             Snackbar.LENGTH_SHORT
                         ).show()
                     }
-
                     ItemTouchHelper.LEFT -> {
                         // Mostrar diálogo de confirmación
-                        AlertDialog.Builder(requireContext())
-                            .setTitle("Eliminar producto")
-                            .setMessage("¿Seguro que deseas eliminar \"${producto.nombre}\"?")
-                            .setPositiveButton("Eliminar") { _, _ ->
-                                viewModel.eliminarProducto(producto.idLocal)
-                                Snackbar.make(
-                                    requireView(),
-                                    "Producto eliminado",
-                                    Snackbar.LENGTH_SHORT
-                                ).show()
-                            }
-                            .setNegativeButton("Cancelar") { _, _ ->
-                                // Restaurar el item
-                                adapter.notifyItemChanged(position)
-                            }
-                            .setOnCancelListener {
-                                // Si el usuario toca fuera del diálogo
-                                adapter.notifyItemChanged(position)
-                            }
-                            .show()
+                        mostrarDialogoEliminarProducto(producto)
                     }
                 }
             }
@@ -151,12 +131,12 @@ class ProductosFragment : Fragment() {
 
                 if (dX > 0) {
                     // Swipe derecha → sincronizar
-                    background.color = context.getColor(R.color.green)
+                    background.color = context.getColor(R.color.vercom_success_light)
                     icon = ContextCompat.getDrawable(context, R.drawable.ic_sync)
                 } else {
                     // Swipe izquierda → eliminar
-                    background.color = context.getColor(R.color.red)
-                    icon = ContextCompat.getDrawable(context, R.drawable.ic_delete_white_24dp)
+                    background.color = context.getColor(R.color.vercom_error_light)
+                    icon = ContextCompat.getDrawable(context, R.drawable.ic_delete)
                 }
 
                 // Dibujar fondo
@@ -242,7 +222,7 @@ class ProductosFragment : Fragment() {
 
         dialogView.findViewById<TextView>(R.id.tvTitle).text = "Eliminar producto"
         dialogView.findViewById<TextView>(R.id.tvMessage).text =
-            "¿Está seguro(a) que desea eliminar el producto, esta acción es irreversible?"
+            "¿Está seguro(a) que desea eliminar el producto: ${producto.nombre} (${producto.codigo}), esta acción es irreversible?"
 
         dialogView.findViewById<MaterialButton>(R.id.btnConfDone).setOnClickListener {
             viewModel.eliminarProducto(producto.idLocal)
@@ -332,13 +312,13 @@ class ProductosFragment : Fragment() {
             // Estado de sincronización
             if (producto.pendienteSync) {
                 holder.chipEstado.text = "PENDIENTE"
-                holder.chipEstado.setChipBackgroundColorResource(R.color.red)
+                holder.chipEstado.setChipBackgroundColorResource(R.color.vercom_error_light)
                 holder.chipEstado.setTextColor(Color.WHITE)
             } else {
                 val formato = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.getDefault())
                 val fechaFormateada = formato.format(producto.actualizadoEn)
                 holder.chipEstado.text = fechaFormateada
-                holder.chipEstado.setChipBackgroundColorResource(R.color.green)
+                holder.chipEstado.setChipBackgroundColorResource(R.color.vercom_success_light)
                 holder.chipEstado.setTextColor(Color.WHITE)
             }
 

@@ -69,7 +69,7 @@ dependencies {
 
 
     kapt(libs.androidx.room.compiler)
-
+    implementation(libs.dotsindicator)
     // Hilt
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)

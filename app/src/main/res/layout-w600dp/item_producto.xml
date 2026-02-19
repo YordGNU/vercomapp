@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
-    app:cardBackgroundColor="?attr/colorSurface"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
-    app:strokeColor="?attr/colorSurface"
-    app:strokeWidth="1dp">
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="wrap_content"
@@ -22,7 +19,7 @@
             android:id="@+id/imgProducto"
             android:layout_width="0dp"
             android:layout_height="124dp"
-            android:background="@drawable/avatar_14"
+            android:background="@drawable/ic_producto"
             android:scaleType="centerCrop"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -81,27 +78,28 @@
             app:layout_constraintTop_toBottomOf="@+id/imgProducto" />
 
         <!-- PRECIO -->
+
+        <!-- STOCK -->
+
         <TextView
             android:id="@+id/txtCodigo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="SMNS3TRSD"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.121"
+            app:layout_constraintHorizontal_bias="0.104"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/txtNombre" />
-
-        <!-- STOCK -->
 
         <TextView
             android:id="@+id/txtPrecio"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Precio: $299.00"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.153"
+            app:layout_constraintHorizontal_bias="0.123"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/txtCodigo" />
 
@@ -110,7 +108,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Costo: $150.00"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             app:layout_constraintBottom_toTopOf="@+id/txtStock"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.0"
@@ -122,12 +120,13 @@
             android:id="@+id/txtStock"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="1dp"
             android:text="Stock: 45 unidades"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/txtPrecio" />
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+            android:textColor="?attr/colorTertiary"
+            app:layout_constraintStart_toStartOf="@+id/txtCosto"
+            app:layout_constraintTop_toBottomOf="@+id/txtCosto"
+            tools:layout_constraintTop_toBottomOf="@id/txtCosto" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipEstado"
@@ -135,14 +134,14 @@
             android:layout_height="wrap_content"
             android:text="Sincronizado"
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            app:chipBackgroundColor="@color/success_container"
+            app:chipBackgroundColor="@color/vercom_success_light"
             app:chipIcon="@drawable/ic_check_circle"
-            app:chipIconTint="@color/success"
+            app:chipIconTint="@color/vercom_success_dark"
             app:chipStrokeWidth="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.181"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="@+id/txtStock"
             app:layout_constraintTop_toBottomOf="@+id/txtStock"
             app:layout_constraintVertical_bias="0.0" />
 
@@ -150,4 +149,4 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-</com.google.android.material.card.MaterialCardView>
+</androidx.cardview.widget.CardView>

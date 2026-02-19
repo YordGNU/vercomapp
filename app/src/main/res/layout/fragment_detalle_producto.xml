@@ -25,13 +25,13 @@
                 android:layout_height="260dp"
                 android:layout_marginTop="12dp"
                 android:scaleType="centerCrop"
-                android:src="@drawable/avatar_7"
+                android:src="@drawable/ic_producto"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.LargeComponent" />
 
             <!-- Información Principal -->
             <TextView
                 android:id="@+id/tvNombreDetalle"
-                style="?attr/textAppearanceHeadlineLarge"
+                style="?attr/textAppearanceTitleMedium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
@@ -46,14 +46,14 @@
 
                 <TextView
                     android:id="@+id/tvPrecioDetalle"
-                    style="?attr/textAppearanceBodyLarge"
+                    style="?attr/textAppearanceLabelSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Precio: $290.00"
                     android:alpha="0.8" />
                 <TextView
                     android:id="@+id/tvCostoDetalle"
-                    style="?attr/textAppearanceBodyLarge"
+                    style="?attr/textAppearanceLabelSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Costo: $150.00"
@@ -61,7 +61,7 @@
 
                 <TextView
                     android:id="@+id/tvStockDetalle"
-                    style="?attr/textAppearanceBodyLarge"
+                    style="?attr/textAppearanceLabelSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Stock: 15 unidades"
@@ -73,8 +73,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="Sincronizado"
-                    app:chipIcon="@drawable/ic_check_circle"
-                    app:chipBackgroundColor="?attr/colorTertiaryContainer" />
+                    app:chipStrokeWidth="0dp"
+                    app:chipIcon="@drawable/ic_check_circle" />
 
             </LinearLayout>
             <LinearLayout
