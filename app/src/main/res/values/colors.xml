@@ -1,26 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>s
+<resources>
     <!-- Primary -->
-    <color name="vercom_primary_light">#1E88E5</color>
-    <color name="vercom_primary_dark">#90CAF9</color>
-    <color name="vercom_on_primary_light">#FFFFFF</color>
-    <color name="vercom_on_primary_dark">#0A0A0A</color>
+    <color name="vercom_primary_light">#FF0769A3</color>
+    <color name="vercom_primary_dark">#313a46</color>
+    <color name="vercom_on_primary_light">#eef2f7</color>
+    <color name="vercom_on_primary_dark">#eef2f7</color>
 
     <!-- Secondary -->
-    <color name="vercom_secondary_light">#00BCD4</color>
-    <color name="vercom_secondary_dark">#4DD0E1</color>
-    <color name="vercom_on_secondary_light">#FFFFFF</color>
-    <color name="vercom_on_secondary_dark">#0A0A0A</color>
+    <color name="vercom_secondary_light">#1D75C0</color>
+    <color name="vercom_secondary_dark">#1D75C0</color>
+    <color name="vercom_on_secondary_light">#eef2f7</color>
+    <color name="vercom_on_secondary_dark">#eef2f7</color>
+
+    <!-- tertiary -->
+    <color name="vercom_tertiary_light">#1D85C0</color>
+    <color name="vercom_tertiary_dark">#272832</color>
+    <color name="vercom_on_tertiary_light">#eef2f7</color>
+    <color name="vercom_on_tertiary_dark">#eef2f7</color>
 
     <!-- Background & Surface -->
     <color name="vercom_background_light">#F5F7FA</color>
-    <color name="vercom_background_dark">#0F1115</color>
-    <color name="vercom_surface_light">#FFFFFF</color>
+    <color name="vercom_background_dark">#1A1D21</color>
+    <color name="vercom_surface_light">#F5F7FA</color>
     <color name="vercom_surface_dark">#1A1D21</color>
-    <color name="vercom_on_background_light">#1A1A1A</color>
-    <color name="vercom_on_background_dark">#EDEDED</color>
-    <color name="vercom_on_surface_light">#222222</color>
-    <color name="vercom_on_surface_dark">#F5F5F5</color>
+    <color name="vercom_on_background_light">#eef2f7</color>
+    <color name="vercom_on_background_dark">#eef2f7</color>
+    <color name="vercom_on_surface_light">#eef2f7</color>
+    <color name="vercom_on_surface_dark">#eef2f7</color>
 
     <!-- Estados -->
     <color name="vercom_success_light">#4CAF50</color>
@@ -37,5 +43,4 @@
     <color name="light_blue_A200">#FF40C4FF</color>
     <color name="light_blue_A400">#FF00B0FF</color>
     <color name="black_overlay">#66000000</color>
-
 </resources>

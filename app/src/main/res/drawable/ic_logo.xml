@@ -1,0 +1,78 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="512dp"
+    android:height="512dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Outer Diamond -->
+    <path
+        android:pathData="M256,20 L492,256 L256,492 L20,256 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="512"
+                android:endY="512"
+                android:type="linear">
+                <item android:offset="0" android:color="#0D47A1"/>
+                <item android:offset="1" android:color="#42A5F5"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Inner Diamond -->
+    <path
+        android:pathData="M256,110 L402,256 L256,402 L110,256 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="256"
+                android:startY="110"
+                android:endX="256"
+                android:endY="402"
+                android:type="linear">
+                <item android:offset="0" android:color="#1565C0"/>
+                <item android:offset="1" android:color="#4DD0E1"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Center Horizontal Bar -->
+    <path
+        android:pathData="M90,220 H422 A36,36 0 0 1 458,256 A36,36 0 0 1 422,292 H90 A36,36 0 0 1 54,256 A36,36 0 0 1 90,220 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="256"
+                android:endX="458"
+                android:endY="256"
+                android:type="linear">
+                <item android:offset="0" android:color="#0D47A1"/>
+                <item android:offset="1" android:color="#1976D2"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Text VERCOM -->
+    <group
+        android:scaleX="1"
+        android:scaleY="1"
+        android:translateX="0"
+        android:translateY="0">
+
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="
+                M115,310 L95,230 H115 L130,280 L145,230 H165 L145,310 Z
+
+                M185,310 V230 H235 V250 H205 V260 H230 V280 H205 V290 H235 V310 Z
+
+                M255,310 V230 H295 Q325,230 325,260 Q325,285 295,285 H275 V310 Z
+
+                M345,310 V230 H365 Q400,230 400,270 Q400,310 365,310 Z
+
+                M425,270 Q425,230 465,230 Q505,230 505,270 Q505,310 465,310 Q425,310 425,270 Z
+            " />
+    </group>
+
+</vector>

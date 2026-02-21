@@ -10,6 +10,10 @@
         <item name="colorSecondary">@color/vercom_secondary_dark</item>
         <item name="colorOnSecondary">@color/vercom_on_secondary_dark</item>
 
+        <!-- Tertiary -->
+        <item name="colorTertiary">@color/vercom_tertiary_dark</item>
+        <item name="colorOnTertiary">@color/vercom_on_tertiary_dark</item>
+
         <!-- Background & Surface -->
         <item name="android:colorBackground">@color/vercom_background_dark</item>
         <item name="colorSurface">@color/vercom_surface_dark</item>
@@ -36,7 +40,7 @@
     <style name="Theme.Vercom.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 
     <style name="ThemeOverlay.Vercom.FullscreenContainer" parent="">
-        <item name="fullscreenBackgroundColor">@color/light_blue_900</item>
-        <item name="fullscreenTextColor">@color/light_blue_A400</item>
+        <item name="fullscreenBackgroundColor">@color/vercom_tertiary_dark</item>
+        <item name="fullscreenTextColor">@color/vercom_on_tertiary_dark</item>
     </style>
 </resources>

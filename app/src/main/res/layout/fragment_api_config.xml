@@ -10,24 +10,39 @@
         android:layout_height="125dp"
         android:contentDescription="API config"
         android:src="@drawable/ic_wizard_api" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
+        android:layout_marginBottom="20dp"
         android:text="Dirección de la API"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-        android:textColor="?attr/colorSurface"
         android:textStyle="bold" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="?android:attr/progressBarStyleSmall"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+
     <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilApiUrl"
         style="@style/Input.Outlined.Rounded"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="https://www.ejemplo.api/api">
+        android:hint="URL de la API"
+        app:endIconMode="custom"
+        app:endIconDrawable="@drawable/ic_sync"
+        app:endIconTint="@android:color/transparent">
+
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etApiUrl"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:inputType="textUri"/>
     </com.google.android.material.textfield.TextInputLayout>
 
     <LinearLayout

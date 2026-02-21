@@ -12,41 +12,58 @@
         android:layout_height="wrap_content"
         android:text="Apariencia"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-        android:textColor="?attr/colorSurface"
         android:textStyle="bold" />
 
-    <GridLayout
+    <LinearLayout
+        android:orientation="horizontal"
+        android:gravity="center"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:alignmentMode="alignMargins"
-        android:columnCount="4"
-        android:rowCount="4">
-        <!-- Entrada -->
-        <com.google.android.material.imageview.ShapeableImageView
+        android:layout_height="wrap_content">
+
+        <!-- Modo Claro -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardClaro"
             android:layout_width="0dp"
-            android:layout_height="250dp"
-            android:layout_columnWeight="1"
-            android:src="@drawable/ic_modelight"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:layout_margin="8dp"
-            app:cardCornerRadius="28dp"
-            app:cardElevation="4dp" />
-        <!-- Venta -->
-        <com.google.android.material.imageview.ShapeableImageView
+            app:cardElevation="4dp"
+            app:strokeWidth="2dp"
+            app:strokeColor="@android:color/transparent">
+            <ImageView
+                android:id="@+id/imgClaro"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_modelight"/>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Modo Oscuro -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardOscuro"
             android:layout_width="0dp"
-            android:layout_height="250dp"
-            android:layout_columnWeight="1"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:layout_margin="8dp"
-            android:src="@drawable/ic_modedark"
-            app:cardCornerRadius="28dp"
-            app:cardElevation="4dp" />
-    </GridLayout>
+            app:cardElevation="4dp"
+            app:strokeWidth="2dp"
+            app:strokeColor="@android:color/transparent">
+
+            <ImageView
+                android:id="@+id/imgOscuro"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_modedark"/>
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
 
     <Switch
         android:id="@+id/switchTheme"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="24dp"
         android:minHeight="48dp"
         android:text="Modo oscuro"
         tools:ignore="UseSwitchCompatOrMaterialXml" />

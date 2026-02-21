@@ -1,4 +1,5 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -7,18 +8,17 @@
     android:padding="24dp">
 
     <ImageView
-        android:layout_width="268dp"
-        android:layout_height="250dp"
+        android:layout_width="175dp"
+        android:layout_height="175dp"
         android:contentDescription="WELCOME config"
-        android:src="@mipmap/ic_launcher_foreground" />
+        android:src="@drawable/ic_launcher_foreground" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="0dp"
+        android:layout_marginTop="24dp"
         android:text="BIENVENIDO A VERCOM"
         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-        android:textColor="?attr/colorSurface"
         android:textStyle="bold" />
 
     <TextView
@@ -26,7 +26,6 @@
         android:layout_height="wrap_content"
         android:text="PRIMEROS PASOS.."
         android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-        android:textColor="?attr/colorOnSurface"
         android:textStyle="bold" />
 
     <Button

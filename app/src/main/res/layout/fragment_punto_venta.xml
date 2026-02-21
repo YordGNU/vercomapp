@@ -10,25 +10,23 @@
         android:layout_height="125dp"
         android:contentDescription="SHOP config"
         android:src="@drawable/ic_wizard_shp" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
         android:text="Punto de venta"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-        android:textColor="?attr/colorSurface"
         android:textStyle="bold" />
-    <com.google.android.material.textfield.TextInputLayout
-        style="@style/Input.Outlined.Rounded"
+
+    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+        android:id="@+id/txtPuntoVenta"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="POS001">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etPuntoVenta"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-    </com.google.android.material.textfield.TextInputLayout>
+        android:hint="Punto de venta"
+        android:inputType="text"
+        />
+
     <Button
         android:id="@+id/btnSiguiente"
         android:layout_width="wrap_content"

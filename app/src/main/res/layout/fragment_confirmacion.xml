@@ -17,7 +17,6 @@
         android:layout_marginTop="20dp"
         android:text="Configuración"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-        android:textColor="?attr/colorSurface"
         android:textStyle="bold" />
 
     <LinearLayout

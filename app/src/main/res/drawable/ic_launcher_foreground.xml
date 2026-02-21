@@ -1,0 +1,53 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+  <group android:scaleX="0.71"
+      android:scaleY="0.71"
+      android:translateX="74.24"
+      android:translateY="74.24">
+    <path
+        android:pathData="M298.43,72.15L439.85,213.57A60,60 0,0 1,439.85 298.43L298.43,439.85A60,60 69.79,0 1,213.57 439.85L72.15,298.43A60,60 115.41,0 1,72.15 213.57L213.57,72.15A60,60 75.23,0 1,298.43 72.15z">
+      <aapt:attr name="android:fillColor">
+        <gradient
+            android:startX="54.57"
+            android:startY="54.57"
+            android:endX="457.43"
+            android:endY="457.43"
+            android:type="linear">
+          <item android:offset="0" android:color="#FF0D47A1"/>
+          <item android:offset="0.5" android:color="#FF1976D2"/>
+          <item android:offset="1" android:color="#FF4DD0E1"/>
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path
+        android:pathData="M284.28,142.86L369.14,227.72A40,40 0,0 1,369.14 284.28L284.28,369.14A40,40 0,0 1,227.72 369.14L142.86,284.28A40,40 0,0 1,142.86 227.72L227.72,142.86A40,40 0,0 1,284.28 142.86z"
+        android:strokeAlpha="0.9"
+        android:fillAlpha="0.9">
+      <aapt:attr name="android:fillColor">
+        <gradient
+            android:startX="131.15"
+            android:startY="131.15"
+            android:endX="380.85"
+            android:endY="380.85"
+            android:type="linear">
+          <item android:offset="0" android:color="#FF1565C0"/>
+          <item android:offset="1" android:color="#FF4DD0E1"/>
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path
+        android:pathData="M256,170l74,74l-148,0z"
+        android:strokeAlpha="0.9"
+        android:fillColor="#1565C0"
+        android:fillAlpha="0.9"/>
+    <path
+        android:pathData="M256,342l-74,-74l148,0z"
+        android:strokeAlpha="0.9"
+        android:fillColor="#4DD0E1"
+        android:fillAlpha="0.9"/>
+  </group>
+</vector>

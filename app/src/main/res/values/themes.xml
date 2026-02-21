@@ -11,6 +11,10 @@
         <item name="colorSecondary">@color/vercom_secondary_light</item>
         <item name="colorOnSecondary">@color/vercom_on_secondary_light</item>
 
+        <!-- Tertiary -->
+        <item name="colorTertiary">@color/vercom_tertiary_light</item>
+        <item name="colorOnTertiary">@color/vercom_on_tertiary_light</item>
+
         <!-- Background & Surface -->
         <item name="android:colorBackground">@color/vercom_background_light</item>
         <item name="colorSurface">@color/vercom_surface_light</item>
@@ -42,7 +46,7 @@
     </style>
 
     <style name="ThemeOverlay.Vercom.FullscreenContainer" parent="">
-        <item name="fullscreenBackgroundColor">@color/light_blue_600</item>
-        <item name="fullscreenTextColor">@color/light_blue_A200</item>
+        <item name="fullscreenBackgroundColor">@color/vercom_tertiary_light</item>
+        <item name="fullscreenTextColor">@color/vercom_on_tertiary_light</item>
     </style>
 </resources>

@@ -61,8 +61,8 @@ class HomeFragment : Fragment() {
         binding.recyclerResumenMPago.adapter = adapterResumenPago
 
         viewModel.saldo.observe(viewLifecycleOwner) { turno ->
-            binding.tvSaldoInicial.text = "Saldo Inicial: ${turno?.saldoInicial ?: 0.0}"
-            binding.tvSaldoFinal.text = "Saldo Final: ${turno?.saldoFinal ?: 0.0}"
+            binding.tvSaldoInicial.text = "${turno?.saldoInicial ?: 0.0}"
+            binding.tvSaldoFinal.text = "${turno?.saldoFinal ?: 0.0}"
         }
 
         viewModel.resumenOperacion.observe(viewLifecycleOwner) { resumenes ->
