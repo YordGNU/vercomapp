@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.data.remote.RetrofitClient
+import com.geniumsoft.vercom.data.remote.dto.ProductoDto
 import com.geniumsoft.vercom.data.remote.dto.PuntoVentaDto
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -33,11 +34,26 @@ class WizardViewModel @Inject constructor() : ViewModel() {
     private val _puntosVenta = MutableLiveData<List<PuntoVentaDto>>()
     val puntosVenta: LiveData<List<PuntoVentaDto>> = _puntosVenta
 
+    private val _productos = MutableLiveData<List<ProductoDto>>()
+    val productos: LiveData<List<ProductoDto>> = _productos
+
     fun cargarPuntosVenta() {
         viewModelScope.launch {
             try {
                 val lista = RetrofitClient.api.getPuntosVenta()
                 _puntosVenta.value = lista
+            } catch (ex: Exception) {
+                _puntosVenta.value = emptyList()
+            }
+        }
+    }
+
+    fun cargarProductos(){
+        viewModelScope.launch {
+            try {
+                val codigo = _puntoVentaId.value?:0
+                val lista = RetrofitClient.api.getProductos(codigo)
+                _productos.value = lista
             } catch (ex: Exception) {
                 _puntosVenta.value = emptyList()
             }
