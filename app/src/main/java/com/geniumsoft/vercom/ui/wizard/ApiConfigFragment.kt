@@ -13,21 +13,9 @@ import androidx.lifecycle.lifecycleScope
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.WizardActivity
 import com.geniumsoft.vercom.data.remote.RetrofitClient
-import com.geniumsoft.vercom.data.remote.api.ApiService
 import com.geniumsoft.vercom.databinding.FragmentApiConfigBinding
 import kotlinx.coroutines.launch
-import okhttp3.Call
-import okhttp3.Callback
-import okhttp3.HttpUrl
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.Response
-import java.io.IOException
 
-/**
- * An example full-screen fragment that shows and hides the system UI (i.e.
- * status bar and navigation/system bar) with user interaction.
- */
 class ApiConfigFragment : Fragment() {
 
     private var _binding: FragmentApiConfigBinding? = null
@@ -40,12 +28,11 @@ class ApiConfigFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentApiConfigBinding.inflate(inflater, container, false)
-        return binding.root // 👈 solo devuelve el layout de este fragment
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 
-        // --- BOTÓN PROBAR CONEXIÓN ---
         binding.btnTestConextion.setOnClickListener {
 
             val apiUrl = binding.etApiUrl.text.toString().trim()
@@ -57,10 +44,9 @@ class ApiConfigFragment : Fragment() {
                 binding.tilApiUrl.error = null
             }
 
-            // Loader dentro del campo
+            // Loader
             binding.tilApiUrl.endIconDrawable =
                 AppCompatResources.getDrawable(requireContext(), R.drawable.loader_api)
-
             (binding.tilApiUrl.endIconDrawable as? Animatable)?.start()
 
             binding.btnTestConextion.isEnabled = false
@@ -69,7 +55,6 @@ class ApiConfigFragment : Fragment() {
             testearApi(apiUrl) { ok ->
                 requireActivity().runOnUiThread {
 
-                    // Ocultar loader
                     (binding.tilApiUrl.endIconDrawable as? Animatable)?.stop()
                     binding.tilApiUrl.endIconDrawable = null
 
@@ -89,7 +74,6 @@ class ApiConfigFragment : Fragment() {
             }
         }
 
-        // --- BOTÓN SIGUIENTE (igual que antes) ---
         binding.btnSiguiente.setOnClickListener {
 
             val apiUrl = binding.etApiUrl.text.toString().trim()
@@ -111,35 +95,22 @@ class ApiConfigFragment : Fragment() {
     }
 
     private fun testearApi(baseUrl: String, onResult: (Boolean) -> Unit) {
-        val client = OkHttpClient()
 
-        // Aseguramos que la URL termine con "/"
         val url = if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
-        val request = Request.Builder()
-            .url("${url}api/ping") // endpoint dedicado
-            .get()
-            .build()
+
+        // Inicializar Retrofit con cliente que acepta certificados autofirmados
+        RetrofitClient.init(url)
 
         lifecycleScope.launch {
             try {
-                RetrofitClient.init(url)
                 val res = RetrofitClient.api.ping()
-                val response = RetrofitClient.api.getPuntosVenta()
-                Toast.makeText(requireContext(), "Conexión exitosa: ${response.size}", Toast.LENGTH_SHORT).show()
+                onResult(res.isSuccessful)
             } catch (ex: Exception) {
-                Toast.makeText(requireContext(), "Error de conexión", Toast.LENGTH_SHORT).show()
+                ex.printStackTrace()
+                onResult(false)
             }
         }
 
-        client.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                onResult(false)
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                onResult(response.isSuccessful)
-            }
-        })
     }
 
     override fun onDestroyView() {

@@ -32,7 +32,7 @@ class ConfirmacionFragment : Fragment() {
         binding.tvResumenApi.text = "API: ${viewModel.apiUrl.value ?: ""}"
         binding.tvResumenApariencia.text = "Apariencia: ${if (viewModel.darkMode.value == true) "Oscuro" else "Claro"}"
         binding.tvResumenOperador.text = "Operador: ${viewModel.operador.value ?: ""}"
-        binding.tvResumenPuntoVenta.text = "Punto de venta: ${viewModel.puntoVenta.value ?: ""}"
+        binding.tvResumenPuntoVenta.text = "Punto de venta: ${viewModel.puntoVentaNombre.value ?: ""}"
 
         binding.btnFinalizar.setOnClickListener {
             val wizardActivity = requireActivity() as WizardActivity
@@ -40,7 +40,7 @@ class ConfirmacionFragment : Fragment() {
                 apiUrl = viewModel.apiUrl.value ?: "",
                 darkMode = viewModel.darkMode.value ?: false,
                 operador = viewModel.operador.value ?: "",
-                puntoVenta = viewModel.puntoVenta.value ?: ""
+                puntoVenta = viewModel.puntoVentaNombre.value ?: ""
             )
         }
     }

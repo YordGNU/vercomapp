@@ -3,7 +3,6 @@ package com.geniumsoft.vercom.ui.features.scanner
 import android.Manifest
 import android.animation.ObjectAnimator
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -11,7 +10,6 @@ import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
-import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -27,6 +25,8 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -204,11 +204,11 @@ class ScannerQRFragment : Fragment() {
                 xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
             }
 
-            val bitmap = Bitmap.createBitmap(mask.width, mask.height, Bitmap.Config.ARGB_8888)
+            val bitmap = createBitmap(mask.width, mask.height)
             val canvas = Canvas(bitmap)
             canvas.drawPath(path, paint)
 
-            mask.background = BitmapDrawable(resources, bitmap)
+            mask.background = bitmap.toDrawable(resources)
         }
     }
 

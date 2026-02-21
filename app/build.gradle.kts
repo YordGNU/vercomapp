@@ -68,8 +68,10 @@ dependencies {
     implementation(libs.androidx.annotation)
 
 
+
     kapt(libs.androidx.room.compiler)
     implementation(libs.dotsindicator)
+
     // Hilt
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
@@ -88,6 +90,10 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.barcode.scanning)
+
+    // Add this for ListenableFuture.addListener extension
+
+
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.core)

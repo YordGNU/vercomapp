@@ -3,7 +3,11 @@ package com.geniumsoft.vercom.ui.wizard
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.geniumsoft.vercom.data.remote.RetrofitClient
+import com.geniumsoft.vercom.data.remote.dto.PuntoVentaDto
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,11 +22,37 @@ class WizardViewModel @Inject constructor() : ViewModel() {
     private val _operador = MutableLiveData<String>()
     val operador: LiveData<String> = _operador
 
-    private val _puntoVenta = MutableLiveData<String>()
-    val puntoVenta: LiveData<String> = _puntoVenta
+    // Guardamos el ID del punto de venta
+    private val _puntoVentaId = MutableLiveData<Int>()
+    val puntoVentaId: LiveData<Int> = _puntoVentaId
+
+    // Opcional: también guardamos el nombre para mostrarlo
+    private val _puntoVentaNombre = MutableLiveData<String>()
+    val puntoVentaNombre: LiveData<String> = _puntoVentaNombre
+
+    private val _puntosVenta = MutableLiveData<List<PuntoVentaDto>>()
+    val puntosVenta: LiveData<List<PuntoVentaDto>> = _puntosVenta
+
+    fun cargarPuntosVenta() {
+        viewModelScope.launch {
+            try {
+                val lista = RetrofitClient.api.getPuntosVenta()
+                _puntosVenta.value = lista
+            } catch (ex: Exception) {
+                _puntosVenta.value = emptyList()
+            }
+        }
+    }
 
     fun setApiUrl(url: String) { _apiUrl.value = url }
-    fun setDarkMode(enabled: Boolean) { _darkMode.value = enabled }
+
+    fun setDarkMode(enabled: Boolean) {
+        _darkMode.value = enabled
+    }
     fun setOperador(nombre: String) { _operador.value = nombre }
-    fun setPuntoVenta(codigo: String) { _puntoVenta.value = codigo }
+
+    fun setPuntoVenta(id: Int, nombre: String) {
+        _puntoVentaId.value = id
+        _puntoVentaNombre.value = nombre
+    }
 }

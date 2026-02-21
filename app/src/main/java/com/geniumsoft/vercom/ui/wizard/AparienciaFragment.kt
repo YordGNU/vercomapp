@@ -1,24 +1,15 @@
 package com.geniumsoft.vercom.ui.wizard
 
 import android.os.Bundle
-import android.transition.Fade
-import android.transition.TransitionManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.WizardActivity
 import com.geniumsoft.vercom.databinding.FragmentAparienciaBinding
 
-/**
- * An example full-screen fragment that shows and hides the system UI (i.e.
- * status bar and navigation/system bar) with user interaction.
- */
 class AparienciaFragment : Fragment() {
 
     private var _binding: FragmentAparienciaBinding? = null
@@ -31,46 +22,44 @@ class AparienciaFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentAparienciaBinding.inflate(inflater, container, false)
-        return binding.root // 👈 solo devuelve el layout de este fragment
+        return binding.root
     }
 
-
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        var modoSeleccionado: Boolean? = null
-
-        fun actualizarSeleccion(esClaro: Boolean) {
-            modoSeleccionado = esClaro
-
-            if (esClaro) {
-                binding.cardClaro.strokeColor = requireContext().getColor(R.color.vercom_primary_dark)
-                binding.cardOscuro.strokeColor = android.graphics.Color.TRANSPARENT
-            } else {
-                binding.cardOscuro.strokeColor = requireContext().getColor(R.color.vercom_primary_dark)
-                binding.cardClaro.strokeColor = android.graphics.Color.TRANSPARENT
-            }
+        viewModel.darkMode.observe(viewLifecycleOwner) { enabled ->
+            marcarSeleccion(enabled == true)
         }
 
-        binding.cardClaro.setOnClickListener {
-            actualizarSeleccion(true)
+        binding.imgLight.setOnClickListener {
+            marcarSeleccion(false)
         }
 
-        binding.cardOscuro.setOnClickListener {
-            actualizarSeleccion(false)
+        binding.imgDark.setOnClickListener {
+            marcarSeleccion(true)
         }
 
         binding.btnSiguiente.setOnClickListener {
+            (requireActivity() as WizardActivity).binding.viewPagerWizard.currentItem = 5
+        }
+    }
 
-            if (modoSeleccionado == null) {
-                Toast.makeText(requireContext(), "Seleccione un modo", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
+    private fun marcarSeleccion(darkMode: Boolean) {
+        viewModel.setDarkMode(darkMode)
 
-            viewModel.setDarkMode(modoSeleccionado == false)
-
-            (requireActivity() as WizardActivity)
-                .binding.viewPagerWizard.currentItem = 5
+        if (darkMode) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            binding.imgDark.alpha = 1f
+            binding.imgLight.alpha = 0.4f
+            binding.iconSelectedDark.visibility = View.VISIBLE
+            binding.iconSelectedLight.visibility = View.GONE
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+            binding.imgLight.alpha = 1f
+            binding.imgDark.alpha = 0.4f
+            binding.iconSelectedLight.visibility = View.VISIBLE
+            binding.iconSelectedDark.visibility = View.GONE
         }
     }
 

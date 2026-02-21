@@ -1,80 +1,73 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
     android:orientation="vertical"
+    android:gravity="center"
     android:padding="24dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Apariencia"
-        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-        android:textStyle="bold" />
+        android:text="Seleccione el tema"
+        style="@style/TextAppearance.Material3.TitleMedium"
+        android:layout_marginBottom="16dp"/>
 
     <LinearLayout
-        android:orientation="horizontal"
-        android:gravity="center"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <!-- Modo Claro -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardClaro"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_margin="8dp"
-            app:cardElevation="4dp"
-            app:strokeWidth="2dp"
-            app:strokeColor="@android:color/transparent">
-            <ImageView
-                android:id="@+id/imgClaro"
-                android:layout_width="match_parent"
-                android:layout_height="180dp"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ic_modelight"/>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Modo Oscuro -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardOscuro"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_margin="8dp"
-            app:cardElevation="4dp"
-            app:strokeWidth="2dp"
-            app:strokeColor="@android:color/transparent">
-
-            <ImageView
-                android:id="@+id/imgOscuro"
-                android:layout_width="match_parent"
-                android:layout_height="180dp"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ic_modedark"/>
-        </com.google.android.material.card.MaterialCardView>
-
-    </LinearLayout>
-
-    <Switch
-        android:id="@+id/switchTheme"
-        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:minHeight="48dp"
-        android:text="Modo oscuro"
-        tools:ignore="UseSwitchCompatOrMaterialXml" />
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <FrameLayout
+            android:layout_width="150dp"
+            android:layout_height="250dp"
+            android:layout_marginEnd="16dp">
+
+            <ImageView
+                android:id="@+id/imgLight"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/ic_modelight"
+                android:scaleType="centerCrop"/>
+
+            <ImageView
+                android:id="@+id/iconSelectedLight"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="8dp"
+                android:src="@drawable/ic_check_circle"
+                android:visibility="gone"/>
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="150dp"
+            android:layout_height="250dp">
+
+            <ImageView
+                android:id="@+id/imgDark"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/ic_modedark"
+                android:scaleType="centerCrop"/>
+
+            <ImageView
+                android:id="@+id/iconSelectedDark"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="8dp"
+                android:src="@drawable/ic_check_circle"
+                android:visibility="gone"/>
+        </FrameLayout>
+    </LinearLayout>
 
     <Button
         android:id="@+id/btnSiguiente"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
         android:text="Siguiente"
-        app:icon="@drawable/ic_startwizard"
-        app:iconGravity="textEnd" />
-
+        style="@style/Widget.Material3.Button"
+        android:layout_marginTop="24dp"/>
 </LinearLayout>

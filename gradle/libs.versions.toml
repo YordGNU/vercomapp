@@ -44,6 +44,7 @@ ui = "1.10.1"
 annotation = "1.6.0"
 
 
+
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 dotsindicator = { module = "com.tbuonomo:dotsindicator", version.ref = "dotsindicator" }
@@ -91,7 +92,6 @@ barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref =
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
-
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
