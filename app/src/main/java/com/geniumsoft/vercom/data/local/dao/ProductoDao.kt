@@ -7,6 +7,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
 import kotlinx.coroutines.flow.Flow
 
@@ -71,5 +72,8 @@ interface ProductoDao {
 
     @Query("UPDATE productos SET stock = :nuevoStock WHERE idLocal = :id")
     suspend fun actualizarProductoStock(id: Int, nuevoStock: Double)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertProductos(lista: List<Producto>)
 
 }

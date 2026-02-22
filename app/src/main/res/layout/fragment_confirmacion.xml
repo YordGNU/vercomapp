@@ -54,6 +54,15 @@
             android:text="@string/lorem_ipsum_title"/>
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/tvAccionFinal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:text="Acción final"
+        android:textSize="16sp"
+        android:textStyle="italic" />
+
     <Button
         android:id="@+id/btnFinalizar"
         android:layout_width="wrap_content"

@@ -35,19 +35,38 @@ class PuntoVentaFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Observamos la URL de la API desde el ViewModel
-        viewModel.apiUrl.observe(viewLifecycleOwner) { apiUrl ->
-            if (apiUrl.isNullOrBlank()) {
-                binding.tilPuntoVenta.error = "Primero configure la API"
-                return@observe
+        // Mostrar loader mientras se cargan puntos de venta
+        binding.txtPuntoVenta.isEnabled = false
+        binding.progressPuntosVenta.visibility = View.VISIBLE
+        binding.txtEstadoCarga.text = "Cargando puntos de venta..."
+
+        // Observar la lista precargada
+        viewModel.puntosVenta.observe(viewLifecycleOwner) { lista ->
+            binding.progressPuntosVenta.visibility = View.GONE
+
+            if (lista.isNullOrEmpty()) {
+                binding.txtEstadoCarga.text = "⚠️ No se pudieron cargar los puntos de venta"
+                binding.txtPuntoVenta.isEnabled = false
+            } else {
+                binding.txtEstadoCarga.text = "✅ Puntos de venta listos"
+                binding.txtPuntoVenta.isEnabled = true
+
+                val adapter = ArrayAdapter(
+                    requireContext(),
+                    android.R.layout.simple_dropdown_item_1line,
+                    lista.map { "${it.id} - ${it.nombre}" }
+                )
+
+                binding.txtPuntoVenta.setAdapter(adapter)
+                binding.txtPuntoVenta.threshold = 1
+
+                binding.txtPuntoVenta.setOnItemClickListener { _, _, position, _ ->
+                    val seleccionado = lista[position]
+                    viewModel.setPuntoVenta(seleccionado.id, seleccionado.nombre)
+                }
             }
-
-            // Inicializar Retrofit con la URL guardada
-            RetrofitClient.init(apiUrl)
-
-            // Precargar lista de puntos de venta
-            cargarPuntosVenta()
         }
+
 
         binding.btnSiguiente.setOnClickListener {
             val texto = binding.txtPuntoVenta.text.toString()

@@ -1,4 +1,6 @@
 package com.geniumsoft.vercom.data.remote.api
+import com.geniumsoft.vercom.data.remote.dto.CategoriaDto
+import com.geniumsoft.vercom.data.remote.dto.OperadorDto
 import com.geniumsoft.vercom.data.remote.dto.ProductoDto
 import com.geniumsoft.vercom.data.remote.dto.PuntoVentaDto
 import com.google.gson.JsonArray
@@ -21,7 +23,20 @@ interface ApiService {
         @Path("codigo") codigo: String
     ): PuntoVentaDto
 
+
+    @GET("api/puntoventa/saldo/{codigo}")
+    suspend fun getSaldoProductos(@Path("codigo") codigo: Int): List<ProductoDto>
+
+
     @GET("api/productos")
     suspend fun getProductos(): List<ProductoDto>
+
+    @GET("api/operadores")
+    suspend fun getOperadores(): List<OperadorDto>
+
+    @GET("api/categoria")
+    suspend fun getCategorias(): List<CategoriaDto>
+
+
 
 }

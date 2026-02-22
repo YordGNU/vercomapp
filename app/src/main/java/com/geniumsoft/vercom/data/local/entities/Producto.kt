@@ -9,7 +9,7 @@ import java.util.Date
 @Entity(tableName = "productos", indices = [Index(value = ["codigo"], unique = true)])
 data class Producto(
     @PrimaryKey(autoGenerate = true) val idLocal: Int = 0,
-    val idExterno: String? = null,
+    val idExterno: Int? = null,
     val nombre: String,
     val codigo: String,
     val precio: Double,
@@ -19,7 +19,7 @@ data class Producto(
     val actualizadoEn: Date = Date(),
     val pendienteSync: Boolean = true,
     val imagenUri: String?,
-    val categoria: String,
+    val categoria: Int,
     var permiteDecimales: Boolean = false
 ): Serializable {
     override fun toString(): String {

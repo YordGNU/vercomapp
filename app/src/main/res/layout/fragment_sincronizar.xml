@@ -1,0 +1,69 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center">
+
+    <!-- Productos -->
+    <TextView
+        android:id="@+id/txtInfoProductos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Estado productos"/>
+
+    <ImageView
+        android:id="@+id/iconCheckProductos"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:src="@drawable/ic_check_circle"
+        app:tint="@color/vercom_success_light"
+        android:visibility="gone"/>
+
+    <!-- Categorías -->
+    <TextView
+        android:id="@+id/txtInfoCategorias"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Estado categorías"/>
+
+    <ImageView
+        android:id="@+id/iconCheckCategorias"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:src="@drawable/ic_check_circle"
+        app:tint="@color/vercom_success_light"
+        android:visibility="gone"/>
+
+    <Button
+        android:id="@+id/btnSincronizarTodo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Sincronizar todo"/>
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="100"
+        android:progress="0"
+        android:visibility="gone"/>
+
+    <TextView
+        android:id="@+id/txtInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Estado de sincronización"
+        android:padding="8dp"/>
+
+    <ImageView
+        android:id="@+id/iconCheck"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:src="@drawable/ic_check_circle"
+        app:tint="@color/vercom_success_light"
+        android:visibility="gone"/>
+
+</LinearLayout>

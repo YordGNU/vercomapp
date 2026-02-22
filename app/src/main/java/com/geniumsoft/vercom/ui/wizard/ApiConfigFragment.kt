@@ -75,15 +75,13 @@ class ApiConfigFragment : Fragment() {
         }
 
         binding.btnSiguiente.setOnClickListener {
-
             val apiUrl = binding.etApiUrl.text.toString().trim()
-
             if (!esUrlValida(apiUrl)) {
                 binding.tilApiUrl.error = "Dirección inválida"
                 return@setOnClickListener
             }
-
             viewModel.setApiUrl(apiUrl)
+            viewModel.precargarPuntosVenta()
             (requireActivity() as WizardActivity).binding.viewPagerWizard.currentItem = 2
         }
     }

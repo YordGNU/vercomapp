@@ -1,10 +1,12 @@
 package com.geniumsoft.vercom.ui.features.productos
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import androidx.activity.result.ActivityResultLauncher
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -26,7 +28,12 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
 
+
     private val viewModel: ProductosViewModel by viewModels()
+    private lateinit var tomarFoto: ActivityResultLauncher<Uri>
+    private var fotoUri: Uri? = null
+    private var imagenSeleccionada: String? = null
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -64,6 +71,7 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
                 logAdapter.submitList(logs)
             }
         }
+
 
         // Acción editar
         btnEditar.setOnClickListener {

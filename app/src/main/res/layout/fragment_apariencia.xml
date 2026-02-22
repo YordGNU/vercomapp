@@ -1,7 +1,7 @@
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:gravity="center"
     android:padding="24dp">
@@ -62,12 +62,12 @@
                 android:visibility="gone"/>
         </FrameLayout>
     </LinearLayout>
-
     <Button
         android:id="@+id/btnSiguiente"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Siguiente"
-        style="@style/Widget.Material3.Button"
-        android:layout_marginTop="24dp"/>
+        android:layout_marginTop="24dp"
+        app:icon="@drawable/ic_startwizard"
+        app:iconGravity="textEnd"
+        android:text="Siguiente" />
 </LinearLayout>

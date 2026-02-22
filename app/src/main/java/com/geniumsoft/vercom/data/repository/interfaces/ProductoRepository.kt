@@ -3,6 +3,7 @@ package com.geniumsoft.vercom.data.repository.interfaces
 import androidx.lifecycle.LiveData
 import com.geniumsoft.vercom.data.local.dao.ProductoDao
 import com.geniumsoft.vercom.data.local.dao.SyncLogDao
+import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
 import com.geniumsoft.vercom.data.local.entities.SyncLog
@@ -29,6 +30,12 @@ class ProductoRepository @Inject constructor(
     suspend fun insertar(producto: Producto): Long {
         return productoDao.insertProducto(producto)
     }
+
+    suspend fun insertarProductos(productos: List<Producto>) {
+        productoDao.insertProductos(productos)
+    }
+
+
 
     suspend fun actualizar(producto: Producto) = productoDao.updateProducto(producto)
 

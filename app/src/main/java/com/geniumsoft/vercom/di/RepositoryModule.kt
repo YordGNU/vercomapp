@@ -2,6 +2,7 @@ package com.geniumsoft.vercom.di
 
 import com.geniumsoft.vercom.data.local.AppDatabase
 import com.geniumsoft.vercom.data.local.dao.AuditoriaDao
+import com.geniumsoft.vercom.data.local.dao.CategoriaDao
 import com.geniumsoft.vercom.data.local.dao.OperacionDao
 import com.geniumsoft.vercom.data.local.dao.OperacionDetalleDao
 import com.geniumsoft.vercom.data.local.dao.ProductoDao
@@ -12,6 +13,7 @@ import com.geniumsoft.vercom.data.local.dao.TurnoDao
 import com.geniumsoft.vercom.data.remote.api.OperacionApiService
 import com.geniumsoft.vercom.data.remote.api.ProductoApiService
 import com.geniumsoft.vercom.data.repository.interfaces.AuditoriaRepository
+import com.geniumsoft.vercom.data.repository.interfaces.CategoriaRepository
 import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
 import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
@@ -35,6 +37,13 @@ object RepositoryModule {
         apiService: ProductoApiService
     ): ProductoRepository =
         ProductoRepository(productoDao, syncLogDao, apiService)
+
+    @Provides
+    @Singleton
+    fun provideCategoriaRepository(
+        categoriaDao: CategoriaDao
+    ): CategoriaRepository =
+        CategoriaRepository(categoriaDao)
 
     @Provides
     @Singleton

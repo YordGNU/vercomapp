@@ -19,6 +19,7 @@ import com.geniumsoft.vercom.ui.wizard.BienvenidaFragment
 import com.geniumsoft.vercom.ui.wizard.ConfirmacionFragment
 import com.geniumsoft.vercom.ui.wizard.OperadorFragment
 import com.geniumsoft.vercom.ui.wizard.PuntoVentaFragment
+import com.geniumsoft.vercom.ui.wizard.SincronizarFragment
 import com.geniumsoft.vercom.ui.wizard.WizardViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -88,7 +89,7 @@ class WizardActivity : AppCompatActivity() {
 
     class WizardAdapter(activity: AppCompatActivity) : FragmentStateAdapter(activity) {
 
-        override fun getItemCount() = 6 // Bienvenida, API, Apariencia, Operador, PuntoVenta, Confirmación
+        override fun getItemCount() = 7 // Bienvenida, API, Apariencia, Operador, PuntoVenta, Confirmación
 
         override fun createFragment(position: Int): Fragment {
             return when (position) {
@@ -98,6 +99,7 @@ class WizardActivity : AppCompatActivity() {
                 3 -> OperadorFragment()
                 4 -> AparienciaFragment()
                 5 -> ConfirmacionFragment()
+                6 -> SincronizarFragment()
                 else -> BienvenidaFragment()
             }
         }

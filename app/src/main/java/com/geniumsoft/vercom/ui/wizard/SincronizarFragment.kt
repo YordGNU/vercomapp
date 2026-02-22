@@ -1,0 +1,87 @@
+package com.geniumsoft.vercom.ui.wizard
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import com.geniumsoft.vercom.MainActivity
+import com.geniumsoft.vercom.WizardActivity
+import com.geniumsoft.vercom.databinding.FragmentSincronizarBinding
+
+class SincronizarFragment : Fragment() {
+
+    private var _binding: FragmentSincronizarBinding? = null
+    private val binding get() = _binding!!
+    private val viewModel: WizardViewModel by activityViewModels()
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentSincronizarBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        // Productos
+        viewModel.productosApi.observe(viewLifecycleOwner) { lista ->
+            if (lista.isNotEmpty()) {
+                binding.txtInfoProductos.text = "Productos descargados: ${lista.size}"
+                binding.iconCheckProductos.visibility = View.VISIBLE
+            } else {
+                binding.txtInfoProductos.text = "Modo offline: no se descargaron productos"
+                binding.iconCheckProductos.visibility = View.GONE
+            }
+        }
+
+        // Categorías
+        viewModel.categoriasApi.observe(viewLifecycleOwner) { lista ->
+            if (lista.isNotEmpty()) {
+                binding.txtInfoCategorias.text = "Categorías descargadas: ${lista.size}"
+                binding.iconCheckCategorias.visibility = View.VISIBLE
+            } else {
+                binding.txtInfoCategorias.text = "Modo offline: no se descargaron categorías"
+                binding.iconCheckCategorias.visibility = View.GONE
+            }
+        }
+
+        binding.btnSincronizarTodo.setOnClickListener {
+            val wizardActivity = requireActivity() as WizardActivity
+            binding.progressBar.visibility = View.VISIBLE
+            binding.progressBar.progress = 0
+            binding.txtInfo.text = "Sincronizando datos..."
+
+            viewModel.sincronizarTodo(
+                onProgress = { progreso ->
+                    binding.progressBar.progress = progreso
+                },
+                onFinish = {
+                    binding.progressBar.visibility = View.GONE
+                    binding.iconCheck.visibility = View.VISIBLE
+                    binding.txtInfo.text = "✅ Sincronización completada"
+
+                    Toast.makeText(requireContext(), "Datos sincronizados correctamente", Toast.LENGTH_LONG).show()
+
+                    wizardActivity.finalizarWizard(
+                        apiUrl = viewModel.apiUrl.value ?: "",
+                        darkMode = viewModel.darkMode.value ?: false,
+                        operador = viewModel.operador.value ?: "",
+                        puntoVenta = viewModel.puntoVentaNombre.value ?: ""
+                    )
+                }
+            )
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}
