@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.Date
 import javax.inject.Inject
 
@@ -85,6 +86,8 @@ class ProductosViewModel @Inject constructor(
     val pendientesSync = repository.getPendientesSync()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
+
+
     fun agregarProducto(producto: Producto) {
         viewModelScope.launch {
             val turnoActual = repoSaldoProducto.obtenerTurnoActual()
@@ -134,6 +137,18 @@ class ProductosViewModel @Inject constructor(
                     TipoNotificacion.ERROR
                 )
             }
+        }
+    }
+
+    fun actualizarFotoProducto(productoId: Int, nuevaFoto: String) {
+        viewModelScope.launch {
+            val producto = repository.obtenerPorId(productoId)
+            producto?.imagenUri?.let { viejaRuta ->
+                val viejoFile = File(viejaRuta)
+                if (viejoFile.exists()) viejoFile.delete()
+            }
+            if(producto != null)
+            repository.actualizar(producto)
         }
     }
 

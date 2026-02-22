@@ -183,6 +183,10 @@ class ProductoRepository @Inject constructor(
         return productoDao.buscarProductos(query)
     }
 
+    suspend fun obtenerPorId(productoId: Int): Producto? {
+        return productoDao.obtenerProductoPorId(productoId)
+    }
+
     data class ResultadoSincronizacion(
         val total: Int,
         val exitos: Int,
