@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.geniumsoft.vercom.WizardActivity
@@ -29,19 +30,56 @@ class ConfirmacionFragment : Fragment() {
         return binding.root // 👈 solo devuelve el layout de este fragment
     }
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        binding.tvResumenApi.text = "API: ${viewModel.apiUrl.value ?: ""}"
+        super.onViewCreated(view, savedInstanceState)
+
+        // Resumen de configuración
+        binding.tvResumenApi.text = "API: ${viewModel.apiUrl.value ?: "No configurada"}"
         binding.tvResumenApariencia.text = "Apariencia: ${if (viewModel.darkMode.value == true) "Oscuro" else "Claro"}"
-        binding.tvResumenOperador.text = "Operador: ${viewModel.operador.value ?: ""}"
-        binding.tvResumenPuntoVenta.text = "Punto de venta: ${viewModel.puntoVentaNombre.value ?: ""}"
+        binding.tvResumenOperador.text = "Operador: ${viewModel.operador.value ?: "No definido"}"
+        binding.tvResumenPuntoVenta.text = "Punto de venta: ${viewModel.puntoVentaNombre.value ?: "No definido"}"
+
+        // Mostrar al operador qué pasará al finalizar
+        val apiOk = !viewModel.apiUrl.value.isNullOrEmpty()
+        val puntoOk = viewModel.puntoVentaId.value != null
+
+        if (apiOk && puntoOk) {
+            binding.btnFinalizar.text = "Sincronizar"
+            binding.tvAccionFinal.text = "➡️ Se abrirá el paso de sincronización de productos y categorías."
+        } else {
+            binding.btnFinalizar.text = "Finalizar"
+            binding.tvAccionFinal.text = "➡️ Se finalizará el wizard y entrarás al sistema en modo offline."
+        }
+
+        binding.btnAtras.setOnClickListener {
+            val viewPager = (requireActivity() as WizardActivity).binding.viewPagerWizard
+            val posicionActual = viewPager.currentItem
+
+            if (posicionActual > 0) {
+                viewPager.currentItem = posicionActual - 1
+            }
+        }
 
         binding.btnFinalizar.setOnClickListener {
             val wizardActivity = requireActivity() as WizardActivity
-            wizardActivity.finalizarWizard(
-                apiUrl = viewModel.apiUrl.value ?: "",
-                darkMode = viewModel.darkMode.value ?: false,
-                operador = viewModel.operador.value ?: "",
-                puntoVenta = viewModel.puntoVentaNombre.value ?: ""
-            )
+
+            if (apiOk && puntoOk) {
+                // Descargar datos en listas temporales
+                viewModel.puntoVentaId.value?.let { id ->
+                    viewModel.cargarProductosApi(id)
+                }
+                viewModel.cargarCategoriasApi()
+
+                // Mostrar SincronizarFragment
+                wizardActivity.binding.viewPagerWizard.currentItem = 6
+            } else {
+                // Terminar wizard directamente
+                wizardActivity.finalizarWizard(
+                    apiUrl = viewModel.apiUrl.value ?: "",
+                    darkMode = viewModel.darkMode.value ?: false,
+                    operador = viewModel.operador.value ?: "",
+                    puntoVenta = viewModel.puntoVentaNombre.value ?: ""
+                )
+            }
         }
     }
 

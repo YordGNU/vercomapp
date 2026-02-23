@@ -1,14 +1,17 @@
 package com.geniumsoft.vercom.ui.wizard
 
+import android.graphics.drawable.Animatable
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.WizardActivity
 import com.geniumsoft.vercom.data.remote.RetrofitClient
 import com.geniumsoft.vercom.data.remote.dto.PuntoVentaDto
@@ -35,18 +38,38 @@ class PuntoVentaFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Observamos la URL de la API desde el ViewModel
-        viewModel.apiUrl.observe(viewLifecycleOwner) { apiUrl ->
-            if (apiUrl.isNullOrBlank()) {
-                binding.tilPuntoVenta.error = "Primero configure la API"
-                return@observe
+        binding.txtEstadoCarga.text = "Cargando puntos de venta..."
+
+        // Observar la lista precargada
+        viewModel.puntosVenta.observe(viewLifecycleOwner) { lista ->
+            binding.progressPuntosVenta.visibility = View.GONE
+
+            if (lista.isNullOrEmpty()) {
+                binding.txtEstadoCarga.text = "⚠️ No se pudieron cargar los puntos de venta"
+            } else {
+                binding.txtEstadoCarga.text = "✅ Puntos de venta sincronizados"
+                val adapter = ArrayAdapter(
+                    requireContext(),
+                    android.R.layout.simple_dropdown_item_1line,
+                    lista.map { "${it.id} - ${it.nombre}" }
+                )
+                binding.txtPuntoVenta.setAdapter(adapter)
+                binding.txtPuntoVenta.threshold = 1
+
+                binding.txtPuntoVenta.setOnItemClickListener { _, _, position, _ ->
+                    val seleccionado = lista[position]
+                    viewModel.setPuntoVenta(seleccionado.id, seleccionado.nombre)
+                }
             }
+        }
 
-            // Inicializar Retrofit con la URL guardada
-            RetrofitClient.init(apiUrl)
+        binding.btnAtras.setOnClickListener {
+            val viewPager = (requireActivity() as WizardActivity).binding.viewPagerWizard
+            val posicionActual = viewPager.currentItem
 
-            // Precargar lista de puntos de venta
-            cargarPuntosVenta()
+            if (posicionActual > 0) {
+                viewPager.currentItem = posicionActual - 1
+            }
         }
 
         binding.btnSiguiente.setOnClickListener {

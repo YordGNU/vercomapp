@@ -76,11 +76,6 @@ class AgregarProductoFragment : Fragment() {
     }
 
 
-    val items = listOf(
-        Categoria(1, "D"),
-        Categoria(2, "I"),
-    )
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -110,15 +105,21 @@ class AgregarProductoFragment : Fragment() {
             guardarProducto()
         }
 
-        configurarSelectorCategoria()
+        // Observamos categorías locales desde el ViewModel
+        viewModel.categoriasLocal.observe(viewLifecycleOwner) { lista ->
+            if (lista.isNotEmpty()) {
+                configurarSelectorCategoria(lista)
+            }
+        }
 
     }
 
-    private fun configurarSelectorCategoria() {
+    private fun configurarSelectorCategoria(items: List<Categoria>) {
+        // Adapter con entidades de Room
         val adapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_dropdown_item_1line,
-            items.map { it.nombre }   // solo nombres
+            items.map { it.nombre }   // mostramos solo nombres
         )
 
         binding.etCategoria.setAdapter(adapter)
@@ -130,10 +131,14 @@ class AgregarProductoFragment : Fragment() {
 
         // Listener de selección
         binding.etCategoria.setOnItemClickListener { parent, _, position, _ ->
-            val categoriaSeleccionada = parent.getItemAtPosition(position).toString()
-            // Si quieres hacer algo adicional, aquí va
+            val categoriaSeleccionada = items[position]
+            val categoriaId = categoriaSeleccionada.id
+
+            // Guardar el id en el ViewModel o variable temporal
+            viewModel.setCategoriaSeleccionada(categoriaId, categoriaSeleccionada.nombre)
         }
 
+        // Observamos notificaciones
         viewModel.notificationManager.notificacion.observe(viewLifecycleOwner) { notif ->
             notif?.let {
                 Notification.show(
@@ -142,18 +147,15 @@ class AgregarProductoFragment : Fragment() {
                     message = it.mensaje,
                     type = it.tipo
                 )
-                // ✅ limpiar desde el NotificationManager
                 viewModel.notificationManager.limpiar()
                 limpiarCampos()
             }
         }
-
     }
 
     private fun guardarProducto() {
         val nombre = binding.etNombre.text.toString().trim()
         val codigo = binding.etCodigo.text.toString().trim()
-        val categoria = binding.etCategoria.text.toString().trim()
         val precio = binding.etPrecio.text.toString().toDoubleOrNull() ?: 0.0
         val costo = binding.etCosto.text.toString().toDoubleOrNull() ?: 0.0
         val stock = binding.etStock.text.toString().toDoubleOrNull() ?: 0.0
@@ -170,7 +172,7 @@ class AgregarProductoFragment : Fragment() {
             costo = costo,
             stock = stock,
             pendienteSync = true,
-            categoria = categoria,
+            categoria = viewModel.categoriaSeleccionadaId.value ?: 0,
             imagenUri = imagenSeleccionada
         )
         viewModel.agregarProducto(producto)
@@ -296,4 +298,22 @@ class AgregarProductoFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
+
+    class CategoriaAdapter(
+        context: Context,
+        private val categorias: List<Categoria>
+    ) : ArrayAdapter<Categoria>(context, android.R.layout.simple_dropdown_item_1line, categorias) {
+
+        override fun getItem(position: Int): Categoria? {
+            return categorias[position]
+        }
+
+        override fun getCount(): Int = categorias.size
+
+        override fun getItemId(position: Int): Long {
+            return categorias[position].id.toLong()
+        }
+    }
+
+
 }

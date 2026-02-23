@@ -25,8 +25,8 @@ class ReporteViewModel @Inject constructor(
     private val _ipv = MutableLiveData<IPVReporte>()
     val ipv: LiveData<IPVReporte> = _ipv
 
-    private val _categorias = MutableLiveData<List<String>>()
-    val categorias: LiveData<List<String>> = _categorias
+    private val _categorias = MutableLiveData<List<Int>>()
+    val categorias: LiveData<List<Int>> = _categorias
 
     init {
         viewModelScope.launch {
@@ -38,7 +38,7 @@ class ReporteViewModel @Inject constructor(
         fechaInicio: Long,
         fechaFin: Long,
         tipo: Int?,
-        categoria: String?
+        categoria: Int?
     ) {
         viewModelScope.launch {
             val saldoInicial = repoSaldoTurno.obtenerUltimoTurno()?.saldoFinal ?: 0.0
@@ -47,7 +47,7 @@ class ReporteViewModel @Inject constructor(
                 fechaInicio,
                 fechaFin,
                 tipo,
-                categoria?.ifEmpty { null }
+                categoria
             )
 
             _reporte.value = resultado

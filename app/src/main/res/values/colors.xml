@@ -2,19 +2,19 @@
 <resources>
     <!-- Primary -->
     <color name="vercom_primary_light">#FF0769A3</color>
-    <color name="vercom_primary_dark">#313a46</color>
+    <color name="vercom_primary_dark">#22A1E9</color>
     <color name="vercom_on_primary_light">#eef2f7</color>
     <color name="vercom_on_primary_dark">#eef2f7</color>
 
     <!-- Secondary -->
     <color name="vercom_secondary_light">#1D75C0</color>
-    <color name="vercom_secondary_dark">#1D75C0</color>
+    <color name="vercom_secondary_dark">#22A1E9</color>
     <color name="vercom_on_secondary_light">#eef2f7</color>
     <color name="vercom_on_secondary_dark">#eef2f7</color>
 
     <!-- tertiary -->
     <color name="vercom_tertiary_light">#1D85C0</color>
-    <color name="vercom_tertiary_dark">#272832</color>
+    <color name="vercom_tertiary_dark">#22A1E9</color>
     <color name="vercom_on_tertiary_light">#eef2f7</color>
     <color name="vercom_on_tertiary_dark">#eef2f7</color>
 

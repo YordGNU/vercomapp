@@ -171,7 +171,7 @@ class ReporteFragment : Fragment() {
 
     private fun aplicarFiltros() {
         val tipo = obtenerTipoOperacionSeleccionado()
-        val categoria = binding.etCategoria.text.toString()
+        val categoria = binding.etCategoria.text
         val formato = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
 
         val fechaInicioDate = formato.parse(binding.etFechaInicio.text.toString())
@@ -184,7 +184,7 @@ class ReporteFragment : Fragment() {
             fechaInicio = fechaInicioMillis,
             fechaFin = fechaFinMillis,
             tipo = tipo,
-            categoria = categoria
+            categoria = 0
         )
     }
 
@@ -262,9 +262,6 @@ class ReporteFragment : Fragment() {
                 binding.ivOperationType.setImageResource(style.iconRes)
                 binding.txtOperacionTitulo.text = "${tipo} #${item.operacion.id}"
                 binding.txtFecha.text = item.operacion.fecha?.toFechaHoraString()
-                binding.txtCategoria.text = "Categorías: ${
-                    item.detalles.joinToString { it.categoriaProducto }.ifEmpty { "N/A" }
-                }"
                 binding.tvQuantityChange.text = if (item.detalles.isNotEmpty()) "+${item.detalles.size}" else "${item.detalles.count()}"
                 binding.quantityBadge.setCardBackgroundColor(style.badgeColor.toColorInt())
                 binding.tvQuantityChange.setTextColor(style.badgeTextColor.toColorInt())

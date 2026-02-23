@@ -32,21 +32,21 @@ class ApiConfigFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
+        // --- BOTÓN PROBAR CONEXIÓN ---
         binding.btnTestConextion.setOnClickListener {
-
             val apiUrl = binding.etApiUrl.text.toString().trim()
 
             if (!esUrlValida(apiUrl)) {
-                binding.tilApiUrl.error = "Dirección inválida"
+                binding.tilApiUrl.error = "Dirección inválida o vacía"
                 return@setOnClickListener
             } else {
                 binding.tilApiUrl.error = null
             }
 
-            // Loader
-            binding.tilApiUrl.endIconDrawable =
-                AppCompatResources.getDrawable(requireContext(), R.drawable.loader_api)
+            // Loader dentro del campo
+            binding.tilApiUrl.endIconDrawable =  AppCompatResources.getDrawable(requireContext(), R.drawable.loader_api)
             (binding.tilApiUrl.endIconDrawable as? Animatable)?.start()
 
             binding.btnTestConextion.isEnabled = false
@@ -54,7 +54,6 @@ class ApiConfigFragment : Fragment() {
 
             testearApi(apiUrl) { ok ->
                 requireActivity().runOnUiThread {
-
                     (binding.tilApiUrl.endIconDrawable as? Animatable)?.stop()
                     binding.tilApiUrl.endIconDrawable = null
 
@@ -62,28 +61,27 @@ class ApiConfigFragment : Fragment() {
                     binding.etApiUrl.isEnabled = true
 
                     if (ok) {
-                        binding.tilApiUrl.endIconDrawable =
-                            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_success)
-                        Toast.makeText(requireContext(), "Conexión exitosa ✅", Toast.LENGTH_SHORT).show()
+                        binding.tilApiUrl.error = null
+                        Toast.makeText(requireContext(), "Conexión exitosa", Toast.LENGTH_SHORT).show()
                     } else {
-                        binding.tilApiUrl.endIconDrawable =
-                            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_error)
                         binding.tilApiUrl.error = "No se pudo conectar con la API"
                     }
                 }
             }
         }
 
+        // --- BOTÓN SIGUIENTE ---
         binding.btnSiguiente.setOnClickListener {
-
             val apiUrl = binding.etApiUrl.text.toString().trim()
 
             if (!esUrlValida(apiUrl)) {
-                binding.tilApiUrl.error = "Dirección inválida"
+                binding.tilApiUrl.error = "Dirección inválida o vacía"
                 return@setOnClickListener
             }
 
+            binding.tilApiUrl.error = null
             viewModel.setApiUrl(apiUrl)
+            viewModel.precargarPuntosVenta()
             (requireActivity() as WizardActivity).binding.viewPagerWizard.currentItem = 2
         }
     }

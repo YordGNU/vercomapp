@@ -1,6 +1,5 @@
 package com.geniumsoft.vercom.data.local.entities
 
-import android.R
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -28,7 +27,7 @@ data class OperacionDetalle(
     var costoUnitario: Double,
     val precioUnitario: Double,
     val nombreProducto: String,
-    val categoriaProducto: String,
+    val categoriaProducto: Int,
     var metodoPago: Boolean?,
     val productoSKU: String,
     val metaDescripcion: String,

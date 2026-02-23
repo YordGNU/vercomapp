@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.geniumsoft.vercom.WizardActivity
+import com.geniumsoft.vercom.core.utils.ThemePreferences
 import com.geniumsoft.vercom.databinding.FragmentAparienciaBinding
 
 class AparienciaFragment : Fragment() {
@@ -28,16 +29,28 @@ class AparienciaFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Aplicar tema guardado al entrar
+        ThemePreferences.applyTheme(requireContext())
+
+        // Inicializar estado visual
+        marcarSeleccion(ThemePreferences.isDarkMode(requireContext()))
+
+        // Observar cambios en el ViewModel
         viewModel.darkMode.observe(viewLifecycleOwner) { enabled ->
             marcarSeleccion(enabled == true)
+            ThemePreferences.setDarkMode(requireContext(), enabled == true)
         }
 
-        binding.imgLight.setOnClickListener {
-            marcarSeleccion(false)
-        }
+        binding.imgLight.setOnClickListener { viewModel.setDarkMode(false) }
+        binding.imgDark.setOnClickListener { viewModel.setDarkMode(true) }
 
-        binding.imgDark.setOnClickListener {
-            marcarSeleccion(true)
+        binding.btnAtras.setOnClickListener {
+            val viewPager = (requireActivity() as WizardActivity).binding.viewPagerWizard
+            val posicionActual = viewPager.currentItem
+
+            if (posicionActual > 0) {
+                viewPager.currentItem = posicionActual - 1
+            }
         }
 
         binding.btnSiguiente.setOnClickListener {
@@ -46,8 +59,7 @@ class AparienciaFragment : Fragment() {
     }
 
     private fun marcarSeleccion(darkMode: Boolean) {
-        viewModel.setDarkMode(darkMode)
-
+        // Aplicar apariencia
         if (darkMode) {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
             binding.imgDark.alpha = 1f

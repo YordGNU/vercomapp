@@ -49,7 +49,7 @@ class OperacionRepository @Inject constructor(
     }
 
     suspend fun obtenerOperacionesParaCierrePorCategoria(
-        categoria: String? = null
+        categoria: Int? = null
     ): List<OperacionConDetalles> {
         val turnoActual = turnoDao.obtenerTurnoActual() ?: return emptyList()
 
@@ -68,11 +68,11 @@ class OperacionRepository @Inject constructor(
         fechaInicio: Long,
         fechaFin: Long,
         tipo: Int?,
-        categoria: String?
+        categoria: Int?
     ): List<OperacionConDetalles> =
         operacionDao.filtrarConDetalles(fechaInicio, fechaFin, tipo, categoria)
 
-    suspend fun obtenerCategorias(): List<String> =
+    suspend fun obtenerCategorias(): List<Int> =
         operacionDao.obtenerCategorias()
 
 
@@ -271,7 +271,7 @@ class OperacionRepository @Inject constructor(
     suspend fun obtenerOperacionesDelTurno(
         inicio: Long,
         fin: Long,
-        categoria: String? = null
+        categoria: Int? = null
     ): List<OperacionConDetalles> {
         return operacionDao.filtrarOperacionesPorCategoria(
             fechaInicio = inicio,
@@ -283,7 +283,7 @@ class OperacionRepository @Inject constructor(
     suspend fun obtenerOperacionesDeVentaDelTurno(
         inicio: Long,
         fin: Long,
-        categoria: String? = null
+        categoria: Int? = null
     ): List<OperacionConDetalles> {
         return operacionDao.filtrarOperacionesDeVentaPorCategoria(
             fechaInicio = inicio,

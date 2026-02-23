@@ -1,11 +1,15 @@
 package com.geniumsoft.vercom.ui.features.productos
 
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.core.utils.NotificationManager
+import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
 import com.geniumsoft.vercom.data.local.entities.SyncLog
+import com.geniumsoft.vercom.data.repository.interfaces.CategoriaRepository
 import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
@@ -16,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.Date
 import javax.inject.Inject
 
@@ -24,6 +29,7 @@ import javax.inject.Inject
 class ProductosViewModel @Inject constructor(
     private val repository: ProductoRepository,
     private val repoSaldoProducto: SaldoProductoRepository,
+    private val repoCategoria: CategoriaRepository,
     val notificationManager: NotificationManager
 ) : ViewModel() {
 
@@ -43,6 +49,19 @@ class ProductosViewModel @Inject constructor(
                 _productosFiltrados.value = lista
             }
         }
+    }
+
+    val categoriasLocal: LiveData<List<Categoria>> = repoCategoria.obtenerCategoriasLive()
+
+    private val _categoriaSeleccionadaId = MutableLiveData<Int>()
+    val categoriaSeleccionadaId: LiveData<Int> = _categoriaSeleccionadaId
+
+    private val _categoriaSeleccionadaNombre = MutableLiveData<String>()
+    val categoriaSeleccionadaNombre: LiveData<String> = _categoriaSeleccionadaNombre
+
+    fun setCategoriaSeleccionada(id: Int, nombre: String) {
+        _categoriaSeleccionadaId.value = id
+        _categoriaSeleccionadaNombre.value = nombre
     }
 
     // Filtro del buscador
@@ -66,6 +85,8 @@ class ProductosViewModel @Inject constructor(
 
     val pendientesSync = repository.getPendientesSync()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+
 
     fun agregarProducto(producto: Producto) {
         viewModelScope.launch {
@@ -116,6 +137,18 @@ class ProductosViewModel @Inject constructor(
                     TipoNotificacion.ERROR
                 )
             }
+        }
+    }
+
+    fun actualizarFotoProducto(productoId: Int, nuevaFoto: String) {
+        viewModelScope.launch {
+            val producto = repository.obtenerPorId(productoId)
+            producto?.imagenUri?.let { viejaRuta ->
+                val viejoFile = File(viejaRuta)
+                if (viejoFile.exists()) viejoFile.delete()
+            }
+            if(producto != null)
+            repository.actualizar(producto)
         }
     }
 

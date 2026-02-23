@@ -66,6 +66,7 @@ dependencies {
     implementation(libs.androidx.animation.core)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.annotation)
+    implementation(libs.androidx.viewpager2)
 
 
 

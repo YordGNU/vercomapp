@@ -17,9 +17,11 @@ interface ApiService {
 
 
     @GET("api/puntoventa/{codigo}")
-    suspend fun getProductos(
-        @Path("codigo") codigo: Int
-    ): List<ProductoDto>
+    suspend fun getPuntoVentaByCodigo(
+        @Path("codigo") codigo: String
+    ): PuntoVentaDto
 
+    @GET("api/productos")
+    suspend fun getProductos(): List<ProductoDto>
 
 }

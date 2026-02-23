@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.geniumsoft.vercom.data.local.AppDatabase
 import com.geniumsoft.vercom.data.local.dao.AuditoriaDao
+import com.geniumsoft.vercom.data.local.dao.CategoriaDao
 import com.geniumsoft.vercom.data.local.dao.OperacionDao
 import com.geniumsoft.vercom.data.local.dao.OperacionDetalleDao
 import com.geniumsoft.vercom.data.local.dao.ProductoDao
@@ -37,6 +38,9 @@ object DatabaseModule {
 
     // DAOs
     @Provides fun provideProductoDao(db: AppDatabase): ProductoDao = db.productoDao()
+
+    @Provides fun provideCategoriaDao(db: AppDatabase): CategoriaDao = db.categoriaDao()
+
     @Provides fun provideOperacionDao(db: AppDatabase): OperacionDao = db.operacionDao()
     @Provides fun provideOperacionDetalleDao(db: AppDatabase): OperacionDetalleDao = db.operacionDetalleDao()
     @Provides fun provideSyncLogDao(db: AppDatabase): SyncLogDao = db.syncLogDao()

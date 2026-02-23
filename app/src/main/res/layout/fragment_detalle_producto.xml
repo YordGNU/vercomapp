@@ -28,6 +28,12 @@
                 android:src="@drawable/ic_producto"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.LargeComponent" />
 
+            <Button
+                android:id="@+id/btnCambiarFoto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cambiar foto"/>
+
             <!-- Información Principal -->
             <TextView
                 android:id="@+id/tvNombreDetalle"

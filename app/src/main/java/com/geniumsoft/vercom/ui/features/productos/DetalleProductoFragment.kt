@@ -1,11 +1,19 @@
 package com.geniumsoft.vercom.ui.features.productos
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.FileProvider
+import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -22,11 +30,49 @@ import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.io.File
+import java.io.FileOutputStream
 
 @AndroidEntryPoint
 class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
 
+
     private val viewModel: ProductosViewModel by viewModels()
+    private lateinit var tomarFoto: ActivityResultLauncher<Uri>
+    private lateinit var seleccionarImagen: ActivityResultLauncher<String>
+    private var fotoUri: Uri? = null
+    private var imagenSeleccionada: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val producto = arguments?.getSerializable("producto") as? Producto ?: return
+        // Cámara
+        tomarFoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            if (success && imagenSeleccionada != null) {
+                view?.findViewById<ShapeableImageView>(R.id.ivProduct)?.setImageBitmap(
+                    Utils.decodeBitmapCorrigiendoOrientacion(imagenSeleccionada!!)
+                )
+                viewModel.actualizarFotoProducto(producto.idLocal, imagenSeleccionada!!)
+            }
+        }
+
+        // Galería
+        seleccionarImagen = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            uri?.let {
+                val path = copiarImagenLocal(it)
+                if (path != null) {
+                    imagenSeleccionada = path
+                    view?.findViewById<ShapeableImageView>(R.id.ivProduct)?.setImageBitmap(
+                        BitmapFactory.decodeFile(path)
+                    )
+                    viewModel.actualizarFotoProducto(producto.idLocal, path)
+                }
+            }
+        }
+    }
+
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -65,6 +111,20 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
             }
         }
 
+        val btnCambiarFoto = view.findViewById<Button>(R.id.btnCambiarFoto)
+        btnCambiarFoto.setOnClickListener {
+            val opciones = arrayOf("Galería", "Cámara")
+            AlertDialog.Builder(requireContext())
+                .setTitle("Seleccionar foto")
+                .setItems(opciones) { _, which ->
+                    when (which) {
+                        0 -> seleccionarImagen.launch("image/*")
+                        1 -> abrirCamara(producto.idLocal)
+                    }
+                }
+                .show()
+        }
+
         // Acción editar
         btnEditar.setOnClickListener {
             mostrarDialogoEditar(producto)
@@ -88,6 +148,83 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
                 .setNegativeButton("Cancelar", null)
                 .show()
         }
+    }
+
+
+    private fun copiarImagenLocal(uri: Uri): String? {
+        return try {
+            // Decodificar solo bounds primero
+            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            requireContext().contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, options)
+            }
+
+            // Calcular tamaño de muestra (máx 1024px)
+            val reqSize = 1024
+            options.inSampleSize = calculateInSampleSize(options, reqSize, reqSize)
+            options.inJustDecodeBounds = false
+
+            val bitmap = requireContext().contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, options)
+            } ?: return null
+
+            // Corregir orientación EXIF
+            val exif = ExifInterface(requireContext().contentResolver.openInputStream(uri)!!)
+            val orientation = exif.getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )
+
+            val matrix = Matrix()
+            when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+                ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+                ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+            }
+
+            val correctedBitmap = Bitmap.createBitmap(
+                bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true
+            )
+
+            // Guardar comprimido
+            val file = File(requireContext().filesDir, "producto_${System.currentTimeMillis()}.jpg")
+            FileOutputStream(file).use { out ->
+                correctedBitmap.compress(Bitmap.CompressFormat.JPEG, 80, out)
+            }
+
+            file.absolutePath
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    private fun calculateInSampleSize(options: BitmapFactory.Options, reqWidth: Int, reqHeight: Int): Int {
+        val (height: Int, width) = options.run { outHeight to outWidth }
+        var inSampleSize = 1
+
+        if (height > reqHeight || width > reqWidth) {
+            val halfHeight = height / 2
+            val halfWidth = width / 2
+            while ((halfHeight / inSampleSize) >= reqHeight && (halfWidth / inSampleSize) >= reqWidth) {
+                inSampleSize *= 2
+            }
+        }
+        return inSampleSize
+    }
+
+
+    private fun abrirCamara(productoId: Int) {
+        val file = File(requireContext().filesDir, "producto_${System.currentTimeMillis()}.jpg")
+        fotoUri = FileProvider.getUriForFile(
+            requireContext(),
+            "${requireContext().packageName}.provider",
+            file
+        )
+        imagenSeleccionada = file.absolutePath
+        tomarFoto.launch(fotoUri)
     }
 
     private fun mostrarDialogoEditar(producto: Producto) {

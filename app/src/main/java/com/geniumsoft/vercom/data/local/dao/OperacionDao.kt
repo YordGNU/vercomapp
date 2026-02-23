@@ -113,7 +113,7 @@ interface OperacionDao {
         fechaInicio: Long,
         fechaFin: Long,
         tipo: Int?,
-        categoria: String?
+        categoria: Int?
     ): List<OperacionConDetalles>
 
     @Transaction
@@ -129,7 +129,7 @@ interface OperacionDao {
 
 
     @Query("SELECT DISTINCT categoria FROM productos ORDER BY categoria")
-    suspend fun obtenerCategorias(): List<String>
+    suspend fun obtenerCategorias(): List<Int>
 
     @Transaction
     @Query("""
@@ -143,7 +143,7 @@ interface OperacionDao {
     suspend fun filtrarOperacionesPorCategoria(
         fechaInicio: Long,
         fechaFin: Long,
-        categoria: String?
+        categoria: Int?
     ): List<OperacionConDetalles>
 
     @Transaction
@@ -159,7 +159,7 @@ interface OperacionDao {
     suspend fun filtrarOperacionesDeVentaPorCategoria(
         fechaInicio: Long,
         fechaFin: Long,
-        categoria: String?
+        categoria: Int?
     ): List<OperacionConDetalles>
 
 
