@@ -50,6 +50,15 @@ class ConfirmacionFragment : Fragment() {
             binding.tvAccionFinal.text = "➡️ Se finalizará el wizard y entrarás al sistema en modo offline."
         }
 
+        binding.btnAtras.setOnClickListener {
+            val viewPager = (requireActivity() as WizardActivity).binding.viewPagerWizard
+            val posicionActual = viewPager.currentItem
+
+            if (posicionActual > 0) {
+                viewPager.currentItem = posicionActual - 1
+            }
+        }
+
         binding.btnFinalizar.setOnClickListener {
             val wizardActivity = requireActivity() as WizardActivity
 

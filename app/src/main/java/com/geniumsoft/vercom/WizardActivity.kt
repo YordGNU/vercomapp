@@ -42,11 +42,19 @@ class WizardActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-
         isFullscreen = true
+
+        val viewPager = binding.viewPagerWizard
+
+        // Deshabilitar swipe manual
+        viewPager.isUserInputEnabled = false
 
         val adapter = WizardAdapter(this)
         binding.viewPagerWizard.adapter = adapter
+
+        // Bloquear swipe
+        binding.viewPagerWizard.isUserInputEnabled = false
+
 
         // TabLayout como indicador visual
         binding.dotsIndicator.attachTo(binding.viewPagerWizard)

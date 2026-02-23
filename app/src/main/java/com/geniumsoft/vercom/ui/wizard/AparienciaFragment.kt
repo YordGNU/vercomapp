@@ -44,6 +44,15 @@ class AparienciaFragment : Fragment() {
         binding.imgLight.setOnClickListener { viewModel.setDarkMode(false) }
         binding.imgDark.setOnClickListener { viewModel.setDarkMode(true) }
 
+        binding.btnAtras.setOnClickListener {
+            val viewPager = (requireActivity() as WizardActivity).binding.viewPagerWizard
+            val posicionActual = viewPager.currentItem
+
+            if (posicionActual > 0) {
+                viewPager.currentItem = posicionActual - 1
+            }
+        }
+
         binding.btnSiguiente.setOnClickListener {
             (requireActivity() as WizardActivity).binding.viewPagerWizard.currentItem = 5
         }

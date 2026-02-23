@@ -51,6 +51,8 @@ class WizardViewModel @Inject constructor(
     fun precargarPuntosVenta() {
         viewModelScope.launch {
             try {
+                if(apiUrl.value.isNullOrEmpty()){return@launch}
+                RetrofitClient.init(apiUrl.value.toString())
                 val lista = RetrofitClient.api.getPuntosVenta()
                 _puntosVenta.value = lista
             } catch (ex: Exception) {
@@ -151,7 +153,7 @@ class WizardViewModel @Inject constructor(
                         cantidadFinal = producto.stock,
                         saldoInicial = producto.stock * producto.precio,
                         saldoFinal = producto.stock * producto.precio,
-                        turnoId = 0
+                        turnoId = 1,
                     )
                     repoSaldoProducto.guardarSaldoProducto(saldo)
                 }
