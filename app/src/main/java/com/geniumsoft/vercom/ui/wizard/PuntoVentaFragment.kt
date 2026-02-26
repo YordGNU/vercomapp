@@ -10,6 +10,7 @@ import android.widget.ArrayAdapter
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.WizardActivity
@@ -39,18 +40,18 @@ class PuntoVentaFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.txtEstadoCarga.text = "Cargando puntos de venta..."
+        binding.progressPuntosVenta.visibility = View.VISIBLE
 
         // Observar la lista precargada
         viewModel.puntosVenta.observe(viewLifecycleOwner) { lista ->
             binding.progressPuntosVenta.visibility = View.GONE
-
             if (lista.isNullOrEmpty()) {
                 binding.txtEstadoCarga.text = "⚠️ No se pudieron cargar los puntos de venta"
-            } else {
+             } else {
                 binding.txtEstadoCarga.text = "✅ Puntos de venta sincronizados"
                 val adapter = ArrayAdapter(
                     requireContext(),
-                    android.R.layout.simple_dropdown_item_1line,
+                    android.R.layout.simple_spinner_dropdown_item,
                     lista.map { "${it.id} - ${it.nombre}" }
                 )
                 binding.txtPuntoVenta.setAdapter(adapter)
@@ -91,13 +92,14 @@ class PuntoVentaFragment : Fragment() {
             }
 
             viewModel.setPuntoVenta(idSeleccionado, nombreSeleccionado)
+            viewModel.precargarOperadores()
             (requireActivity() as WizardActivity).binding.viewPagerWizard.currentItem = 3
         }
     }
-
     private fun cargarPuntosVenta() {
         lifecycleScope.launch {
             try {
+                RetrofitClient.init(viewModel.apiUrl.value.toString())
                 listaPV = RetrofitClient.api.getPuntosVenta()
 
                 val sugerencias = listaPV.map { "${it.id} - ${it.nombre}" }
@@ -122,7 +124,6 @@ class PuntoVentaFragment : Fragment() {
             }
         }
     }
-
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null

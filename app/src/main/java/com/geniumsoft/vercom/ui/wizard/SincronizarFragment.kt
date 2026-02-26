@@ -33,7 +33,7 @@ class SincronizarFragment : Fragment() {
         // Productos
         viewModel.productosApi.observe(viewLifecycleOwner) { lista ->
             if (lista.isNotEmpty()) {
-                binding.txtInfoProductos.text = "Productos descargados: ${lista.size}"
+                binding.txtInfoProductos.text = "Productos: ${lista.size}"
                 binding.iconCheckProductos.visibility = View.VISIBLE
             } else {
                 binding.txtInfoProductos.text = "Modo offline: no se descargaron productos"
@@ -44,10 +44,20 @@ class SincronizarFragment : Fragment() {
         // Categorías
         viewModel.categoriasApi.observe(viewLifecycleOwner) { lista ->
             if (lista.isNotEmpty()) {
-                binding.txtInfoCategorias.text = "Categorías descargadas: ${lista.size}"
+                binding.txtInfoCategorias.text = "Categorías: ${lista.size}"
                 binding.iconCheckCategorias.visibility = View.VISIBLE
             } else {
                 binding.txtInfoCategorias.text = "Modo offline: no se descargaron categorías"
+                binding.iconCheckCategorias.visibility = View.GONE
+            }
+        }
+
+        viewModel.operadores.observe(viewLifecycleOwner) { lista ->
+            if (lista.isNotEmpty()) {
+                binding.txtInfoOperadores.text = "Operadores: ${lista.size}"
+                binding.iconCheckOperadores.visibility = View.VISIBLE
+            } else {
+                binding.txtInfoCategorias.text = "Modo offline: no se descargaron operadores"
                 binding.iconCheckCategorias.visibility = View.GONE
             }
         }

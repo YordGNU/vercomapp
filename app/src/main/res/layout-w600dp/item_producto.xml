@@ -52,7 +52,7 @@
 
         <ImageButton
             android:id="@+id/btnMenu"
-            android:layout_width="32dp"
+            android:layout_width="16dp"
             android:layout_height="32dp"
             android:layout_margin="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
@@ -67,11 +67,11 @@
 
         <TextView
             android:id="@+id/txtNombre"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Reloj Premium"
-            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.163"
             app:layout_constraintStart_toStartOf="parent"
@@ -121,29 +121,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
+            android:layout_marginBottom="8dp"
             android:text="Stock: 45 unidades"
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             android:textColor="?attr/colorTertiary"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="@+id/txtCosto"
             app:layout_constraintTop_toBottomOf="@+id/txtCosto"
             tools:layout_constraintTop_toBottomOf="@id/txtCosto" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipEstado"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Sincronizado"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            app:chipBackgroundColor="@color/vercom_success_light"
-            app:chipIcon="@drawable/ic_check_circle"
-            app:chipIconTint="@color/vercom_success_dark"
-            app:chipStrokeWidth="0dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintStart_toStartOf="@+id/txtStock"
-            app:layout_constraintTop_toBottomOf="@+id/txtStock"
-            app:layout_constraintVertical_bias="0.0" />
 
         <!-- CHIP ESTADO -->
 

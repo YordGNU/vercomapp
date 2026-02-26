@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
+import com.geniumsoft.vercom.data.local.entities.Usuario
 import com.geniumsoft.vercom.data.remote.RetrofitClient
 import com.geniumsoft.vercom.data.remote.dto.CategoriaDto
 import com.geniumsoft.vercom.data.remote.dto.OperadorDto
@@ -15,6 +16,7 @@ import com.geniumsoft.vercom.data.remote.dto.PuntoVentaDto
 import com.geniumsoft.vercom.data.repository.interfaces.CategoriaRepository
 import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
+import com.geniumsoft.vercom.data.repository.interfaces.UsuarioRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -25,7 +27,8 @@ import javax.inject.Inject
 class WizardViewModel @Inject constructor(
     private val repoProducto: ProductoRepository,
     private val repoSaldoProducto: SaldoProductoRepository,
-    private val repoCategoria: CategoriaRepository
+    private val repoCategoria: CategoriaRepository,
+    private val repoUsuario: UsuarioRepository
 ) : ViewModel() {
 
     private val _apiUrl = MutableLiveData<String>()
@@ -60,19 +63,22 @@ class WizardViewModel @Inject constructor(
             }
         }
     }
-
-    private val _operadores = MutableLiveData<List<OperadorDto>>()
-    val operadores: LiveData<List<OperadorDto>> = _operadores
-
-    fun cargarOperadores() {
+    fun precargarOperadores() {
         viewModelScope.launch {
             try {
-                _operadores.value = RetrofitClient.api.getOperadores()
+                if(apiUrl.value.isNullOrEmpty()){return@launch}
+                if(puntoVentaId.value == null){return@launch}
+                RetrofitClient.init(apiUrl.value.toString())
+                val lista = RetrofitClient.api.getOperadores(puntoVentaId.value?.toInt() ?: 0)
+                _operadores.value = lista
             } catch (ex: Exception) {
                 _operadores.value = emptyList()
             }
         }
     }
+    private val _operadores = MutableLiveData<List<OperadorDto>>()
+    val operadores: LiveData<List<OperadorDto>> = _operadores
+
 
     fun setOperador(id: Int, nombre: String) {
         // Guardar operador seleccionado
@@ -98,6 +104,7 @@ class WizardViewModel @Inject constructor(
     fun cargarCategoriasApi() {
         viewModelScope.launch {
             try {
+                RetrofitClient.init(apiUrl.value.toString())
                 val lista = RetrofitClient.api.getCategorias()
                 _categoriasApi.value = lista
             } catch (ex: Exception) {
@@ -109,10 +116,12 @@ class WizardViewModel @Inject constructor(
     private val _productosApi = MutableLiveData<List<ProductoDto>>()
     val productosApi: LiveData<List<ProductoDto>> = _productosApi
 
-    fun cargarProductosApi(puntoVentaId: Int) {
+    fun cargarProductosApi()
+    {
         viewModelScope.launch {
             try {
-                val lista = RetrofitClient.api.getSaldoProductos(puntoVentaId)
+                RetrofitClient.init(apiUrl.value.toString())
+                val lista = RetrofitClient.api.getSaldoProductos(puntoVentaId.value?.toInt() ?: 0)
                 _productosApi.value = lista
             } catch (ex: Exception) {
                 _productosApi.value = emptyList()
@@ -127,7 +136,20 @@ class WizardViewModel @Inject constructor(
         viewModelScope.launch {
             var progreso = 0
 
-            // Paso 1: Insertar productos en Room
+            // Paso 1: Insertar categorías en Room
+            categoriasApi.value?.let { lista ->
+                val entidades = lista.map {
+                    Categoria(
+                        idremote = it.id,
+                        nombre = it.clave
+                    )
+                }
+                repoCategoria.insertarCategoria(entidades)
+            }
+            progreso += 25
+            onProgress(progreso)
+
+            // Paso 2: Insertar productos en Room
             productosApi.value?.let { lista ->
                 val entidades = lista.map {
                     Producto(
@@ -163,22 +185,28 @@ class WizardViewModel @Inject constructor(
             progreso += 50
             onProgress(progreso)
 
-            // Paso 2: Insertar categorías en Room
-            categoriasApi.value?.let { lista ->
+            operadores.value?.let { lista ->
                 val entidades = lista.map {
-                    Categoria(
-                        idremote = it.id,
-                        nombre = it.clave
+                    Usuario(
+                        idExterno = it.userID,
+                        userName = it.userName,
+                        password = it.password,
+                        email = it.email,
+                        roleName = it.roleName,
+                        inactive = it.inactive,
+                        isApproved = it.isApproved
                     )
                 }
-                repoCategoria.insertarCategoria(entidades)
+                repoUsuario.insertarUsuarios(entidades)
             }
-            progreso += 50
+            progreso += 25
             onProgress(progreso)
 
             // Finalizar
             onFinish()
         }
     }
+
+
 
 }

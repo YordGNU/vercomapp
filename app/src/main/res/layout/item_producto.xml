@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
@@ -8,8 +9,9 @@
     app:cardElevation="4dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_width="393dp"
+        android:layout_height="match_parent"
+        tools:layout_editor_absoluteX="1dp">
         <!-- BADGE ESTADO (icono sync) -->
 
         <com.google.android.material.imageview.ShapeableImageView
@@ -33,22 +35,23 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_margin="8dp"
-            android:layout_marginStart="268dp"
-            android:layout_marginTop="64dp"
+            android:layout_marginStart="32dp"
+            android:layout_marginTop="32dp"
             android:background="@drawable/bg_badge_circle"
+            android:backgroundTint="@color/vercom_success_light"
             android:contentDescription="@string/large_text"
             android:padding="4dp"
             android:src="@drawable/ic_sync"
             app:layout_constraintStart_toStartOf="@id/imgProducto"
             app:layout_constraintTop_toTopOf="@id/imgProducto"
-            app:tint="?attr/colorPrimary" />
+            app:tint="@color/vercom_success_light" />
 
         <!-- NOMBRE -->
 
         <!-- CÓDIGO -->
         <ImageButton
             android:id="@+id/btnMenu"
-            android:layout_width="32dp"
+            android:layout_width="16dp"
             android:layout_height="32dp"
             android:layout_margin="8dp"
             android:layout_marginTop="8dp"
@@ -65,10 +68,9 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_marginTop="8dp"
-            android:layout_marginEnd="8dp"
             android:text="Reloj Premium"
-            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-            app:layout_constraintEnd_toStartOf="@id/btnMenu"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+            app:layout_constraintEnd_toStartOf="@+id/btnMenu"
             app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toEndOf="@id/imgProducto"
             app:layout_constraintTop_toTopOf="parent" />
@@ -80,6 +82,7 @@
             android:text="SMNS3TRSD"
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             android:textColor="?attr/colorTertiary"
+            app:layout_constraintEnd_toStartOf="@+id/btnMenu"
             app:layout_constraintStart_toStartOf="@id/txtNombre"
             app:layout_constraintTop_toBottomOf="@id/txtNombre" />
 
@@ -88,10 +91,12 @@
             android:id="@+id/txtPrecio"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
             android:text="Precio: $299.00"
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             android:textColor="?attr/colorSecondary"
-            app:layout_constraintStart_toStartOf="@id/txtNombre"
+            app:layout_constraintEnd_toEndOf="@+id/txtCodigo"
+            app:layout_constraintStart_toStartOf="@+id/txtCodigo"
             app:layout_constraintTop_toBottomOf="@id/txtCodigo" />
         <!-- Costo -->
 
@@ -104,6 +109,7 @@
             android:text="Costo: $150.00"
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             android:textColor="?attr/colorSecondaryVariant"
+            app:layout_constraintEnd_toEndOf="@+id/txtPrecio"
             app:layout_constraintStart_toStartOf="@id/txtPrecio"
             app:layout_constraintTop_toBottomOf="@+id/txtPrecio" />
 
@@ -111,30 +117,16 @@
             android:id="@+id/txtStock"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
             android:text="Stock: 45 unidades"
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             android:textColor="?attr/colorTertiary"
-            app:layout_constraintStart_toStartOf="@id/txtCosto"
-            app:layout_constraintTop_toBottomOf="@+id/txtCosto" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipEstado"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:text="Sincronizado"
-            app:chipBackgroundColor="@color/vercom_success_light"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            app:chipCornerRadius="24dp"
-            app:chipIcon="@drawable/ic_sync"
-            app:chipIconTint="@color/vercom_success_dark"
-            app:chipStrokeWidth="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintStart_toStartOf="@+id/txtStock"
-            app:layout_constraintTop_toBottomOf="@+id/txtStock"
+            app:layout_constraintEnd_toEndOf="@+id/txtCosto"
+            app:layout_constraintStart_toStartOf="@id/txtCosto"
+            app:layout_constraintTop_toBottomOf="@+id/txtCosto"
             app:layout_constraintVertical_bias="0.0" />
+
         <!-- CHIP ESTADO -->
 
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -92,9 +92,6 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.barcode.scanning)
 
-    // Add this for ListenableFuture.addListener extension
-
-
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.core)

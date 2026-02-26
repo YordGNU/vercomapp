@@ -2,12 +2,10 @@
     <!-- ====== TEXTOS ====== -->
     <style name="Text">
         <item name="android:textSize">14sp</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
     <!-- ====== INPUTS ====== -->
     <style name="Input.Outlined.Small" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxStrokeColor">?attr/colorSurface</item>
         <item name="boxStrokeWidth">1dp</item>
         <item name="android:textSize">14sp</item>
         <item name="android:layout_marginTop">4dp</item>
@@ -15,7 +13,6 @@
 
     <!-- Campo Outlined con esquinas redondeadas -->
     <style name="Input.Outlined.Rounded" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxStrokeColor">?attr/colorSurface</item>
         <item name="boxStrokeWidth">1dp</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Rounded</item>
         <item name="android:minHeight">56dp</item> <!-- altura estándar de botones -->
@@ -29,14 +26,12 @@
 
     <!-- Dropdown estilo pill -->
     <style name="Input.Dropdown.Rounded" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
-        <item name="boxStrokeColor">?attr/colorSurface</item>
         <item name="boxStrokeWidth">1dp</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Rounded</item>
         <item name="android:minHeight">56dp</item> <!-- altura estándar de botones -->
     </style>
 
     <style name="Input.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
-        <item name="boxStrokeColor">?attr/colorSurface</item>
         <item name="boxStrokeWidth">1dp</item>
         <item name="android:textSize">14sp</item>
     </style>

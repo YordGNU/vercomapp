@@ -7,6 +7,5 @@ data class ProductoDto(
     val precio: Double,
     val costo: Double,
     val categoria: Int,
-    val metadata: String,
-    val stock: Double
+    val stock: Double,
 )

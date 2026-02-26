@@ -1,10 +1,12 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:gravity="center|center_horizontal"
     android:orientation="vertical"
     android:padding="24dp">
+
     <ImageView
         android:layout_width="125dp"
         android:layout_height="125dp"
@@ -20,20 +22,53 @@
         android:textStyle="bold" />
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilOperador"
-        style="@style/Input.Outlined.Rounded"
+        style="@style/Input.Dropdown.Rounded"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="Nombre del operador">
-        <com.google.android.material.textfield.TextInputEditText
+        android:layout_marginTop="24dp"
+        android:hint="Operador"
+        app:endIconMode="clear_text">
+
+        <AutoCompleteTextView
             android:id="@+id/etOperador"
+            style="@style/TextAppearance.Material3.TitleSmall"
+            android:imeOptions="actionDone"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-    </com.google.android.material.textfield.TextInputLayout>
+            android:layout_height="wrap_content"
+            android:inputType="text" />
+    </com.google.android.material.textfield.TextInputLayout>     <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="4">
+
+        <TextView
+            android:id="@+id/txtEstadoCarga"
+            style="@style/TextAppearance.AppCompat.Small.Inverse"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="3"
+            android:padding="8dp"
+            android:text="Estado de carga"
+            android:textSize="12sp" />
+
+        <ProgressBar
+            android:id="@+id/progressOperadores"
+            style="?android:attr/progressBarStyleSmallInverse"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:padding="8dp"
+            android:visibility="gone"
+            tools:layout_gravity="right" />
+    </LinearLayout>
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp">
+
         <Button
             android:id="@+id/btnAtras"
             android:layout_width="wrap_content"
@@ -43,6 +78,7 @@
             app:iconGravity="textStart"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
         <Button
             android:id="@+id/btnSiguiente"
             android:layout_width="wrap_content"

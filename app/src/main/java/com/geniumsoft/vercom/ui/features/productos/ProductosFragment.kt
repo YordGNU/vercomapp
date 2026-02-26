@@ -278,14 +278,11 @@ class ProductosFragment : Fragment() {
 
             val imgProducto: ShapeableImageView = view.findViewById(R.id.imgProducto)
             val badgeEstado: ShapeableImageView = view.findViewById(R.id.badgeEstado)
-
             val tvNombre: TextView = view.findViewById(R.id.txtNombre)
             val tvCodigo: TextView = view.findViewById(R.id.txtCodigo)
             val tvPrecio: TextView = view.findViewById(R.id.txtPrecio)
             val tvCosto: TextView = view.findViewById(R.id.txtCosto)
             val tvStock: TextView = view.findViewById(R.id.txtStock)
-
-            val chipEstado: Chip = view.findViewById(R.id.chipEstado)
             val btnMenu: ImageButton = view.findViewById(R.id.btnMenu)
         }
 
@@ -311,15 +308,9 @@ class ProductosFragment : Fragment() {
 
             // Estado de sincronización
             if (producto.pendienteSync) {
-                holder.chipEstado.text = "PENDIENTE"
-                holder.chipEstado.setChipBackgroundColorResource(R.color.vercom_error_light)
-                holder.chipEstado.setTextColor(Color.WHITE)
+                holder.badgeEstado.setStrokeColorResource(R.color.vercom_error_light)
             } else {
-                val formato = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.getDefault())
-                val fechaFormateada = formato.format(producto.actualizadoEn)
-                holder.chipEstado.text = fechaFormateada
-                holder.chipEstado.setChipBackgroundColorResource(R.color.vercom_success_light)
-                holder.chipEstado.setTextColor(Color.WHITE)
+                holder.badgeEstado.setStrokeColorResource(R.color.vercom_success_light)
             }
 
             // Menú contextual

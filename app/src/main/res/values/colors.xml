@@ -2,20 +2,20 @@
 <resources>
     <!-- Primary -->
     <color name="vercom_primary_light">#FF0769A3</color>
-    <color name="vercom_primary_dark">#22A1E9</color>
-    <color name="vercom_on_primary_light">#eef2f7</color>
-    <color name="vercom_on_primary_dark">#eef2f7</color>
+    <color name="vercom_primary_dark">#FF0769A3</color>
+    <color name="vercom_on_primary_light">#FFFEFE</color>
+    <color name="vercom_on_primary_dark">#FFFEFE</color>
 
     <!-- Secondary -->
     <color name="vercom_secondary_light">#1D75C0</color>
     <color name="vercom_secondary_dark">#22A1E9</color>
-    <color name="vercom_on_secondary_light">#eef2f7</color>
+    <color name="vercom_on_secondary_light">#1A1D21</color>
     <color name="vercom_on_secondary_dark">#eef2f7</color>
 
     <!-- tertiary -->
     <color name="vercom_tertiary_light">#1D85C0</color>
     <color name="vercom_tertiary_dark">#22A1E9</color>
-    <color name="vercom_on_tertiary_light">#eef2f7</color>
+    <color name="vercom_on_tertiary_light">#1C1C1C</color>
     <color name="vercom_on_tertiary_dark">#eef2f7</color>
 
     <!-- Background & Surface -->
@@ -23,9 +23,9 @@
     <color name="vercom_background_dark">#1A1D21</color>
     <color name="vercom_surface_light">#F5F7FA</color>
     <color name="vercom_surface_dark">#1A1D21</color>
-    <color name="vercom_on_background_light">#eef2f7</color>
+    <color name="vercom_on_background_light">#181B1E</color>
     <color name="vercom_on_background_dark">#eef2f7</color>
-    <color name="vercom_on_surface_light">#eef2f7</color>
+    <color name="vercom_on_surface_light">#1A1D21</color>
     <color name="vercom_on_surface_dark">#eef2f7</color>
 
     <!-- Estados -->

@@ -64,9 +64,7 @@ class ConfirmacionFragment : Fragment() {
 
             if (apiOk && puntoOk) {
                 // Descargar datos en listas temporales
-                viewModel.puntoVentaId.value?.let { id ->
-                    viewModel.cargarProductosApi(id)
-                }
+                viewModel.cargarProductosApi()
                 viewModel.cargarCategoriasApi()
 
                 // Mostrar SincronizarFragment
