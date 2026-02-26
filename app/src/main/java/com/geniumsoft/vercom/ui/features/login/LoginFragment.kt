@@ -12,7 +12,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
+import androidx.navigation.fragment.findNavController
 import com.geniumsoft.vercom.R
+import com.geniumsoft.vercom.data.local.AppDatabase
 import com.geniumsoft.vercom.databinding.FragmentLoginBinding
 
 class LoginFragment : Fragment() {
@@ -36,8 +38,14 @@ private var _binding: FragmentLoginBinding? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        loginViewModel = ViewModelProvider(this, LoginViewModelFactory())
-            .get(LoginViewModel::class.java)
+
+        loginViewModel = ViewModelProvider(
+            this,
+            LoginViewModelFactory(
+                AppDatabase.getInstance(requireContext()).usuarioDao(),
+                AppDatabase.getInstance(requireContext()).sesionDao()
+            )
+        ).get(LoginViewModel::class.java)
 
         val usernameEditText = binding.username
         val passwordEditText = binding.password
@@ -109,9 +117,10 @@ private var _binding: FragmentLoginBinding? = null
 
     private fun updateUiWithUser(model: LoggedInUserView) {
         val welcome = getString(R.string.welcome) + model.displayName
-        // TODO : initiate successful logged in experience
-        val appContext = context?.applicationContext ?: return
-        Toast.makeText(appContext, welcome, Toast.LENGTH_LONG).show()
+        Toast.makeText(requireContext(), welcome, Toast.LENGTH_LONG).show()
+
+        // Redirigir a la vista principal
+        findNavController().navigate(R.id.nav_home)
     }
 
     private fun showLoginFailed(@StringRes errorString: Int) {

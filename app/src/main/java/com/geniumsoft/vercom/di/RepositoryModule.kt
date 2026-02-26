@@ -8,8 +8,10 @@ import com.geniumsoft.vercom.data.local.dao.OperacionDetalleDao
 import com.geniumsoft.vercom.data.local.dao.ProductoDao
 import com.geniumsoft.vercom.data.local.dao.SaldoProductoDao
 import com.geniumsoft.vercom.data.local.dao.SaldoTurnoDao
+import com.geniumsoft.vercom.data.local.dao.SesionDao
 import com.geniumsoft.vercom.data.local.dao.SyncLogDao
 import com.geniumsoft.vercom.data.local.dao.TurnoDao
+import com.geniumsoft.vercom.data.local.dao.UsuarioDao
 import com.geniumsoft.vercom.data.remote.api.OperacionApiService
 import com.geniumsoft.vercom.data.remote.api.ProductoApiService
 import com.geniumsoft.vercom.data.repository.interfaces.AuditoriaRepository
@@ -18,8 +20,10 @@ import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
 import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoTurnoRepository
+import com.geniumsoft.vercom.data.repository.interfaces.SesionRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SyncLogRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
+import com.geniumsoft.vercom.data.repository.interfaces.UsuarioRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -44,6 +48,20 @@ object RepositoryModule {
         categoriaDao: CategoriaDao
     ): CategoriaRepository =
         CategoriaRepository(categoriaDao)
+
+    @Provides
+    @Singleton
+    fun provideUsuarioRepository(
+        UsuarioDao: UsuarioDao
+    ): UsuarioRepository =
+        UsuarioRepository(UsuarioDao)
+
+    @Provides
+    @Singleton
+    fun provideSesionRepository(
+        SesionDao: SesionDao
+    ): SesionRepository =
+        SesionRepository(SesionDao)
 
     @Provides
     @Singleton

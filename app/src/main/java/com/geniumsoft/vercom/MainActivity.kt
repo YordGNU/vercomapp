@@ -6,15 +6,18 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
+import com.geniumsoft.vercom.data.local.AppDatabase
 import com.geniumsoft.vercom.databinding.ActivityMainBinding
 import com.google.android.material.navigation.NavigationView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -39,6 +42,16 @@ class MainActivity : AppCompatActivity() {
         val navHostFragment =
             supportFragmentManager.findFragmentById(R.id.nav_host_fragment_content_main) as NavHostFragment
         val navController = navHostFragment.navController
+
+        val sesionDao = AppDatabase.getInstance(this).sesionDao()
+        lifecycleScope.launch {
+            val sesion = sesionDao.getSesionActiva()
+            if (sesion == null) {
+                navController.navigate(R.id.loginFragment)
+            } else {
+                navController.navigate(R.id.nav_home) // o tu destino principal
+            }
+        }
 
         binding.navView?.let {
             appBarConfiguration = AppBarConfiguration(

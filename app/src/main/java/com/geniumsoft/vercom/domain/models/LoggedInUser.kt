@@ -5,5 +5,6 @@ package com.geniumsoft.vercom.domain.models
  */
 data class LoggedInUser(
     val userId: String,
-    val displayName: String
+    val displayName: String,
+    val puntoVentaId: Int?
 )

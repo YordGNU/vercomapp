@@ -153,4 +153,9 @@
             android:id="@+id/action_detalleHistorialCierreFragment_to_historiaCierresFragment"
             app:destination="@id/historialCierreFragment" />
     </fragment>
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.geniumsoft.vercom.ui.features.login.LoginFragment"
+        android:label="fragment_login"
+        tools:layout="@layout/fragment_login" />
 </navigation>

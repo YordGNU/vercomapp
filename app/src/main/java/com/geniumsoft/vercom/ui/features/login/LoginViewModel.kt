@@ -1,15 +1,19 @@
 package com.geniumsoft.vercom.ui.features.login
 
+import android.util.Patterns
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import android.util.Patterns
+import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.R
+import com.geniumsoft.vercom.data.local.dao.SesionDao
+import com.geniumsoft.vercom.data.local.entities.Sesion
 import com.geniumsoft.vercom.data.repository.interfaces.LoginRepository
 import com.geniumsoft.vercom.ui.features.login.data.Result
+import kotlinx.coroutines.launch
 
 
-class LoginViewModel(private val loginRepository: LoginRepository) : ViewModel() {
+class LoginViewModel(private val loginRepository: LoginRepository, private val sesionDao: SesionDao) : ViewModel() {
 
     private val _loginForm = MutableLiveData<LoginFormState>()
     val loginFormState: LiveData<LoginFormState> = _loginForm
@@ -18,13 +22,26 @@ class LoginViewModel(private val loginRepository: LoginRepository) : ViewModel()
     val loginResult: LiveData<LoginResult> = _loginResult
 
     fun login(username: String, password: String) {
-        // can be launched in a separate asynchronous job
-        val result = loginRepository.login(username, password)
+        viewModelScope.launch {
+            val result = loginRepository.login(username, password)
+            if (result is Result.Success) {
+                val loggedUser = result.data
 
-        if (result is Result.Success) {
-            _loginResult.value = LoginResult(success = LoggedInUserView(displayName = result.data.displayName))
-        } else {
-            _loginResult.value = LoginResult(error = R.string.login_failed)
+                _loginResult.postValue(
+                    LoginResult(success = LoggedInUserView(loggedUser.displayName))
+                )
+
+                sesionDao.iniciarSesion(
+                    Sesion(
+                        userId = loggedUser.userId.toInt(),
+                        userName = loggedUser.displayName,
+                        puntoVentaId = null,
+                        fechaLogin = System.currentTimeMillis()
+                    )
+                )
+            } else {
+                _loginResult.postValue(LoginResult(error = R.string.login_failed))
+            }
         }
     }
 
@@ -37,6 +54,7 @@ class LoginViewModel(private val loginRepository: LoginRepository) : ViewModel()
             _loginForm.value = LoginFormState(isDataValid = true)
         }
     }
+
 
     // A placeholder username validation check
     private fun isUserNameValid(username: String): Boolean {

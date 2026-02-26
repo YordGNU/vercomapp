@@ -5,12 +5,15 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.NotificacionHelper
 import com.geniumsoft.vercom.core.utils.Utils
+import com.geniumsoft.vercom.data.local.AppDatabase
 import com.geniumsoft.vercom.databinding.FragmentAbrirTurnoBinding
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -33,7 +36,15 @@ class TurnoFragment : Fragment(R.layout.fragment_abrir_turno) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding = FragmentAbrirTurnoBinding.bind(view)
-        binding.tvUsuario.text = "OPERADOR: Luis"
+
+        lifecycleScope.launch {
+            val sesion = AppDatabase.getInstance(requireContext()).sesionDao().getSesionActiva()
+            if (sesion != null) {
+                binding.tvUsuario.text = "Operador: ${sesion.userName}"
+            } else {
+                binding.tvUsuario.text = "No hay sesión activa"
+            }
+        }
 
         // Mostrar fecha actual
         binding.tvFechaInicio.text = "FECHA/HORA: ${SimpleDateFormat("dd/MM/yyyy HH:mm").format(Date())}"
