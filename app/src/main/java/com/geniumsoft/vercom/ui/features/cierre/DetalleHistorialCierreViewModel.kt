@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.data.local.entities.Turno
+import com.geniumsoft.vercom.data.remote.dto.IPVDto
 import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
@@ -12,6 +13,7 @@ import com.geniumsoft.vercom.domain.models.DetalleProductoResumen
 import com.geniumsoft.vercom.domain.models.ResumenOperacion
 import com.geniumsoft.vercom.domain.models.ResumenPago
 import com.geniumsoft.vercom.domain.models.SaldoProductoUI
+import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,6 +41,13 @@ class DetalleHistorialCierreViewModel @Inject constructor(
 
     private val _turno = MutableLiveData<Turno>()
     val turno: LiveData<Turno> = _turno
+    private val _jsonExport = MutableLiveData<String>()
+    val jsonExport: LiveData<String> get() = _jsonExport
+
+    fun exportCierre(ipv: IPVDto) {
+        val json = Gson().toJson(ipv)
+        _jsonExport.value = json
+    }
 
     fun cargarDetallesDeCierre(turnoId: Int) {
         viewModelScope.launch(Dispatchers.IO) {

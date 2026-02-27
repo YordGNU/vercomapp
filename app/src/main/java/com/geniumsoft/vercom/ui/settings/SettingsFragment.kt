@@ -17,14 +17,10 @@ import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.databinding.FragmentSettingsBinding
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.core.content.edit
-
 @AndroidEntryPoint
 class SettingsFragment : Fragment() {
 
     private var _binding: FragmentSettingsBinding? = null
-
-    // This property is only valid between onCreateView and
-    // onDestroyView.
     private val binding get() = _binding!!
 
     override fun onCreateView(
@@ -33,41 +29,41 @@ class SettingsFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentSettingsBinding.inflate(inflater, container, false)
-        val root: View = binding.root
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
         val prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
-        val darkMode = prefs.getBoolean("darkMode", false)
 
+        // Inicializar valores
+        binding.switchTheme.isChecked = prefs.getBoolean("darkMode", false)
+        binding.inputApiUrl.setText(prefs.getString("apiUrl", ""))
+        binding.inputPuntoVenta.setText(prefs.getString("puntoVenta", ""))
+        binding.inputOperador.setText(prefs.getString("operadorInicial", ""))
+
+        // Listener para tema
         binding.switchTheme.setOnCheckedChangeListener { _, isChecked ->
-
-            val rootView = requireActivity().window.decorView.rootView
-            val fade = Fade(Fade.IN)
-            fade.duration = 300
-            TransitionManager.beginDelayedTransition(rootView as ViewGroup, fade)
-
-            // Guardar preferencia
             prefs.edit { putBoolean("darkMode", isChecked) }
-
-            // Cambiar ícono
-            binding.icTheme.setImageResource(
-                if (isChecked) R.drawable.ic_theme_nigth else R.drawable.ic_theme_light
-            )
-
-            // Cambiar modo
             AppCompatDelegate.setDefaultNightMode(
                 if (isChecked) AppCompatDelegate.MODE_NIGHT_YES
                 else AppCompatDelegate.MODE_NIGHT_NO
             )
-
-            // Animación entre Activities (fade in/out)
             requireActivity().overridePendingTransition(
                 android.R.anim.fade_in,
                 android.R.anim.fade_out
             )
-
         }
 
-        return root
+        // Guardar otros ajustes
+        binding.btnGuardar.setOnClickListener {
+            prefs.edit {
+                putString("apiUrl", binding.inputApiUrl.text.toString())
+                putString("puntoVenta", binding.inputPuntoVenta.text.toString())
+                putString("operadorInicial", binding.inputOperador.text.toString())
+            }
+        }
     }
 
     override fun onDestroyView() {

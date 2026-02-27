@@ -110,5 +110,38 @@ tools:context=".ui.features.cierre.CerrarTurnoFragment">
         android:layout_height="wrap_content"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         />
+    <LinearLayout
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- Botón para exportar -->
+        <Button
+            android:id="@+id/btnExportJson"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Exportar cierre a JSON"
+            android:backgroundTint="@color/vercom_info_light"
+            android:textColor="@android:color/white"
+            android:padding="12dp"
+            android:layout_marginBottom="16dp"/>
+
+        <!-- Área para mostrar el JSON exportado -->
+        <TextView
+            android:id="@+id/txtJsonExport"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="#EEEEEE"
+            android:padding="12dp"
+            android:textSize="12sp"
+            android:scrollbars="vertical"
+            android:overScrollMode="always"
+            android:gravity="top|start"
+            android:ellipsize="none"
+            android:singleLine="false"/>
+    </LinearLayout>
 </LinearLayout>
 </androidx.core.widget.NestedScrollView>

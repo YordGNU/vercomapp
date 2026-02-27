@@ -1,42 +1,50 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
     android:padding="16dp"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Sección Tema -->
-    <TextView
-        android:id="@+id/tvThemeSection"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="APARIENCIA"
-        android:textStyle="bold"
-        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"/>
-
-    <LinearLayout
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
+    <com.google.android.material.switchmaterial.SwitchMaterial
+        android:id="@+id/switchTheme"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp">
+        android:text="Modo oscuro"
+        app:useMaterialThemeColors="true" />
 
-        <ImageView
-            android:id="@+id/icTheme"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginEnd="8dp"
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="API URL">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inputApiUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+    </com.google.android.material.textfield.TextInputLayout>
 
-            android:src="@drawable/ic_theme_light"
-            tools:ignore="HardcodedText,ImageContrastCheck" />
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Punto de Venta">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inputPuntoVenta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+    </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/switchTheme"
-            style="@style/Widget.Material3.CompoundButton.Switch"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Modo oscuro " />
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Operador inicial">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inputOperador"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+    </com.google.android.material.textfield.TextInputLayout>
 
-    </LinearLayout>
+    <Button
+        android:id="@+id/btnGuardar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Guardar" />
 </LinearLayout>

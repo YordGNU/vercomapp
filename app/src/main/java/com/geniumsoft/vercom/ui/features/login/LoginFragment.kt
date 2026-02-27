@@ -1,5 +1,6 @@
 package com.geniumsoft.vercom.ui.features.login
 
+import android.content.Intent
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.annotation.StringRes
@@ -13,6 +14,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.navigation.fragment.findNavController
+import com.geniumsoft.vercom.MainActivity
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.data.local.AppDatabase
 import com.geniumsoft.vercom.databinding.FragmentLoginBinding
@@ -116,11 +118,9 @@ private var _binding: FragmentLoginBinding? = null
     }
 
     private fun updateUiWithUser(model: LoggedInUserView) {
-        val welcome = getString(R.string.welcome) + model.displayName
-        Toast.makeText(requireContext(), welcome, Toast.LENGTH_LONG).show()
-
-        // Redirigir a la vista principal
-        findNavController().navigate(R.id.nav_home)
+        val intent = Intent(requireContext(), MainActivity::class.java)
+        startActivity(intent)
+        requireActivity().finish() // cerrar LoginActivity
     }
 
     private fun showLoginFailed(@StringRes errorString: Int) {
