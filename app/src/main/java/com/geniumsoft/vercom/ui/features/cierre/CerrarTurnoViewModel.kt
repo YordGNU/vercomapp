@@ -8,11 +8,9 @@ import com.geniumsoft.vercom.core.utils.NotificationManager
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
-import com.geniumsoft.vercom.data.local.entities.SaldoTurno
 import com.geniumsoft.vercom.data.local.entities.Turno
 import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
-import com.geniumsoft.vercom.data.repository.interfaces.SaldoTurnoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
 import com.geniumsoft.vercom.domain.models.DetalleProductoResumen
 import com.geniumsoft.vercom.domain.models.Notificacion
@@ -34,7 +32,6 @@ import kotlin.collections.component2
 @HiltViewModel
 class CerrarTurnoViewModel @Inject constructor(
     private val repoSaldoProducto: SaldoProductoRepository,
-    private val repoSaldoTurno: SaldoTurnoRepository,
     private val repoTurno: TurnoRepository,
     private val repoOperacion: OperacionRepository,
     val notificationManager: NotificationManager
@@ -59,8 +56,8 @@ class CerrarTurnoViewModel @Inject constructor(
     private val _saldosProductos = MutableStateFlow<List<SaldoProductoUI>>(emptyList())
     val saldosProductos: StateFlow<List<SaldoProductoUI>> = _saldosProductos
 
-    private val _saldoGlobal = MutableStateFlow<SaldoTurno?>(null)
-    val saldoGlobal: StateFlow<SaldoTurno?> = _saldoGlobal
+    private val _saldoGlobal = MutableStateFlow<Turno?>(null)
+    val saldoGlobal: StateFlow<Turno?> = _saldoGlobal
 
     private val _notificacion = MutableStateFlow<Notificacion?>(null)
     val notificacion: StateFlow<Notificacion?> = _notificacion
@@ -77,7 +74,7 @@ class CerrarTurnoViewModel @Inject constructor(
 
     fun cargarResumenCierre(productos: List<Producto>) {
         viewModelScope.launch {
-            val turnoActual = repoSaldoTurno.obtenerTurnoActual()
+            val turnoActual = repoTurno.obtenerTurnoActual()
             if (turnoActual == null) {
                 notificationManager.mostrar("No existe un turno abierto", TipoNotificacion.ERROR)
                 return@launch
@@ -164,7 +161,7 @@ class CerrarTurnoViewModel @Inject constructor(
     // -------------------------------
     private fun generarResumenPorProducto(productos: List<Producto>) {
         viewModelScope.launch {
-            val turnoActual = repoSaldoTurno.obtenerTurnoActual()
+            val turnoActual = repoTurno.obtenerTurnoActual()
             val saldo = repoSaldoProducto.obtenerSaldosPorTurnoUI(turnoActual?.id ?: 1)
 
 
@@ -183,12 +180,7 @@ class CerrarTurnoViewModel @Inject constructor(
             }
 
             _saldosProductos.value = lista
-            _saldoGlobal.value = SaldoTurno(
-                fecha = Date(),
-                saldoInicial = turnoActual?.saldoInicial,
-                saldoFinal = productos.sumOf { it.stock * it.precio },
-                observaciones = null
-            )
+            _saldoGlobal.value = turnoActual
         }
     }
 
@@ -197,7 +189,7 @@ class CerrarTurnoViewModel @Inject constructor(
             try {
                 val fechaCierre = Date()
 
-                val turnoActual = repoSaldoTurno.obtenerTurnoActual()
+                val turnoActual = repoTurno.obtenerTurnoActual()
                 if (turnoActual == null) {
                     notificationManager.mostrar(
                         "No existe un turno abierto",
@@ -222,16 +214,7 @@ class CerrarTurnoViewModel @Inject constructor(
                 )
                 repoTurno.actualizarTurno(turnoCerrado)
 
-                // 🔹 2. Guardar histórico global
-                val turno = SaldoTurno(
-                    fecha = fechaCierre,
-                    saldoInicial = turnoActual.saldoInicial,
-                    saldoFinal = saldofinal,
-                    observaciones = observaciones
-                )
-                repoSaldoTurno.guardarTurno(turno)
-
-                // 🔹 3. Guardar saldos por producto
+                // 🔹2. Guardar saldos por producto
                 saldosProductos.value.forEach { ui ->
                     val saldoProducto = SaldoProducto(
                         productoId = ui.productoId,

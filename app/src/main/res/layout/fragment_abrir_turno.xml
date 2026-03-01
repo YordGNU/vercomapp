@@ -5,49 +5,50 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <LinearLayout
+    <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
+        app:cardCornerRadius="12dp"
+        app:cardElevation="4dp">
 
-
-
-        <TextView
-            android:id="@+id/tvUsuario"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Operador"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:orientation="vertical"
+            android:padding="12dp">
 
-        <TextView
-            android:id="@+id/tvSaldoInicial"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="S.Inicial: 0.0"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvUsuario"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Operador"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/tvFechaInicio"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:text="F.Inicio: 02/03/1995 05.45" />
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_margin="0dp"
-            android:background="?attr/colorOutlineVariant" />
-    </LinearLayout>
+            <TextView
+                android:id="@+id/tvSaldoInicial"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="S.Inicial: 0.0"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvFechaInicio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="F.Inicio: 02/03/1995 05.45" />
+        </LinearLayout>
+
+    </androidx.cardview.widget.CardView>
 
     <!-- Observaciones -->
     <com.google.android.material.textfield.TextInputLayout
         style="@style/Input.Outlined.Rounded"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="16dp"
         android:hint="@string/observaciones"
         app:startIconDrawable="@drawable/ic_note">
         <com.google.android.material.textfield.TextInputEditText
@@ -62,6 +63,6 @@
         style="@style/Widget.Material3.Button.IconButton.Filled"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="24dp"
         android:text="Abrir turno" />
 </LinearLayout>

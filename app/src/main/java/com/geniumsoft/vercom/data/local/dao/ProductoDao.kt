@@ -21,6 +21,11 @@ interface ProductoDao {
     ORDER BY pendienteSync DESC, nombre ASC""")
     fun getAllProductos(): Flow<List<Producto>>
 
+    @Query("""
+    SELECT * 
+    FROM productos""")
+    fun getAll(): List<Producto>
+
     // Obtener solo los productos pendientes de sincronizar
     @Query("SELECT * FROM productos")
     fun getAllProductosOnce(): List<Producto>

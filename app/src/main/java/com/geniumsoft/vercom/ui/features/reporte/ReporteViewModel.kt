@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
-import com.geniumsoft.vercom.data.repository.interfaces.SaldoTurnoRepository
+import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
 import com.geniumsoft.vercom.domain.models.IPVReporte
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -16,7 +16,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ReporteViewModel @Inject constructor(
     private val repo: OperacionRepository,
-    private val repoSaldoTurno: SaldoTurnoRepository,
+    private val repoTurno: TurnoRepository,
 ) : ViewModel() {
 
     private val _reporte = MutableLiveData<List<OperacionConDetalles>>()
@@ -41,7 +41,7 @@ class ReporteViewModel @Inject constructor(
         categoria: Int?
     ) {
         viewModelScope.launch {
-            val saldoInicial = repoSaldoTurno.obtenerUltimoTurno()?.saldoFinal ?: 0.0
+            val saldoInicial = repoTurno.obtenerUltimoTurnoCerrado()?.saldoFinal ?: 0.0
 
             val resultado = repo.filtrarConDetalles(
                 fechaInicio,

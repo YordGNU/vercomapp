@@ -12,6 +12,7 @@ import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.data.local.AppDatabase
 import com.geniumsoft.vercom.databinding.FragmentAbrirTurnoBinding
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
+import com.geniumsoft.vercom.ui.features.productos.ProductosViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -21,6 +22,7 @@ import java.util.Date
 class TurnoFragment : Fragment(R.layout.fragment_abrir_turno) {
 
     private val viewModel: TurnoViewModel by viewModels()
+    private val viewModelProducto: ProductosViewModel by viewModels()
     private lateinit var binding: FragmentAbrirTurnoBinding
     object Notification {
 
@@ -49,8 +51,13 @@ class TurnoFragment : Fragment(R.layout.fragment_abrir_turno) {
         // Mostrar fecha actual
         binding.tvFechaInicio.text = "FECHA/HORA: ${SimpleDateFormat("dd/MM/yyyy HH:mm").format(Date())}"
 
-        // Cargar saldo inicial automático
-        viewModel.cargarSaldoInicial()
+        lifecycleScope.launch {
+            viewModelProducto.productos.collect { lista ->
+                if (lista.isNotEmpty()) {
+                    viewModel.cargarSaldoInicial(lista)
+                }
+            }
+        }
 
         // Observer para mostrar saldo inicial en el campo
         viewModel.saldoInicial.observe(viewLifecycleOwner) { saldo ->

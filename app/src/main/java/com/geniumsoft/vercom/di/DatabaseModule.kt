@@ -9,7 +9,6 @@ import com.geniumsoft.vercom.data.local.dao.OperacionDao
 import com.geniumsoft.vercom.data.local.dao.OperacionDetalleDao
 import com.geniumsoft.vercom.data.local.dao.ProductoDao
 import com.geniumsoft.vercom.data.local.dao.SaldoProductoDao
-import com.geniumsoft.vercom.data.local.dao.SaldoTurnoDao
 import com.geniumsoft.vercom.data.local.dao.SesionDao
 import com.geniumsoft.vercom.data.local.dao.SyncLogDao
 import com.geniumsoft.vercom.data.local.dao.TurnoDao
@@ -52,6 +51,5 @@ object DatabaseModule {
     @Provides fun provideSyncLogDao(db: AppDatabase): SyncLogDao = db.syncLogDao()
     @Provides fun provideAuditoriaDao(db: AppDatabase): AuditoriaDao = db.auditoriaDao()
     @Provides fun provideTurnoDao(db: AppDatabase): TurnoDao = db.turnoDao()
-    @Provides fun provideSaldoTurnoDao(db: AppDatabase): SaldoTurnoDao = db.saldoturnoDao()
     @Provides fun provideSaldoProductoDao(db: AppDatabase): SaldoProductoDao = db.saldoProductoDao()
 }

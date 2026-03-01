@@ -6,10 +6,11 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.core.utils.NotificationManager
-import com.geniumsoft.vercom.data.local.dao.SaldoProductoDao
-import com.geniumsoft.vercom.data.local.dao.TurnoDao
+import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
 import com.geniumsoft.vercom.data.local.entities.Turno
+import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
+import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import com.google.android.datatransport.BuildConfig
@@ -20,16 +21,20 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TurnoViewModel @Inject constructor(
-    private val turnoDao: TurnoDao,
     private val turnoRepository: TurnoRepository,
-    private val saldoProductoDao: SaldoProductoDao,
+    private val saldoProductoRepository: SaldoProductoRepository,
+    private val productoRepository: ProductoRepository,
     val notificationManager: NotificationManager
 ) : ViewModel() {
 
     private val _saldoInicial = MutableLiveData<Double>()
     val saldoInicial: LiveData<Double> get() = _saldoInicial
 
-    fun cargarSaldoInicial() {
+    private val _productos = MutableLiveData<List<Producto>>()
+    val productos: LiveData<List<Producto>> get() = _productos
+
+
+    fun cargarSaldoInicial(productos: List<Producto>) {
         viewModelScope.launch {
             val turnoAbierto = turnoRepository.obtenerTurnoActual()
 
@@ -40,12 +45,14 @@ class TurnoViewModel @Inject constructor(
             }
 
             val ultimoTurnoCerrado = turnoRepository.obtenerUltimoTurnoCerrado()
+
             val saldo = if (ultimoTurnoCerrado != null) {
                 ultimoTurnoCerrado.saldoFinal ?: 0.0
             } else {
-                saldoProductoDao.obtenerSumaSaldoInicial()
+                productos.sumOf { it.precio * it.stock }
             }
             _saldoInicial.postValue(saldo)
+            _productos.postValue(productos)
         }
     }
 
@@ -69,7 +76,7 @@ class TurnoViewModel @Inject constructor(
                 val saldo_inicial = if (ultimoTurnoCerrado != null) {
                     ultimoTurnoCerrado.saldoFinal ?: 0.0
                 } else {
-                    saldoProductoDao.obtenerSumaSaldoInicial()
+                    productoRepository.getAllProductosList().sumOf { it.precio * it.stock }
                 }
 
                 val nuevoTurno = Turno(
@@ -80,29 +87,24 @@ class TurnoViewModel @Inject constructor(
                     observaciones = observaciones,
                     saldoInicial = saldo_inicial,   // 👈 aquí se fija el valor
                     dispositivo = Build.MODEL,
-                    versionApp = BuildConfig.VERSION_NAME
+                    versionApp = BuildConfig.VERSION_NAME,
                 )
+
 
                 val turnoId = turnoRepository.abrirTurno(nuevoTurno)
 
 
-                if(ultimoTurnoCerrado != null){
-                    var saldoProducto = saldoProductoDao.obtenerSaldosPorTurno(ultimoTurnoCerrado.id)
-                    val nuevosSaldoProducto = saldoProducto.map { producto ->
-                        SaldoProducto(
-                            productoId = producto.productoId,
-                            fecha = Date(),
-                            cantidadInicial = producto.cantidadFinal,
-                            cantidadFinal = 0.0,
-                            saldoInicial = producto.saldoInicial,
-                            saldoFinal = 0.0,
-                            turnoId = turnoId.toInt(),
-                        )
-                    }
-                    nuevosSaldoProducto.forEach { producto ->
-                        saldoProductoDao.guardarSaldoProducto(producto)
-                    }
-
+                productos.value?.forEach { producto ->
+                    val saldo = SaldoProducto(
+                        turnoId = turnoId.toInt(),
+                        productoId = producto.idLocal,
+                        fecha = Date(),
+                        saldoInicial = producto.stock * producto.precio,
+                        saldoFinal = 0.0,
+                        cantidadInicial = producto.stock,
+                        cantidadFinal = 0.0
+                    )
+                    saldoProductoRepository.guardarSaldoProducto(saldo)
                 }
 
                 notificationManager.mostrar("Turno abierto correctamente", TipoNotificacion.SUCCESS)

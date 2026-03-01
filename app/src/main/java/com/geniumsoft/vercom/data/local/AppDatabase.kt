@@ -12,7 +12,6 @@ import com.geniumsoft.vercom.data.local.dao.OperacionDao
 import com.geniumsoft.vercom.data.local.dao.OperacionDetalleDao
 import com.geniumsoft.vercom.data.local.dao.ProductoDao
 import com.geniumsoft.vercom.data.local.dao.SaldoProductoDao
-import com.geniumsoft.vercom.data.local.dao.SaldoTurnoDao
 import com.geniumsoft.vercom.data.local.dao.SesionDao
 import com.geniumsoft.vercom.data.local.dao.SyncLogDao
 import com.geniumsoft.vercom.data.local.dao.TurnoDao
@@ -24,7 +23,6 @@ import com.geniumsoft.vercom.data.local.entities.OperacionDetalle
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
 import com.geniumsoft.vercom.data.local.entities.SyncLog
-import com.geniumsoft.vercom.data.local.entities.SaldoTurno
 import com.geniumsoft.vercom.data.local.entities.Sesion
 import com.geniumsoft.vercom.data.local.entities.Turno
 import com.geniumsoft.vercom.data.local.entities.Usuario
@@ -40,7 +38,6 @@ import com.geniumsoft.vercom.data.local.entities.Usuario
         SyncLog::class,
         Auditoria::class,
         Turno::class,
-        SaldoTurno::class,
         SaldoProducto::class
     ],
     version = 1,
@@ -60,7 +57,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun syncLogDao(): SyncLogDao
     abstract fun auditoriaDao(): AuditoriaDao
     abstract fun turnoDao(): TurnoDao
-    abstract fun saldoturnoDao(): SaldoTurnoDao
+
     abstract fun saldoProductoDao(): SaldoProductoDao
 
     companion object {

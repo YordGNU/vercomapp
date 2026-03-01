@@ -166,21 +166,6 @@ class WizardViewModel @Inject constructor(
                     )
                 }
                 repoProducto.insertarProductos(entidades)
-                val products_room = repoProducto.getAllProductosList()
-
-                products_room.forEach { producto ->
-                    val saldo = SaldoProducto(
-                        productoId = producto.idLocal,
-                        fecha = Date(),
-                        cantidadInicial = producto.stock,
-                        cantidadFinal = producto.stock,
-                        saldoInicial = producto.stock * producto.precio,
-                        saldoFinal = producto.stock * producto.precio,
-                        turnoId = 1,
-                    )
-                    repoSaldoProducto.guardarSaldoProducto(saldo)
-                }
-
             }
 
             progreso += 50

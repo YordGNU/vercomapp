@@ -1,5 +1,6 @@
 package com.geniumsoft.vercom.ui.features.productos
 
+import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -34,7 +35,7 @@ class ProductosViewModel @Inject constructor(
 ) : ViewModel() {
 
     val productos = repository.getAllProductos().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
-
+    val productosLista = repository.getAll().toMutableStateList()
     private val _productos = MutableStateFlow<List<Producto>>(emptyList())
     val productosOriginales = _productos.asStateFlow()
 

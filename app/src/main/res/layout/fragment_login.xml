@@ -8,17 +8,18 @@
     android:layout_height="match_parent"
     android:padding="24dp"
     android:background="?attr/colorSurface"> <!-- Logo o Icono de la App -->
-    <com.google.android.material.card.MaterialCardView
+    <androidx.cardview.widget.CardView
         android:id="@+id/logo_card"
         android:layout_width="100dp"
         android:layout_height="100dp"
         android:layout_marginTop="64dp"
+        app:cardBackgroundColor="@android:color/transparent"
         app:cardCornerRadius="50dp"
-        app:cardElevation="0dp"
-        app:cardBackgroundColor="?attr/colorPrimaryContainer"
+        app:cardElevation="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
+
         <ImageView
             android:id="@+id/logoVercom"
             android:layout_width="match_parent"
@@ -26,7 +27,7 @@
             android:layout_gravity="center"
             android:contentDescription="Logo Vercom"
             android:src="@drawable/vercom_logo_pro" />
-    </com.google.android.material.card.MaterialCardView>
+    </androidx.cardview.widget.CardView>
     <TextView
         android:id="@+id/title"
         style="?attr/textAppearanceHeadlineMedium"

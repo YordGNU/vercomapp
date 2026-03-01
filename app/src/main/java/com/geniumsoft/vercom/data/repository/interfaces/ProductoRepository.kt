@@ -22,7 +22,10 @@ class ProductoRepository @Inject constructor(
 
       // --- Local (Room) ---
     fun getAllProductos(): Flow<List<Producto>> = productoDao.getAllProductos()
-    suspend fun getAllProductosOnce(): List<Producto> = productoDao.getAllProductosOnce()
+    fun getAll(): List<Producto> = productoDao.getAll()
+
+    fun getAllProductosOnce(): List<Producto> = productoDao.getAllProductosOnce()
+
     fun getAllProductosLive(): LiveData<List<Producto>> {  return productoDao.obtenerProductosLive() }
     fun getAllProductosList(): List<Producto> = productoDao.getAllProductosOnce()
     fun getPendientesSync(): Flow<List<Producto>> = productoDao.getProductosPendientesSync()
