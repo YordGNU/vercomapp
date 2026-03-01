@@ -1,137 +1,90 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="4dp">
+    android:layout_margin="6dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp"
+    app:strokeWidth="0dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface">
+        android:orientation="vertical">
 
-        <!-- BADGE ESTADO (icono sync) -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="140dp">
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/imgProducto"
-            android:layout_width="0dp"
-            android:layout_height="124dp"
-            android:background="@drawable/ic_producto"
-            android:scaleType="centerCrop"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.0"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.None" />
+            <ImageView
+                android:id="@+id/ivProduct"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_producto" /> <!-- Sync Badge -->
+            <TextView
+                android:id="@+id/badgeSync"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|top"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_badge_blue"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:text="SYNC"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </FrameLayout>
 
-        <!-- BOTÓN MENÚ -->
-
-        <!-- NOMBRE -->
-
-        <!-- CÓDIGO -->
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/badgeEstado"
-            style="@style/Widget.Material3.Button.Icon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_margin="8dp"
-            android:layout_marginStart="104dp"
-            android:layout_marginTop="4dp"
-            android:background="@drawable/bg_badge_circle"
-            android:padding="4dp"
-            android:src="@drawable/ic_sync"
-            app:layout_constraintStart_toStartOf="@id/imgProducto"
-            app:layout_constraintTop_toTopOf="@id/imgProducto"
-            app:tint="?attr/colorPrimary" />
-
-        <ImageButton
-            android:id="@+id/btnMenu"
-            android:layout_width="16dp"
-            android:layout_height="32dp"
-            android:layout_margin="8dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_more_vert"
-            app:layout_constraintBottom_toTopOf="@+id/txtCodigo"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="1.0"
-            app:layout_constraintStart_toEndOf="@+id/txtNombre"
-            app:layout_constraintTop_toBottomOf="@+id/imgProducto"
-            app:layout_constraintVertical_bias="0.0"
-            app:tint="?attr/colorOnSurfaceVariant" />
-
-        <TextView
-            android:id="@+id/txtNombre"
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Reloj Premium"
-            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.163"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/imgProducto" />
+            android:padding="12dp">
 
-        <!-- PRECIO -->
+            <TextView
+                android:id="@+id/tvProductName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Aero Wireless..."
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toStartOf="@+id/btnEdit"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- STOCK -->
+            <ImageView
+                android:id="@+id/btnEdit"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_edit"
+                app:layout_constraintBottom_toBottomOf="@+id/tvProductName"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/tvProductName"
+                app:tint="#1976D2" />
 
-        <TextView
-            android:id="@+id/txtCodigo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="SMNS3TRSD"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.104"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/txtNombre" />
+            <TextView
+                android:id="@+id/tvPrice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="$299.00"
+                android:textColor="#1976D2"
+                android:textStyle="bold"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvProductName" />
 
-        <TextView
-            android:id="@+id/txtPrecio"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Precio: $299.00"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.123"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/txtCodigo" />
-
-        <TextView
-            android:id="@+id/txtCosto"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Costo: $150.00"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            app:layout_constraintBottom_toTopOf="@+id/txtStock"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintStart_toStartOf="@+id/txtPrecio"
-            app:layout_constraintTop_toBottomOf="@+id/txtPrecio"
-            app:layout_constraintVertical_bias="0.0" />
-
-        <TextView
-            android:id="@+id/txtStock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:layout_marginBottom="8dp"
-            android:text="Stock: 45 unidades"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            android:textColor="?attr/colorTertiary"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="@+id/txtCosto"
-            app:layout_constraintTop_toBottomOf="@+id/txtCosto"
-            tools:layout_constraintTop_toBottomOf="@id/txtCosto" />
-
-        <!-- CHIP ESTADO -->
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-</androidx.cardview.widget.CardView>
+            <TextView
+                android:id="@+id/tvQuantity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Qty: 42"
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                android:textColor="#757575"
+                app:layout_constraintBottom_toBottomOf="@+id/tvPrice"
+                app:layout_constraintEnd_toEndOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

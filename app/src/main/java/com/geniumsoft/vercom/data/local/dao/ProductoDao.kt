@@ -15,10 +15,7 @@ import kotlinx.coroutines.flow.Flow
 interface ProductoDao {
 
     // Obtener todos los productos
-    @Query("""
-    SELECT * 
-    FROM productos
-    ORDER BY pendienteSync DESC, nombre ASC""")
+    @Query("SELECT * FROM productos")
     fun getAllProductos(): Flow<List<Producto>>
 
     @Query("""
@@ -32,9 +29,6 @@ interface ProductoDao {
 
     @Query("SELECT * FROM productos WHERE pendienteSync = 1 ORDER BY actualizadoEn DESC")
     fun getProductosPendientesSync(): Flow<List<Producto>>
-
-    @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insertProducto(producto: Producto): Long
 
     @Update
     suspend fun updateProducto(producto: Producto)
@@ -64,6 +58,10 @@ interface ProductoDao {
     @Query("SELECT * FROM productos ORDER BY nombre ASC")
     fun obtenerProductosLive(): LiveData<List<Producto>>
 
+    @Query("SELECT COUNT(*) FROM productos")
+    suspend fun contarProductos(): Int
+
+
     @Query("SELECT * FROM productos WHERE codigo = :codigo LIMIT 1")
     suspend fun obtenerPorCodigo(codigo: String): Producto?
 
@@ -76,9 +74,24 @@ interface ProductoDao {
     suspend fun obtenerProductoPorId(id: Int): Producto?
 
     @Query("UPDATE productos SET stock = :nuevoStock WHERE idLocal = :id")
+
     suspend fun actualizarProductoStock(id: Int, nuevoStock: Double)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertProductos(lista: List<Producto>)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertProducto(producto: Producto): Long
+
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertar(producto: Producto): Long
+
+    @Update
+    suspend fun actualizar(producto: Producto)
+
+    @Delete
+    suspend fun eliminar(producto: Producto)
+
+    @Query("SELECT * FROM productos WHERE categoria = :categoria ORDER BY nombre ASC")
+    fun getProductosPorCategoria(categoria: Int): Flow<List<Producto>>
+
 
 }

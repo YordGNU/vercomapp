@@ -7,19 +7,25 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.PopupMenu
+import android.widget.Spinner
 import android.widget.TextView
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
+import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -31,11 +37,14 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.Utils
+import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -47,6 +56,10 @@ class ProductosFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: ProductoAdapter
+    private lateinit var chipGroup: ChipGroup
+
+    private lateinit var etSearch: TextInputEditText
+
     private val viewModel: ProductosViewModel by viewModels()
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -63,13 +76,15 @@ class ProductosFragment : Fragment() {
 
         recyclerView = view.findViewById(R.id.rvProductos)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        chipGroup = view.findViewById(R.id.chipGroup)
 
-        val adapter = ProductoAdapter(
+
+        adapter = ProductoAdapter(
             onEditar = { producto -> mostrarDialogoEditar(producto) },
             onEliminar = { producto -> mostrarDialogoEliminarProducto(producto) },
             onDetalles = { producto ->
                 val bundle = Bundle().apply {
-                    putSerializable("producto", producto)  // Producto debe implementar Serializable
+                    putSerializable("producto", producto)
                 }
                 findNavController().navigate(R.id.action_nav_productos_to_detalleProducto, bundle)
             }
@@ -77,12 +92,49 @@ class ProductosFragment : Fragment() {
 
         recyclerView.adapter = adapter
 
+        // Observa productos filtrados
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.productosFiltrados.collectLatest { lista ->
+                Log.d("ProductosFragment", "Productos cargados: ${lista.size}")
                 adapter.submitList(lista)
             }
         }
 
+        // Observa categorías y llena el Spinner
+        viewModel.categoriasLocal.observe(viewLifecycleOwner) { categorias ->
+            chipGroup.removeAllViews()
+
+            // Agregar chip "Todas"
+            val chipTodas = Chip(requireContext()).apply {
+                text = "Todas"
+                isCheckable = true
+                isChecked = true
+                setOnClickListener { viewModel.setCategoriaSeleccionada(0,  "Todas") }
+            }
+            chipGroup.addView(chipTodas)
+
+            categorias.forEach { categoria ->
+                val chip = Chip(requireContext()).apply {
+                    text = categoria.nombre
+                    isCheckable = true
+                    setOnClickListener { viewModel.setCategoriaSeleccionada(categoria.idremote?:0, categoria.nombre) }
+                }
+                chipGroup.addView(chip)
+            }
+        }
+
+
+        etSearch = view.findViewById(R.id.etSearch)
+
+        // Escuchar cambios de texto en tiempo real
+        etSearch.addTextChangedListener { texto ->
+            val query = texto?.toString()?.trim().orEmpty()
+            viewModel.filtrarProductos(query)
+        }
+
+
+
+        // Swipe gestures (sin cambios)
         val itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
             0,
             ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
@@ -99,16 +151,10 @@ class ProductosFragment : Fragment() {
 
                 when (direction) {
                     ItemTouchHelper.RIGHT -> {
-                        // Marcar como sincronizado
                         viewModel.marcarComoSincronizado(producto)
-                        Snackbar.make(
-                            requireView(),
-                            "Marcado como sincronizado",
-                            Snackbar.LENGTH_SHORT
-                        ).show()
+                        Snackbar.make(requireView(), "Marcado como sincronizado", Snackbar.LENGTH_SHORT).show()
                     }
                     ItemTouchHelper.LEFT -> {
-                        // Mostrar diálogo de confirmación
                         mostrarDialogoEliminarProducto(producto)
                     }
                 }
@@ -130,86 +176,49 @@ class ProductosFragment : Fragment() {
                 val background = ColorDrawable()
 
                 if (dX > 0) {
-                    // Swipe derecha → sincronizar
                     background.color = context.getColor(R.color.vercom_success_light)
                     icon = ContextCompat.getDrawable(context, R.drawable.ic_sync)
                 } else {
-                    // Swipe izquierda → eliminar
                     background.color = context.getColor(R.color.vercom_error_light)
                     icon = ContextCompat.getDrawable(context, R.drawable.ic_delete)
                 }
 
-                // Dibujar fondo
-                background.setBounds(
-                    itemView.left,
-                    itemView.top,
-                    itemView.right,
-                    itemView.bottom
-                )
+                background.setBounds(itemView.left, itemView.top, itemView.right, itemView.bottom)
                 background.draw(c)
 
-                // Dibujar icono
                 icon?.let {
                     val iconMargin = (itemView.height - it.intrinsicHeight) / 2
-                    val iconTop = itemView.top + (itemView.height - it.intrinsicHeight) / 2
+                    val iconTop = itemView.top + iconMargin
                     val iconBottom = iconTop + it.intrinsicHeight
 
                     if (dX > 0) {
-                        // Icono a la izquierda
                         val iconLeft = itemView.left + iconMargin
                         val iconRight = iconLeft + it.intrinsicWidth
                         it.setBounds(iconLeft, iconTop, iconRight, iconBottom)
                     } else {
-                        // Icono a la derecha
                         val iconRight = itemView.right - iconMargin
                         val iconLeft = iconRight - it.intrinsicWidth
                         it.setBounds(iconLeft, iconTop, iconRight, iconBottom)
                     }
-
                     it.draw(c)
                 }
 
-                super.onChildDraw(
-                    c,
-                    recyclerView,
-                    viewHolder,
-                    dX,
-                    dY,
-                    actionState,
-                    isCurrentlyActive
-                )
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
             }
         })
-
         itemTouchHelper.attachToRecyclerView(recyclerView)
-
-        val fabAdd: View = view.findViewById(R.id.fabAdd)
-        fabAdd.setOnClickListener {
-            findNavController().navigate(R.id.action_nav_productos_to_agregarProducto)
-
-        }
         return view
     }
 
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_search, menu)
+    override fun onResume() {
+        super.onResume()
+        (requireActivity() as AppCompatActivity).supportActionBar?.hide()
+    }
 
-        val searchItem = menu.findItem(R.id.action_search)
-        val searchView = searchItem.actionView as SearchView
-
-        searchView.queryHint = "Buscar producto..."
-
-        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String?): Boolean {
-                return true
-            }
-
-            override fun onQueryTextChange(newText: String?): Boolean {
-                viewModel.filtrarProductos(newText.orEmpty())
-                return true
-            }
-        })
+    override fun onStop() {
+        super.onStop()
+        (requireActivity() as AppCompatActivity).supportActionBar?.show()
     }
 
     private fun mostrarDialogoEliminarProducto(producto: Producto) {
@@ -267,7 +276,6 @@ class ProductosFragment : Fragment() {
         }
         dialog.show()
     }
-
     class ProductoAdapter(
         private val onEditar: (Producto) -> Unit,
         private val onEliminar: (Producto) -> Unit,
@@ -275,7 +283,6 @@ class ProductosFragment : Fragment() {
     ) : ListAdapter<Producto, ProductoAdapter.ProductoViewHolder>(DiffCallback()) {
 
         class ProductoViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-
             val imgProducto: ShapeableImageView = view.findViewById(R.id.imgProducto)
             val badgeEstado: ShapeableImageView = view.findViewById(R.id.badgeEstado)
             val tvNombre: TextView = view.findViewById(R.id.txtNombre)
@@ -284,6 +291,59 @@ class ProductosFragment : Fragment() {
             val tvCosto: TextView = view.findViewById(R.id.txtCosto)
             val tvStock: TextView = view.findViewById(R.id.txtStock)
             val btnMenu: ImageButton = view.findViewById(R.id.btnMenu)
+
+            fun bind(
+                producto: Producto,
+                onEditar: (Producto) -> Unit,
+                onEliminar: (Producto) -> Unit,
+                onDetalles: (Producto) -> Unit
+            ) {
+                // Nombre, código, precio, stock
+                tvNombre.text = producto.nombre
+                tvCodigo.text = "SKU: ${producto.codigo}"
+                tvPrecio.text = "PRECIO: ${Utils.formatCurrency(producto.precio)}"
+                tvCosto.text = "COSTO: ${Utils.formatCurrency(producto.costo)}"
+                tvStock.text = "STOCK: ${producto.stock}"
+
+                // Imagen del producto
+                producto.imagenUri?.let {
+                    imgProducto.setImageBitmap(Utils.decodeBitmapCorrigiendoOrientacion(it))
+                }
+
+                // Estado de sincronización
+                if (producto.pendienteSync) {
+                    badgeEstado.setStrokeColorResource(R.color.vercom_error_light)
+                } else {
+                    badgeEstado.setStrokeColorResource(R.color.vercom_success_light)
+                }
+
+                // Menú contextual
+                btnMenu.setOnClickListener { view ->
+                    val popup = PopupMenu(view.context, view)
+                    popup.menuInflater.inflate(R.menu.menu_producto, popup.menu)
+
+                    popup.setOnMenuItemClickListener { item ->
+                        when (item.itemId) {
+                            R.id.action_editar -> { onEditar(producto); true }
+                            R.id.action_eliminar -> { onEliminar(producto); true }
+                            R.id.action_detalles -> { onDetalles(producto); true }
+                            else -> false
+                        }
+                    }
+                    popup.show()
+                }
+
+                // Long click → editar
+                itemView.setOnLongClickListener {
+                    onEditar(producto)
+                    true
+                }
+
+                // Click → detalles
+                itemView.setOnClickListener {
+                    onDetalles(producto)
+                }
+            }
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductoViewHolder {
@@ -294,55 +354,7 @@ class ProductosFragment : Fragment() {
 
         override fun onBindViewHolder(holder: ProductoViewHolder, position: Int) {
             val producto = getItem(position)
-
-            // Nombre, código, precio, stock
-            holder.tvNombre.text = producto.nombre
-            holder.tvCodigo.text = "SKU: ${producto.codigo}"
-            holder.tvPrecio.text = "PRECIO: ${Utils.formatCurrency(producto.precio)}"
-            holder.tvCosto.text = "COSTO: ${Utils.formatCurrency(producto.costo)}"
-            holder.tvStock.text = "STOCK: ${producto.stock}"
-
-            if (producto.imagenUri != null) {
-                holder.imgProducto.setImageBitmap(Utils.decodeBitmapCorrigiendoOrientacion(producto.imagenUri))
-            }
-
-            // Estado de sincronización
-            if (producto.pendienteSync) {
-                holder.badgeEstado.setStrokeColorResource(R.color.vercom_error_light)
-            } else {
-                holder.badgeEstado.setStrokeColorResource(R.color.vercom_success_light)
-            }
-
-            // Menú contextual
-            holder.btnMenu.setOnClickListener { view ->
-                val popup = PopupMenu(view.context, view)
-                popup.menuInflater.inflate(R.menu.menu_producto, popup.menu)
-
-                popup.setOnMenuItemClickListener { item ->
-                    when (item.itemId) {
-                        R.id.action_editar -> {
-                            onEditar(producto)
-                            true
-                        }
-                        R.id.action_eliminar -> {
-                            onEliminar(producto)
-                            true
-                        }
-                        R.id.action_detalles -> {
-                            onDetalles(producto)
-                            true
-                        }
-                        else -> false
-                    }
-                }
-                popup.show()
-            }
-
-            // Long click → editar
-            holder.itemView.setOnLongClickListener {
-                onEditar(producto)
-                true
-            }
+            holder.bind(producto, onEditar, onEliminar, onDetalles)
         }
 
         class DiffCallback : DiffUtil.ItemCallback<Producto>() {

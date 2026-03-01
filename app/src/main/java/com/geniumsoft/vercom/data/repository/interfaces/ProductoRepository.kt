@@ -12,37 +12,49 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-
 @Singleton
 class ProductoRepository @Inject constructor(
     private val productoDao: ProductoDao,
     private val syncLogDao: SyncLogDao,
-    private val apiService: ProductoApiService // Retrofit interface
+    private val apiService: ProductoApiService
 ) {
 
-      // --- Local (Room) ---
+    // --- Local (Room) ---
     fun getAllProductos(): Flow<List<Producto>> = productoDao.getAllProductos()
     fun getAll(): List<Producto> = productoDao.getAll()
-
     fun getAllProductosOnce(): List<Producto> = productoDao.getAllProductosOnce()
-
-    fun getAllProductosLive(): LiveData<List<Producto>> {  return productoDao.obtenerProductosLive() }
-    fun getAllProductosList(): List<Producto> = productoDao.getAllProductosOnce()
+    fun getAllProductosLive(): LiveData<List<Producto>> = productoDao.obtenerProductosLive()
     fun getPendientesSync(): Flow<List<Producto>> = productoDao.getProductosPendientesSync()
 
-    suspend fun insertar(producto: Producto): Long {
-        return productoDao.insertProducto(producto)
+    suspend fun contarProductos(): Int {
+        return productoDao.contarProductos()
     }
 
-    suspend fun insertarProductos(productos: List<Producto>) {
-        productoDao.insertProductos(productos)
+    suspend fun insertar(producto: Producto): Long = productoDao.insertar(producto)
+    suspend fun insertarProductos(lista: List<Producto>) {
+        lista.forEach { producto ->
+            val id = productoDao.insertar(producto)
+            if (id == -1L) {
+                // Ya existe → actualizar
+                productoDao.actualizarProducto(
+                    producto.idLocal,
+                    producto.nombre,
+                    producto.precio,
+                    producto.costo
+                )
+            }
+        }
     }
-
-
 
     suspend fun actualizar(producto: Producto) = productoDao.updateProducto(producto)
+    suspend fun actualizarProducto(idLocal: Int, nombre: String, precio: Double, costo: Double) =
+        productoDao.actualizarProducto(idLocal, nombre, precio, costo)
+
+    suspend fun actualizarProductoStock(idLocal: Int, nuevoStock: Double) =
+        productoDao.actualizarProductoStock(idLocal, nuevoStock)
 
     suspend fun eliminar(producto: Producto) = productoDao.deleteProducto(producto)
+    suspend fun eliminarProducto(idLocal: Int) = productoDao.eliminarProducto(idLocal)
 
     // --- Sincronización ---
     suspend fun marcarSincronizado(idLocal: Int, idExterno: String) =
@@ -51,26 +63,32 @@ class ProductoRepository @Inject constructor(
     suspend fun marcarSincronizado(producto: Producto) {
         val response = apiService.sincronizarProducto(producto)
         if (response.isSuccessful) {
-            val body = response.body()
-            if (body!= null){
-                productoDao.marcarComoSincronizado(producto.idLocal)
-                registrarLog(producto.idLocal, "OK", "Sincronizado correctamente")
-            }
+            productoDao.marcarComoSincronizado(producto.idLocal)
+            registrarLog(producto.idLocal, "OK", "Sincronizado correctamente")
         } else {
             registrarLog(producto.idLocal, "ERROR", "Error: ${response.code()}")
         }
     }
 
-
-
-    suspend fun actualizarProducto(idLocal: Int, nombre: String, precio: Double, costo: Double) {
-        productoDao.actualizarProducto(idLocal, nombre, precio, costo)
+    suspend fun sincronizarProducto(producto: Producto) {
+        try {
+            val response = apiService.enviarProducto(producto)
+            if (response.isSuccessful) {
+                productoDao.marcarComoSincronizado(producto.idLocal)
+                registrarLog(producto.idLocal, "OK", "Sincronizado correctamente")
+            } else {
+                registrarLog(producto.idLocal, "ERROR", "Error: ${response.code()}")
+            }
+        } catch (e: Exception) {
+            registrarLog(producto.idLocal, "ERROR", e.message ?: "Excepción desconocida")
+        }
     }
 
-    suspend fun sincronizarPendientes(): ResultadoSincronizacion  {
+    suspend fun sincronizarPendientes(): ResultadoSincronizacion {
         val pendientes = productoDao.getAllProductosOnce().filter { it.pendienteSync }
         var exitos = 0
         var errores = 0
+
         pendientes.forEach { producto ->
             try {
                 val response = apiService.sincronizarProducto(producto)
@@ -87,21 +105,20 @@ class ProductoRepository @Inject constructor(
                 errores++
             }
         }
-         return ResultadoSincronizacion(
+
+        return ResultadoSincronizacion(
             total = pendientes.size,
             exitos = exitos,
             errores = errores
         )
     }
 
-    suspend fun sincronizarTodosPendientesConRetry(
-        maxRetries: Int = 2
-    ): ResultadoSincronizacion {
+    suspend fun sincronizarTodosPendientesConRetry(maxRetries: Int = 2): ResultadoSincronizacion {
         val pendientes = productoDao.getAllProductosOnce().filter { it.pendienteSync }
         var exitos = 0
         var errores = 0
 
-         pendientes.forEach { producto ->
+        pendientes.forEach { producto ->
             var intento = 0
             var sincronizado = false
 
@@ -137,28 +154,7 @@ class ProductoRepository @Inject constructor(
         )
     }
 
-    suspend fun sincronizarProducto(producto: Producto) {
-        try {
-            // Llamada al API
-            //val response = apiService.sincronizarProducto(producto)
-            val response = apiService.enviarProducto(producto)
-
-            if (response.isSuccessful) {
-                // Actualizamos estado en Room
-                productoDao.marcarComoSincronizado(producto.idLocal)
-
-                // Guardamos log OK
-                registrarLog(producto.idLocal, "OK", "Sincronizado correctamente")
-            } else {
-                // Guardamos log ERROR
-                registrarLog(producto.idLocal, "ERROR", "Error: ${response.code()}")
-            }
-        } catch (e: Exception) {
-            // Guardamos log ERROR con excepción
-            registrarLog(producto.idLocal, "ERROR", e.message ?: "Excepción desconocida")
-        }
-    }
-
+    // --- Logs ---
     suspend fun registrarLog(productoId: Int, estado: String, mensaje: String? = null) {
         val log = SyncLog(
             referenciaId = productoId,
@@ -169,31 +165,24 @@ class ProductoRepository @Inject constructor(
         syncLogDao.insertarLog(log)
     }
 
-    fun obtenerLogs(productoId: Int): Flow<List<SyncLog>> {
-        return syncLogDao.obtenerLogsPorReferencia(productoId)
-    }
+    fun obtenerLogs(productoId: Int): Flow<List<SyncLog>> =
+        syncLogDao.obtenerLogsPorReferencia(productoId)
 
-    // 🔹 Productos (catálogo)
+    // --- Consultas adicionales ---
     fun obtenerProductos(): Flow<List<Producto>> = productoDao.obtenerProductos()
+    fun obtenerPorCodigoLive(codigo: String) = productoDao.obtenerPorCodigoLive(codigo)
+    suspend fun obtenerPorCodigo(codigo: String) = productoDao.obtenerPorCodigo(codigo)
+    fun buscarProductos(query: String): Flow<List<Producto>> = productoDao.buscarProductos(query)
+    suspend fun obtenerPorId(productoId: Int): Producto? = productoDao.obtenerProductoPorId(productoId)
 
-    fun obtenerPorCodigoLive(codigo: String) =
-        productoDao.obtenerPorCodigoLive(codigo)
-
-    suspend fun obtenerPorCodigo(codigo: String) =
-        productoDao.obtenerPorCodigo(codigo)
-
-    fun buscarProductos(query: String): Flow<List<Producto>> {
-        return productoDao.buscarProductos(query)
+    fun getProductosPorCategoria(categoria: Int): Flow<List<Producto>> {
+        return productoDao.getProductosPorCategoria(categoria)
     }
 
-    suspend fun obtenerPorId(productoId: Int): Producto? {
-        return productoDao.obtenerProductoPorId(productoId)
-    }
-
+    // --- Resultado sincronización ---
     data class ResultadoSincronizacion(
         val total: Int,
         val exitos: Int,
         val errores: Int
     )
 }
-

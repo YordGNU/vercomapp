@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 import java.io.Serializable
 import java.util.Date
 
-@Entity(tableName = "productos", indices = [Index(value = ["codigo"], unique = true)])
+@Entity(tableName = "productos")
 data class Producto(
     @PrimaryKey(autoGenerate = true) val idLocal: Int = 0,
     val idExterno: Int? = null,

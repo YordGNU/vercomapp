@@ -76,7 +76,7 @@ class TurnoViewModel @Inject constructor(
                 val saldo_inicial = if (ultimoTurnoCerrado != null) {
                     ultimoTurnoCerrado.saldoFinal ?: 0.0
                 } else {
-                    productoRepository.getAllProductosList().sumOf { it.precio * it.stock }
+                    productos.value?.sumOf { it.precio * it.stock }
                 }
 
                 val nuevoTurno = Turno(
@@ -85,7 +85,7 @@ class TurnoViewModel @Inject constructor(
                     usuarioId = usuarioId,
                     usuarioNombre = usuarioNombre,
                     observaciones = observaciones,
-                    saldoInicial = saldo_inicial,   // 👈 aquí se fija el valor
+                    saldoInicial = saldo_inicial?:0.0,   // 👈 aquí se fija el valor
                     dispositivo = Build.MODEL,
                     versionApp = BuildConfig.VERSION_NAME,
                 )

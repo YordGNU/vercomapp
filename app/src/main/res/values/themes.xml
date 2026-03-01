@@ -36,7 +36,6 @@
     </style>
 
     <style name="Theme.Vercom.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
-
     <style name="Theme.Vercom.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 
     <style name="Theme.Vercom.Fullscreen" parent="Theme.Vercom">

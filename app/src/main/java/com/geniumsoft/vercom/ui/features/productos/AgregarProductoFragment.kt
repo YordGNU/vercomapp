@@ -172,7 +172,7 @@ class AgregarProductoFragment : Fragment() {
             costo = costo,
             stock = stock,
             pendienteSync = true,
-            categoria = viewModel.categoriaSeleccionadaId.value ?: 0,
+            categoria = viewModel.categoriaSeleccionadaId,
             imagenUri = imagenSeleccionada
         )
         viewModel.agregarProducto(producto)

@@ -1,5 +1,6 @@
 package com.geniumsoft.vercom.ui.features.productos
 
+import android.util.Log
 import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -15,17 +16,18 @@ import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Date
 import javax.inject.Inject
-
-
 @HiltViewModel
 class ProductosViewModel @Inject constructor(
     private val repository: ProductoRepository,
@@ -34,60 +36,55 @@ class ProductosViewModel @Inject constructor(
     val notificationManager: NotificationManager
 ) : ViewModel() {
 
-    val productos = repository.getAllProductos().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
-    val productosLista = repository.getAll().toMutableStateList()
-    private val _productos = MutableStateFlow<List<Producto>>(emptyList())
-    val productosOriginales = _productos.asStateFlow()
+    // Flujo principal de productos desde el repositorio
+    val productos = repository.getAllProductos()
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    private val _productosFiltrados = MutableStateFlow<List<Producto>>(emptyList())
+    // Estado de filtros
+    private val _query = MutableStateFlow("")
+    private val _categoriaSeleccionadaId = MutableStateFlow<Int?>(null)
+    val categoriaSeleccionadaId: Int = _categoriaSeleccionadaId.value?: 0
 
-    val productosFiltrados = _productosFiltrados.asStateFlow()
+    // Flujo combinado que se expone al Fragment
+    val productosFiltrados: StateFlow<List<Producto>> =
+        combine(productos, _query, _categoriaSeleccionadaId) { lista, texto, categoriaId ->
+            val q = texto.trim().lowercase()
 
-    init {
-        viewModelScope.launch {
-            productos.collect { lista ->
-                _productos.value = lista
-                _productosFiltrados.value = lista
+            lista.filter { producto ->
+                val coincideTexto = q.isBlank() ||
+                        producto.nombre.lowercase().contains(q) ||
+                        producto.codigo.lowercase().contains(q)
+
+                val coincideCategoria = categoriaId == null || producto.categoria == categoriaId
+
+                coincideTexto && coincideCategoria
             }
-        }
-    }
+        }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
+    // Categorías locales
     val categoriasLocal: LiveData<List<Categoria>> = repoCategoria.obtenerCategoriasLive()
-
-    private val _categoriaSeleccionadaId = MutableLiveData<Int>()
-    val categoriaSeleccionadaId: LiveData<Int> = _categoriaSeleccionadaId
 
     private val _categoriaSeleccionadaNombre = MutableLiveData<String>()
     val categoriaSeleccionadaNombre: LiveData<String> = _categoriaSeleccionadaNombre
 
-    fun setCategoriaSeleccionada(id: Int, nombre: String) {
+    fun setCategoriaSeleccionada(id: Int?, nombre: String? = null) {
         _categoriaSeleccionadaId.value = id
-        _categoriaSeleccionadaNombre.value = nombre
+        _categoriaSeleccionadaNombre.value = nombre ?: "Todas"
     }
 
-    // Filtro del buscador
     fun filtrarProductos(query: String) {
-        val texto = query.lowercase()
-
-        _productosFiltrados.value = _productos.value.filter {
-            it.nombre.lowercase().contains(texto) ||
-                    it.codigo.lowercase().contains(texto)
-        }
+        _query.value = query
     }
 
-    fun obtenerLogs(productoId: Int): Flow<List<SyncLog>> =
-        repository.obtenerLogs(productoId)
+    // --- Resto de funciones se mantienen igual ---
+    fun obtenerLogs(productoId: Int): Flow<List<SyncLog>> = repository.obtenerLogs(productoId)
 
     fun registrarLog(productoId: Int, estado: String, mensaje: String? = null) {
-        viewModelScope.launch {
-            repository.registrarLog(productoId, estado, mensaje)
-        }
+        viewModelScope.launch { repository.registrarLog(productoId, estado, mensaje) }
     }
 
     val pendientesSync = repository.getPendientesSync()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
-
-
 
     fun agregarProducto(producto: Producto) {
         viewModelScope.launch {
@@ -120,13 +117,11 @@ class ProductosViewModel @Inject constructor(
                         cantidadFinal = producto.stock,
                     )
                     repoSaldoProducto.guardarSaldoProducto(saldoProducto)
-                    // ✅ Notificación combinada
                     notificationManager.mostrar(
                         "Producto agregado y saldo inicial creado",
                         TipoNotificacion.SUCCESS
                     )
                 } else {
-                    // ✅ Notificación simple
                     notificationManager.mostrar(
                         "Producto agregado correctamente",
                         TipoNotificacion.SUCCESS
@@ -148,21 +143,18 @@ class ProductosViewModel @Inject constructor(
                 val viejoFile = File(viejaRuta)
                 if (viejoFile.exists()) viejoFile.delete()
             }
-            if(producto != null)
-            repository.actualizar(producto)
+            if (producto != null) {
+                repository.actualizar(producto.copy(imagenUri = nuevaFoto))
+            }
         }
     }
 
     fun sincronizarProducto(producto: Producto) {
-        viewModelScope.launch {
-            repository.sincronizarProducto(producto)
-        }
+        viewModelScope.launch { repository.sincronizarProducto(producto) }
     }
 
     fun marcarComoSincronizado(producto: Producto) {
-        viewModelScope.launch {
-            repository.marcarSincronizado(producto)
-        }
+        viewModelScope.launch { repository.marcarSincronizado(producto) }
     }
 
     fun eliminarProducto(idLocal: Int) {

@@ -1,118 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="4dp">
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginVertical="6dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp"
+    app:strokeWidth="0dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
+        android:layout_height="wrap_content"
+        android:padding="8dp"> <!-- Imagen con esquinas redondeadas -->
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/imgProducto"
             android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_marginEnd="8dp"
+            android:layout_height="100dp"
             android:scaleType="centerCrop"
             android:src="@drawable/ic_producto"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/txtNombre"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintWidth_percent="0.25"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.None" />
-
-
+            app:layout_constraintWidth_percent="0.28"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" /> <!-- Badge de Estado (Sincronización) -->
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/badgeEstado"
-            style="@style/Widget.Material3.Button.Icon"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginTop="3dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="4dp"
             android:background="@drawable/bg_badge_circle"
+            android:elevation="4dp"
             android:padding="4dp"
             android:src="@drawable/ic_sync"
             app:layout_constraintStart_toStartOf="@id/imgProducto"
             app:layout_constraintTop_toTopOf="@id/imgProducto"
-            app:tint="?attr/colorPrimary" />
+            app:tint="?attr/colorPrimary" /> <!-- Nombre del Producto -->
+        <TextView
+            android:id="@+id/txtNombre"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Reloj Premium con nombre largo"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@id/btnMenu"
+            app:layout_constraintStart_toEndOf="@id/imgProducto"
+            app:layout_constraintTop_toTopOf="parent" /> <!-- Código de Producto -->
+        <TextView
+            android:id="@+id/txtCodigo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:alpha="0.7"
+            android:text="SKU: SMNS3TRSD"
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+            app:layout_constraintEnd_toStartOf="@id/btnMenu"
+            app:layout_constraintStart_toStartOf="@id/txtNombre"
+            app:layout_constraintTop_toBottomOf="@id/txtNombre" /> <!-- Precios: Precio y Costo en una línea o agrupados -->
+        <LinearLayout
+            android:id="@+id/layoutPrecios"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toStartOf="@id/btnMenu"
+            app:layout_constraintStart_toStartOf="@id/txtNombre"
+            app:layout_constraintTop_toBottomOf="@id/txtCodigo">
 
+            <TextView
+                android:id="@+id/txtPrecio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="$299.00"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorPrimary"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtCosto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:alpha="0.6"
+                android:text="Cost: $150"
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
+        </LinearLayout> <!-- Stock con indicador visual de texto -->
+        <TextView
+            android:id="@+id/txtStock"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="45 in stock"
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:layout_constraintEnd_toStartOf="@id/btnMenu"
+            app:layout_constraintStart_toStartOf="@id/txtNombre"
+            app:layout_constraintTop_toBottomOf="@id/layoutPrecios" /> <!-- Botón de Menú -->
         <ImageButton
             android:id="@+id/btnMenu"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginEnd="3dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_more_vert"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:tint="?attr/colorOnSurfaceVariant" />
-
-        <!-- Nombre producto -->
-        <TextView
-            android:id="@+id/txtNombre"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:singleLine="true"
-            android:text="Reloj Premium con nombre largo"
-            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
-            app:layout_constraintEnd_toStartOf="@id/btnMenu"
-            app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintStart_toEndOf="@id/imgProducto"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <!-- Código -->
-        <TextView
-            android:id="@+id/txtCodigo"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:text="SMNS3TRSD"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            app:layout_constraintStart_toStartOf="@id/txtNombre"
-            app:layout_constraintEnd_toStartOf="@id/btnMenu"
-            app:layout_constraintTop_toBottomOf="@id/txtNombre" />
-
-        <!-- Precio -->
-        <TextView
-            android:id="@+id/txtPrecio"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:text="Precio: $299.00"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            app:layout_constraintStart_toStartOf="@id/txtCodigo"
-            app:layout_constraintEnd_toStartOf="@id/btnMenu"
-            app:layout_constraintTop_toBottomOf="@id/txtCodigo" />
-
-        <!-- Costo -->
-        <TextView
-            android:id="@+id/txtCosto"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:text="Costo: $150.00"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            app:layout_constraintStart_toStartOf="@id/txtPrecio"
-            app:layout_constraintEnd_toStartOf="@id/btnMenu"
-            app:layout_constraintTop_toBottomOf="@id/txtPrecio" />
-
-        <!-- Stock -->
-        <TextView
-            android:id="@+id/txtStock"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="Stock: 45 unidades"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/btnMenu"
-            app:layout_constraintStart_toStartOf="@id/txtCosto"
-            app:layout_constraintTop_toBottomOf="@id/txtCosto" />
     </androidx.constraintlayout.widget.ConstraintLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>
