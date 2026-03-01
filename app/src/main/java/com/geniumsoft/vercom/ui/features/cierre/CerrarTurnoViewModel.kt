@@ -86,7 +86,7 @@ class CerrarTurnoViewModel @Inject constructor(
             val operaciones = repoOperacion.obtenerOperacionesParaCierrePorCategoria()
             val resumenTOperacion = generarResumenPorOperacion(operaciones)
             _resumenTOperacion.postValue(resumenTOperacion)
-            val resumenPago= generarResumenPorMetodoPago(turnoActual.id)
+            val resumenPago = generarResumenPorMetodoPago(turnoActual.id)
             val resumenProductos = generarResumenPorProducto(productos)
             _saldoInicial.postValue(turnoActual.saldoInicial)
             _saldoFinal.postValue(turnoActual.saldoFinal ?: 0.0)
@@ -104,7 +104,7 @@ class CerrarTurnoViewModel @Inject constructor(
                         val nombre = items[0].nombreProducto
                         val cantidad = items.sumOf { it.cantidad }
                         val importe = items.sumOf { it.importe }
-                        DetalleProductoResumen(nombre, sku,  cantidad, importe)
+                        DetalleProductoResumen(nombre, sku, cantidad, importe)
                     }
                 ResumenOperacion(
                     tipoOperacion = tipo,
@@ -131,7 +131,7 @@ class CerrarTurnoViewModel @Inject constructor(
             // 🔹 Agrupar por tipo de pago
             val resumenPorPago = todosLosDetalles.groupBy { it.metodoPago }
                 .map { (tipoPagoId, detalles) ->
-                    val metodo = if(tipoPagoId == true){
+                    val metodo = if (tipoPagoId == true) {
                         "TRANFER."
                     } else {
                         "EFECTIVO"
@@ -160,46 +160,33 @@ class CerrarTurnoViewModel @Inject constructor(
             }
         }
     }
+
     // -------------------------------
-   private fun generarResumenPorProducto(productos: List<Producto>) {
+    private fun generarResumenPorProducto(productos: List<Producto>) {
         viewModelScope.launch {
-            val fechaMillis = Date().time
             val turnoActual = repoSaldoTurno.obtenerTurnoActual()
+            val saldo = repoSaldoProducto.obtenerSaldosPorTurnoUI(turnoActual?.id ?: 1)
 
-            val listaUI = productos.map { producto ->
-                val ultimoSaldo = repoSaldoProducto.obtenerUltimoSaldoInicial(
-                    producto.idLocal,
-                    fechaMillis
-                )
 
-                val cantidadInicial = ultimoSaldo?.cantidadFinal ?: 0.0
-                val saldoInicial = ultimoSaldo?.saldoFinal ?: 0.0
-
-                val cantidadFinal = producto.stock
-                val saldoFinal = (producto.stock * producto.precio)
-
-                if (ultimoSaldo == null) {
-                    notificationManager.mostrar(
-                        "Producto (${producto.codigo}) ${producto.nombre} no tiene saldo previo registrado",
-                        TipoNotificacion.WARNING
-                    )
-                }
+            val lista = saldo.map {
+                item ->  val producto = productos.single { it.idLocal == item.productoId  }
                 SaldoProductoUI(
                     productoId = producto.idLocal,
                     nombre = producto.nombre,
                     codigo = producto.codigo,
-                    cantidadInicial = cantidadInicial,
-                    cantidadFinal = cantidadFinal,
-                    saldoInicial = saldoInicial,
-                    saldoFinal = saldoFinal
+                    precio = producto.precio,
+                    cantidadInicial = item.cantidadInicial,
+                    cantidadFinal = producto.stock,
+                    saldoInicial = item.saldoInicial,
+                    saldoFinal = producto.stock * item.precio
                 )
             }
 
-            _saldosProductos.value = listaUI
+            _saldosProductos.value = lista
             _saldoGlobal.value = SaldoTurno(
                 fecha = Date(),
                 saldoInicial = turnoActual?.saldoInicial,
-                saldoFinal = listaUI.sumOf { it.saldoFinal },
+                saldoFinal = productos.sumOf { it.stock * it.precio },
                 observaciones = null
             )
         }
@@ -212,7 +199,10 @@ class CerrarTurnoViewModel @Inject constructor(
 
                 val turnoActual = repoSaldoTurno.obtenerTurnoActual()
                 if (turnoActual == null) {
-                    notificationManager.mostrar("No existe un turno abierto", TipoNotificacion.ERROR)
+                    notificationManager.mostrar(
+                        "No existe un turno abierto",
+                        TipoNotificacion.ERROR
+                    )
                     return@launch
                 }
 
@@ -255,10 +245,16 @@ class CerrarTurnoViewModel @Inject constructor(
                     repoSaldoProducto.guardarSaldoProducto(saldoProducto)
                 }
 
-                notificationManager.mostrar("Turno y saldos cerrados correctamente", TipoNotificacion.SUCCESS)
+                notificationManager.mostrar(
+                    "Turno y saldos cerrados correctamente",
+                    TipoNotificacion.SUCCESS
+                )
                 limpiarCampos()
             } catch (e: Exception) {
-                notificationManager.mostrar("Error al cerrar turno: ${e.message}", TipoNotificacion.ERROR)
+                notificationManager.mostrar(
+                    "Error al cerrar turno: ${e.message}",
+                    TipoNotificacion.ERROR
+                )
             }
         }
     }
@@ -267,7 +263,7 @@ class CerrarTurnoViewModel @Inject constructor(
         _saldoGlobal.value = null
         _saldosProductos.value = emptyList()
         _resumen_mpago.value = emptyList()
-        _resumenTOperacion.value= emptyList()
+        _resumenTOperacion.value = emptyList()
         _saldoInicial.value = null
         _saldoFinal.value = null
     }

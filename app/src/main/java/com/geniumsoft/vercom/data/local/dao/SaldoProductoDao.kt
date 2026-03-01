@@ -56,12 +56,28 @@ interface SaldoProductoDao {
     suspend fun obtenerSumaSaldoInicial(): Double
 
     @Query("""
-    SELECT sp.*, p.nombre, p.codigo
+    SELECT sp.*, p.nombre, p.codigo, p.precio
     FROM saldo_producto sp
     INNER JOIN productos p ON p.idLocal = sp.productoId
     WHERE sp.turnoId = :turnoId
     ORDER BY sp.fecha ASC""")
-    suspend fun obtenerSaldosPorTurno(turnoId: Int): List<SaldoProductoUI>
+    suspend fun obtenerSaldosPorTurnoUI(turnoId: Int): List<SaldoProductoUI>
+
+    @Query("""
+    SELECT *
+    FROM saldo_producto     
+    WHERE  turnoId = :turnoId
+    ORDER BY fecha ASC""")
+    suspend fun obtenerSaldosPorTurno(turnoId: Int): List<SaldoProducto>
+
+
+    @Query("""
+    SELECT *
+    FROM saldo_producto 
+    WHERE turnoId = :turnoId AND productoId = :productoId
+    ORDER BY fecha ASC
+    LIMIT 1""")
+    suspend fun obtenerSaldoProductoPorTurno(turnoId: Int, productoId: Int): SaldoProducto?
 
     @Query("""
         SELECT * FROM turno

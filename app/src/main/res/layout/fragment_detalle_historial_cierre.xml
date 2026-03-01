@@ -12,59 +12,92 @@ tools:context=".ui.features.cierre.CerrarTurnoFragment">
     android:orientation="vertical"
     android:padding="16dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <androidx.cardview.widget.CardView
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
-        <TextView
-            android:id="@+id/tvSaldoInicial"
+        app:cardCornerRadius="20dp"
+        android:layout_margin="8dp"
+        app:cardElevation="4dp">
+
+        <LinearLayout
             android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvSaldoInicial"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="S.Inicial: 0.0"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSaldoFinal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="S.Final: 0.0"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvFechaInicio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="F.Inicio: 02/03/1995 05.45" />
+
+            <TextView
+                android:id="@+id/tvFechaFin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="F.Fin: 02/03/1995 05.45" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="Observaciones:"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_margin="0dp"
+                android:background="?attr/colorOutlineVariant" />
+
+            <TextView
+                android:id="@+id/tvObservaciones"
+                android:layout_width="match_parent"
+                android:layout_height="50dp" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+    <LinearLayout
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:gravity="end"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ImageButton
+            android:id="@+id/btnExpExcel"
+            style="@style/Btn.Icon.Small"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="S.Inicial: 0.0"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:src="@drawable/ic_excel"
+            app:tint="@color/vercom_success_dark" />
 
-        <TextView
-            android:id="@+id/tvSaldoFinal"
-            android:layout_width="match_parent"
+        <ImageButton
+            android:id="@+id/btnExpJson"
+            style="@style/Btn.Icon.Small"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="S.Final: 0.0"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvFechaInicio"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:text="F.Inicio: 02/03/1995 05.45" />
-
-        <TextView
-            android:id="@+id/tvFechaFin"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="F.Fin: 02/03/1995 05.45" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:text="Observaciones:"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_margin="0dp"
-            android:background="?attr/colorOutlineVariant" />
-
-        <TextView
-            android:id="@+id/tvObservaciones"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
+            android:layout_marginStart="8dp"
+            android:src="@drawable/ic_json"
+            app:tint="@color/vercom_info_dark" />
+        <!-- Área para mostrar el JSON exportado -->
     </LinearLayout>
     <!-- Resumen por operaciones -->
     <TextView
@@ -93,7 +126,8 @@ tools:context=".ui.features.cierre.CerrarTurnoFragment">
         android:id="@+id/recyclerResumenMPago"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp"/>
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+
 
     <!-- Resumen por producto -->
     <TextView
@@ -108,40 +142,7 @@ tools:context=".ui.features.cierre.CerrarTurnoFragment">
         android:id="@+id/recyclerInventario"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        />
-    <LinearLayout
-        xmlns:android="http://schemas.android.com/apk/res/android"
-        android:orientation="vertical"
-        android:padding="16dp"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
 
-        <!-- Botón para exportar -->
-        <Button
-            android:id="@+id/btnExportJson"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Exportar cierre a JSON"
-            android:backgroundTint="@color/vercom_info_light"
-            android:textColor="@android:color/white"
-            android:padding="12dp"
-            android:layout_marginBottom="16dp"/>
-
-        <!-- Área para mostrar el JSON exportado -->
-        <TextView
-            android:id="@+id/txtJsonExport"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="#EEEEEE"
-            android:padding="12dp"
-            android:textSize="12sp"
-            android:scrollbars="vertical"
-            android:overScrollMode="always"
-            android:gravity="top|start"
-            android:ellipsize="none"
-            android:singleLine="false"/>
-    </LinearLayout>
 </LinearLayout>
 </androidx.core.widget.NestedScrollView>

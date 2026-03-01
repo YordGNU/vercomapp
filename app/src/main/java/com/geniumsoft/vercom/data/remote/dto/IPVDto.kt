@@ -9,6 +9,8 @@ data class IPVDto(
 
 data class IPVProductoDto(
     val idExterno: Int,
+    val nombre: String,
+    val codigo: String,
     val saldoInicial: MovimientoDto,
     val entradas: MovimientoDto,
     val ventas: VentaDto,

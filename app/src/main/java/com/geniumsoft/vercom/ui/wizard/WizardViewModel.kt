@@ -19,7 +19,6 @@ import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.UsuarioRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.util.Date
 import javax.inject.Inject
 
@@ -167,7 +166,9 @@ class WizardViewModel @Inject constructor(
                     )
                 }
                 repoProducto.insertarProductos(entidades)
-                entidades.forEach { producto ->
+                val products_room = repoProducto.getAllProductosList()
+
+                products_room.forEach { producto ->
                     val saldo = SaldoProducto(
                         productoId = producto.idLocal,
                         fecha = Date(),

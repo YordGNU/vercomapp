@@ -4,6 +4,7 @@ data class SaldoProductoUI(
     val productoId: Int,
     val nombre: String,
     val codigo: String,
+    val precio: Double,
     val cantidadInicial: Double,
     val cantidadFinal: Double,
     val saldoInicial: Double,

@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <files-path name="images" path="." />
+
+    <!-- Permite compartir archivos de /storage/emulated/0/Download -->
+    <external-path
+        name="external_downloads"
+        path="Download/" />
+
+    <!-- Permite compartir cualquier archivo externo si lo necesitas -->
+    <external-path
+        name="external_storage"
+        path="." />
 </paths>

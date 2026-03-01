@@ -69,7 +69,7 @@ dependencies {
     implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.activity)
 
-
+   implementation("net.sourceforge.jexcelapi:jxl:2.6.12")
 
     kapt(libs.androidx.room.compiler)
     implementation(libs.dotsindicator)

@@ -1,5 +1,6 @@
 package com.geniumsoft.vercom.ui.features.cierre
 
+import androidx.compose.ui.util.fastFilter
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -80,20 +81,22 @@ class DetalleHistorialCierreViewModel @Inject constructor(
                     )
                 }
 
-            val saldosProductos = repoSaldoProducto.obtenerSaldosPorTurno(turnoId)
+            val saldosProductos = repoSaldoProducto.obtenerSaldosPorTurnoUI(turnoId)
             val movimientosInventario = saldosProductos.map { saldo ->
                 SaldoProductoUI(
                     productoId = saldo.productoId,
                     nombre = saldo.nombre,
                     codigo = saldo.codigo,
+                    precio = saldo.precio,
                     cantidadInicial = saldo.cantidadInicial,
                     cantidadFinal = saldo.cantidadFinal,
                     saldoInicial = saldo.saldoInicial,
                     saldoFinal = saldo.saldoFinal,
                 )
             }
+
             // 🔹 Tomar todos los detalles de todas las operaciones
-            val todosLosDetalles = operaciones.flatMap { it.detalles }
+            val todosLosDetalles = operaciones.dropWhile { it.operacion.tipoOperacionId != 2 }.flatMap { it.detalles }
 
 
             val resumenPorPago = todosLosDetalles.groupBy { it.metodoPago }
@@ -121,6 +124,7 @@ class DetalleHistorialCierreViewModel @Inject constructor(
                         detalles = detallesResumen
                     )
                 }
+
 
             // 🔹 Actualizar LiveData en el hilo principal
             withContext(Dispatchers.Main) {

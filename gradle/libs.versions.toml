@@ -8,6 +8,8 @@ junitVersion = "1.3.0"
 espressoCore = "3.7.0"
 appcompat = "1.7.1"
 material = "1.12.0"
+poi = "5.2.3"
+poiOoxml = "5.2.3"
 recyclerview = "1.4.0"
 constraintlayout = "2.2.1"
 lifecycleLivedataKtx = "2.10.0"
@@ -76,6 +78,8 @@ androidx-animation-core = { group = "androidx.compose.animation", name = "animat
 androidx-ui = { group = "androidx.compose.ui", name = "ui", version.ref = "ui" }
 
 # ZXing
+poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poiOoxml" }
+poi = { module = "org.apache.poi:poi", version.ref = "poi" }
 zxing-android-embedded = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxingAndroidEmbedded" }
 
 # Retrofit + OkHttp

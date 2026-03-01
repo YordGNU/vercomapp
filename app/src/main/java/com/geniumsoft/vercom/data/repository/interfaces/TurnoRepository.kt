@@ -9,8 +9,8 @@ class TurnoRepository @Inject constructor(
     private val turnoDao: TurnoDao
 ) {
 
-    suspend fun abrirTurno(turno: Turno) {
-        turnoDao.abrirTurno(turno)
+    suspend fun abrirTurno(turno: Turno): Long {
+        return turnoDao.abrirTurno(turno)
     }
 
     suspend fun obtenerTurnoActual(): Turno? {

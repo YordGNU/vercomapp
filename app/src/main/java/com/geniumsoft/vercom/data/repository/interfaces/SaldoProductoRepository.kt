@@ -42,8 +42,16 @@ class SaldoProductoRepository @Inject constructor(
         return saldoProductoDao.obtenerUltimoSaldoPorProducto(idGenerado)
     }
 
-    suspend fun obtenerSaldosPorTurno(turnoId: Int): List<SaldoProductoUI> {
+    suspend fun obtenerSaldosPorTurnoUI(turnoId: Int): List<SaldoProductoUI> {
+        return saldoProductoDao.obtenerSaldosPorTurnoUI(turnoId)
+    }
+
+    suspend fun obtenerSaldosPorTurno(turnoId: Int): List<SaldoProducto> {
         return saldoProductoDao.obtenerSaldosPorTurno(turnoId)
+    }
+
+    suspend fun obtenerSaldoProductoPorTurno(turnoId: Int, productoId: Int): SaldoProducto? {
+        return saldoProductoDao.obtenerSaldoProductoPorTurno(turnoId,productoId)
     }
 
     suspend fun obtenerTurnoActual(): Turno? {

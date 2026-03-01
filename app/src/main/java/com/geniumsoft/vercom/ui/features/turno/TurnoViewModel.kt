@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.core.utils.NotificationManager
 import com.geniumsoft.vercom.data.local.dao.SaldoProductoDao
 import com.geniumsoft.vercom.data.local.dao.TurnoDao
+import com.geniumsoft.vercom.data.local.entities.SaldoProducto
 import com.geniumsoft.vercom.data.local.entities.Turno
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
@@ -51,7 +52,6 @@ class TurnoViewModel @Inject constructor(
     fun abrirTurno(usuarioId: Int, usuarioNombre: String, observaciones: String?) {
         viewModelScope.launch {
             try {
-                val UltimoTurno = turnoRepository.obtenerUltimoTurnoCerrado()
                 val fechaActual = System.currentTimeMillis()
                 val turnoActual = turnoRepository.obtenerTurnoActual()
 
@@ -65,6 +65,7 @@ class TurnoViewModel @Inject constructor(
                 }
 
                 val ultimoTurnoCerrado = turnoRepository.obtenerUltimoTurnoCerrado()
+
                 val saldo_inicial = if (ultimoTurnoCerrado != null) {
                     ultimoTurnoCerrado.saldoFinal ?: 0.0
                 } else {
@@ -82,12 +83,35 @@ class TurnoViewModel @Inject constructor(
                     versionApp = BuildConfig.VERSION_NAME
                 )
 
+                val turnoId = turnoRepository.abrirTurno(nuevoTurno)
 
-                turnoRepository.abrirTurno(nuevoTurno)
+
+                if(ultimoTurnoCerrado != null){
+                    var saldoProducto = saldoProductoDao.obtenerSaldosPorTurno(ultimoTurnoCerrado.id)
+                    val nuevosSaldoProducto = saldoProducto.map { producto ->
+                        SaldoProducto(
+                            productoId = producto.productoId,
+                            fecha = Date(),
+                            cantidadInicial = producto.cantidadFinal,
+                            cantidadFinal = 0.0,
+                            saldoInicial = producto.saldoInicial,
+                            saldoFinal = 0.0,
+                            turnoId = turnoId.toInt(),
+                        )
+                    }
+                    nuevosSaldoProducto.forEach { producto ->
+                        saldoProductoDao.guardarSaldoProducto(producto)
+                    }
+
+                }
+
                 notificationManager.mostrar("Turno abierto correctamente", TipoNotificacion.SUCCESS)
 
             } catch (e: Exception) {
-                notificationManager.mostrar("Error al abrir turno: ${e.message}", TipoNotificacion.ERROR)
+                notificationManager.mostrar(
+                    "Error al abrir turno: ${e.message}",
+                    TipoNotificacion.ERROR
+                )
             }
         }
     }

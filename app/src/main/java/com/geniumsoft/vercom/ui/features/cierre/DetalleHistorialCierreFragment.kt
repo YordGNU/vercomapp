@@ -1,12 +1,14 @@
 package com.geniumsoft.vercom.ui.features.cierre
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
+import android.os.Environment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.camera.video.MediaStoreOutputOptions
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -16,11 +18,23 @@ import com.geniumsoft.vercom.data.remote.dto.IPVTotalesDto
 import com.geniumsoft.vercom.data.remote.dto.MovimientoDto
 import com.geniumsoft.vercom.data.remote.dto.VentaDto
 import com.geniumsoft.vercom.databinding.FragmentDetalleHistorialCierreBinding
+import com.geniumsoft.vercom.domain.models.ResumenPago
 import com.geniumsoft.vercom.ui.features.cierre.adapter.MovimientosInventarioAdapter
 import com.geniumsoft.vercom.ui.features.cierre.adapter.ResumenPagoAdapter
 import com.geniumsoft.vercom.ui.features.cierre.adapter.ResumenTOperacionAdapter
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
+import jxl.Workbook
+import jxl.format.Alignment
+import jxl.format.Border
+import jxl.format.BorderLineStyle
+import jxl.format.Colour
+import jxl.format.VerticalAlignment
+import jxl.write.Label
+import jxl.write.Number
+import jxl.write.NumberFormats
+import jxl.write.WritableCellFormat
+import jxl.write.WritableFont
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -36,6 +50,8 @@ class DetalleHistorialCierreFragment : Fragment() {
     private lateinit var operacionesAdapter: ResumenTOperacionAdapter
     private lateinit var medioPagoAdapter: ResumenPagoAdapter
     private lateinit var inventarioAdapter: MovimientosInventarioAdapter
+    private var archivoGenerado: File? = null
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -75,17 +91,23 @@ class DetalleHistorialCierreFragment : Fragment() {
             binding.tvFechaFin.text = "Fin: ${fin}"
         }
 
-        // Observa el resultado del export
-        viewModel.jsonExport.observe(viewLifecycleOwner) { json ->
-            binding.txtJsonExport.text = json // mostrar en pantalla
+        // Botón para exportar
+        binding.btnExpJson.setOnClickListener {
+            val cierre = construirIPVDesdeTurno()
+            viewModel.exportCierre(cierre)
+
+            val archivo = guardarJsonEnDescargas(requireContext(), cierre)
+            Toast.makeText(
+                requireContext(),
+                "Archivo guardado en Descargas: ${archivo.name}",
+                Toast.LENGTH_LONG
+            ).show()
         }
 
-        // Botón para exportar
-        binding.btnExportJson.setOnClickListener {
-            val cierre = construirIPVDesdeTurno()
-            val archivo = guardarJsonCierre(requireContext(), cierre)
-
-            Toast.makeText(requireContext(), "Archivo generado: ${archivo.absolutePath}", Toast.LENGTH_LONG).show()
+        binding.btnExpExcel.setOnClickListener {
+            val ipv = construirIPVDesdeTurno()
+            val file = exportarIPVExcel(requireContext(), ipv, viewModel.resumen_metodopago.value)
+            compartirExcel(requireContext(), file)
         }
 
         viewModel.resumenOperaciones.observe(viewLifecycleOwner) { resumen ->
@@ -107,11 +129,12 @@ class DetalleHistorialCierreFragment : Fragment() {
         }
     }
 
-    fun guardarJsonCierre(context: Context, ipv: IPVDto): File {
+    fun guardarJsonEnDescargas(context: Context, ipv: IPVDto): File {
         val json = Gson().toJson(ipv)
 
-        // Carpeta de reportes dentro del almacenamiento de la app
-        val directorio = File(context.getExternalFilesDir(null), "reportes")
+        // Carpeta Descargas del dispositivo
+        val directorio =
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         if (!directorio.exists()) directorio.mkdirs()
 
         // Nombre del archivo con fecha
@@ -122,8 +145,306 @@ class DetalleHistorialCierreFragment : Fragment() {
         return archivo
     }
 
+    fun compartirExcel(context: Context, file: File) {
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.provider",
+            file
+        )
+
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+        context.startActivity(
+            Intent.createChooser(intent, "Compartir archivo Excel")
+        )
+    }
+
+    fun exportarIPVExcel(
+        context: Context,
+        ipv: IPVDto,
+        resumenPagos: List<ResumenPago>? = null
+    ): File {
+
+        val downloads =
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        if (!downloads.exists()) downloads.mkdirs()
+
+        val file = File(downloads, "ipv_${ipv.fecha.replace(":", "-")}.xls")
+
+        val workbook = Workbook.createWorkbook(file)
+        val sheet = workbook.createSheet("IPV", 0)
+
+        // ============================
+        // ESTILOS
+        // ============================
+
+        // Encabezado gris claro
+        val headerFormat = WritableCellFormat().apply {
+            setBackground(Colour.GRAY_25)
+            setBorder(Border.ALL, BorderLineStyle.THIN)
+            setAlignment(Alignment.CENTRE)
+            setVerticalAlignment(VerticalAlignment.CENTRE)
+            setWrap(true)
+            setFont(WritableFont(WritableFont.ARIAL, 10, WritableFont.BOLD))
+        }
+
+        // Totales gris oscuro
+        val totalFormat = WritableCellFormat().apply {
+            setBackground(Colour.GRAY_50)
+            setBorder(Border.ALL, BorderLineStyle.THIN)
+            setAlignment(Alignment.CENTRE)
+            setVerticalAlignment(VerticalAlignment.CENTRE)
+            setFont(WritableFont(WritableFont.ARIAL, 10, WritableFont.BOLD))
+        }
+
+        // Subtotales pagos (azul suave)
+        val subtotalPagoFormat = WritableCellFormat().apply {
+            setBackground(Colour.ICE_BLUE)
+            setBorder(Border.ALL, BorderLineStyle.THIN)
+            setAlignment(Alignment.CENTRE)
+            setVerticalAlignment(VerticalAlignment.CENTRE)
+            setFont(WritableFont(WritableFont.ARIAL, 10, WritableFont.BOLD))
+        }
+
+        // Celdas normales
+        val cellFormat = WritableCellFormat().apply {
+            setBorder(Border.ALL, BorderLineStyle.THIN)
+            setAlignment(Alignment.CENTRE)
+            setVerticalAlignment(VerticalAlignment.CENTRE)
+        }
+
+        // Formato contable
+        val moneyFormat = WritableCellFormat(NumberFormats.FLOAT).apply {
+            setBorder(Border.ALL, BorderLineStyle.THIN)
+            setAlignment(Alignment.CENTRE)
+            setVerticalAlignment(VerticalAlignment.CENTRE)
+        }
+
+        var row = 0
+
+        // ============================
+        // ENCABEZADO GENERAL
+        // ============================
+
+        sheet.addCell(Label(0, row++, "IPV PUNTO DE VENTA: ${ipv.puntoVenta}"))
+        sheet.addCell(Label(0, row++, "Fecha: ${ipv.fecha}"))
+        row++
+
+        // ============================
+        // ENCABEZADOS DE TABLA
+        // ============================
+
+        val headers = listOf(
+            "CÓDIGO", "NOMBRE", "U/M",
+            "SI CANT", "SI IMP",
+            "ENT CANT", "ENT IMP",
+            "VEN CANT", "PRECIO", "VEN IMP",
+            "DEV CANT", "DEV IMP",
+            "MER CANT", "MER IMP",
+            "SF CANT", "SF IMP"
+        )
+
+        headers.forEachIndexed { col, title ->
+            sheet.addCell(Label(col, row, title, headerFormat))
+        }
+        row++
+
+        // ============================
+        // FILAS DE PRODUCTOS
+        // ============================
+
+        ipv.productos.forEach { p ->
+            val values = listOf(
+                p.codigo,
+                p.nombre ?: "",
+                "",
+                p.saldoInicial.cant,
+                p.saldoInicial.imp,
+                p.entradas.cant,
+                p.entradas.imp,
+                p.ventas.cant,
+                p.ventas.precio,
+                p.ventas.imp,
+                p.devoluciones.cant,
+                p.devoluciones.imp,
+                p.mermas.cant,
+                p.mermas.imp,
+                p.saldoFinal.cant,
+                p.saldoFinal.imp
+            )
+
+            values.forEachIndexed { col, v ->
+                when (v) {
+                    is Int, is Double, is Float, is Long -> sheet.addCell(
+                        jxl.write.Number(
+                            col,
+                            row,
+                            v.toString().toDouble(),
+                            moneyFormat
+                        )
+                    )
+
+                    else -> sheet.addCell(Label(col, row, v.toString(), cellFormat))
+                }
+            }
+            row++
+        }
+
+        // ============================
+        // TOTALES
+        // ============================
+
+        val t = ipv.totales
+        val totals = listOf(
+            "TOTALES", "", "",
+            "", t.saldoInicialImp,
+            "", t.entradasImp,
+            "", "", t.ventasImp,
+            "", t.devolucionesImp,
+            "", t.mermasImp,
+            "", t.saldoFinalImp
+        )
+
+        totals.forEachIndexed { col, v ->
+            if (v is Int || v is Double) {
+                sheet.addCell(jxl.write.Number(col, row, v.toString().toDouble(), totalFormat))
+            } else {
+                sheet.addCell(Label(col, row, v.toString(), totalFormat))
+            }
+        }
+
+        // ============================
+        // AUTOAJUSTE REAL AL CONTENIDO
+        // ============================
+
+        val maxColumnsIPV = headers.size   // 16 columnas
+        val maxWidthIPV = IntArray(maxColumnsIPV) { 0 }
+
+        // 1) Medir contenido más largo por columna
+        for (r in 0 until sheet.rows) {
+
+            val rowCells = sheet.getRow(r)   // Array<Cell>
+
+            for (c in 0 until maxColumnsIPV) {
+
+                // PROTECCIÓN ANTI-CRASH
+                if (c >= rowCells.size) continue
+
+                val cell = rowCells[c]
+                val text = cell.contents ?: ""
+
+                if (text.length > maxWidthIPV[c]) {
+                    maxWidthIPV[c] = text.length
+                }
+            }
+        }
+
+        // 2) Aplicar factor de escala y límite
+        for (c in 0 until maxColumnsIPV) {
+            val scaled = (maxWidthIPV[c] * 1.2).toInt()   // factor de escala
+            val limited = minOf(scaled, 40)               // límite máximo
+            sheet.setColumnView(c, limited)
+        }
+
+
+        // ============================
+        // HOJA 2: PAGOS
+        // ============================
+
+        if (!resumenPagos.isNullOrEmpty()) {
+            val sheetPagos = workbook.createSheet("Pagos", 1)
+            var r = 0
+
+            sheetPagos.addCell(Label(0, r++, "Desglose por tipo de pago (Ventas)"))
+
+            val headersPagos = listOf("TIPO PAGO", "PRODUCTO", "CANT", "PRECIO", "IMPORTE")
+            headersPagos.forEachIndexed { col, title ->
+                sheetPagos.addCell(Label(col, r, title, headerFormat))
+            }
+            r++
+
+            resumenPagos.forEach { pago ->
+                pago.detalles.forEach { d ->
+                    val values = listOf(
+                        pago.metodo_pago,
+                        d.productoNombre,
+                        d.cantidad,
+                        d.importe / d.cantidad,
+                        d.importe
+                    )
+
+                    values.forEachIndexed { col, v ->
+                        when (v) {
+                            is Int, is Double -> sheetPagos.addCell(
+                                jxl.write.Number(
+                                    col,
+                                    r,
+                                    v.toString().toDouble(),
+                                    moneyFormat
+                                )
+                            )
+
+                            else -> sheetPagos.addCell(Label(col, r, v.toString(), cellFormat))
+                        }
+                    }
+                    r++
+                }
+
+                // Subtotal por tipo de pago
+                sheetPagos.addCell(Label(0, r, "Subtotal ${pago.metodo_pago}", subtotalPagoFormat))
+                sheetPagos.addCell(Number(4, r, pago.totalImporte, subtotalPagoFormat))
+                r++
+            }
+
+
+            val maxColumnsPagos = 5   // TIPO PAGO, PRODUCTO, CANT, PRECIO, IMPORTE
+            val maxWidthPagos = IntArray(maxColumnsPagos) { 0 }
+
+            // 1) Medir contenido más largo por columna
+            for (r in 0 until sheetPagos.rows) {
+
+                val rowCells = sheetPagos.getRow(r)   // <-- ESTO devuelve Array<Cell>
+
+                for (c in 0 until maxColumnsPagos) {
+
+                    // PROTECCIÓN ANTI-CRASH
+                    if (c >= rowCells.size) continue
+
+                    val cell = rowCells[c]
+                    val text = cell.contents ?: ""
+
+                    if (text.length > maxWidthPagos[c]) {
+                        maxWidthPagos[c] = text.length
+                    }
+                }
+            }
+
+            // 2) Aplicar factor de escala y límite
+            for (c in 0 until maxColumnsPagos) {
+                val scaled = (maxWidthPagos[c] * 1.2).toInt()
+                val limited = minOf(scaled, 40)
+                sheetPagos.setColumnView(c, limited)
+            }
+
+        }
+
+        workbook.write()
+        workbook.close()
+
+        return file
+    }
+
     private fun construirIPVDesdeTurno(): IPVDto {
-        val turnoActual = viewModel.turno.value ?: return IPVDto("", "", emptyList(), IPVTotalesDto(0.0,0.0,0.0,0.0,0.0,0.0))
+        val turnoActual = viewModel.turno.value ?: return IPVDto(
+            "",
+            "",
+            emptyList(),
+            IPVTotalesDto(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        )
         val movimientos = viewModel.movimientosInventario.value ?: emptyList()
         val resumenOps = viewModel.resumenOperaciones.value ?: emptyList()
 
@@ -160,7 +481,7 @@ class DetalleHistorialCierreFragment : Fragment() {
                 ),
                 ventas = VentaDto(
                     cant = ventasOps.sumOf { it.cantidad },
-                    precio = if (ventasOps.isNotEmpty()) ventasOps.first().importe else 0.0,
+                    precio = if (ventasOps.isNotEmpty()) ventasOps.first().importe / ventasOps.first().cantidad else 0.0,
                     imp = ventasOps.sumOf { it.importe }
                 ),
                 devoluciones = MovimientoDto(
@@ -171,7 +492,9 @@ class DetalleHistorialCierreFragment : Fragment() {
                     mermasOps.sumOf { it.cantidad },
                     mermasOps.sumOf { it.importe }
                 ),
-                saldoFinal = MovimientoDto(saldo.cantidadFinal, saldo.saldoFinal)
+                saldoFinal = MovimientoDto(saldo.cantidadFinal, saldo.saldoFinal),
+                nombre = saldo.nombre,
+                codigo = saldo.codigo
             )
         }
 
