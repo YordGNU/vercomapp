@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.local.entities.Turno
 import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
+import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
 import com.geniumsoft.vercom.domain.models.DetalleProductoResumen
 import com.geniumsoft.vercom.domain.models.ResumenOperacion
@@ -18,11 +19,15 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repoTurno: TurnoRepository,
-    private val repoOperacion: OperacionRepository
+    private val repoOperacion: OperacionRepository,
+    private val repoProducto: ProductoRepository
 
 ) : ViewModel(){
-    private val _saldo = MutableLiveData<Turno?>()
-    val saldo: LiveData<Turno?> = _saldo
+    private val _saldoInicial = MutableLiveData<Double?>()
+    val saldoInicial: LiveData<Double?> get() = _saldoInicial
+
+    private val _saldoFinal = MutableLiveData<Double?>()
+    val saldoFinal: LiveData<Double?> get() = _saldoFinal
 
     private val _resumenPago =  MutableLiveData<List<ResumenPago>>()
     val resumenPago: LiveData<List<ResumenPago>> = _resumenPago
@@ -32,7 +37,10 @@ class HomeViewModel @Inject constructor(
 
     fun cargarDatos() {
         viewModelScope.launch {
-            _saldo.value = repoTurno.obtenerTurnoActual()
+            val turnoActual = repoTurno.obtenerTurnoActual()
+            val saldoActual = repoProducto.getSaldoActual()
+            _saldoInicial.value = turnoActual?.saldoInicial
+            _saldoFinal.value = saldoActual
             val operaciones = repoOperacion.obtenerOperacionesParaCierrePorCategoria()
             val resumenTOperacion = generarResumenPorOperacion(operaciones)
             val resumenPago= generarResumenPorMetodoPago(operaciones)

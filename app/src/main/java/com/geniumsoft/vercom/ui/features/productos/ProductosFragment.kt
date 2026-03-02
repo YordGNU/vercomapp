@@ -288,7 +288,6 @@ class ProductosFragment : Fragment() {
             val tvNombre: TextView = view.findViewById(R.id.txtNombre)
             val tvCodigo: TextView = view.findViewById(R.id.txtCodigo)
             val tvPrecio: TextView = view.findViewById(R.id.txtPrecio)
-            val tvCosto: TextView = view.findViewById(R.id.txtCosto)
             val tvStock: TextView = view.findViewById(R.id.txtStock)
             val btnMenu: ImageButton = view.findViewById(R.id.btnMenu)
 
@@ -302,7 +301,6 @@ class ProductosFragment : Fragment() {
                 tvNombre.text = producto.nombre
                 tvCodigo.text = "SKU: ${producto.codigo}"
                 tvPrecio.text = "PRECIO: ${Utils.formatCurrency(producto.precio)}"
-                tvCosto.text = "COSTO: ${Utils.formatCurrency(producto.costo)}"
                 tvStock.text = "STOCK: ${producto.stock}"
 
                 // Imagen del producto

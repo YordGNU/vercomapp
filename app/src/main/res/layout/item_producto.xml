@@ -50,7 +50,8 @@
             android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/btnMenu"
             app:layout_constraintStart_toEndOf="@id/imgProducto"
-            app:layout_constraintTop_toTopOf="parent" /> <!-- Código de Producto -->
+            app:layout_constraintTop_toTopOf="parent" />
+        <!-- Código de Producto -->
         <TextView
             android:id="@+id/txtCodigo"
             android:layout_width="0dp"
@@ -60,7 +61,8 @@
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             app:layout_constraintEnd_toStartOf="@id/btnMenu"
             app:layout_constraintStart_toStartOf="@id/txtNombre"
-            app:layout_constraintTop_toBottomOf="@id/txtNombre" /> <!-- Precios: Precio y Costo en una línea o agrupados -->
+            app:layout_constraintTop_toBottomOf="@id/txtNombre" />
+        <!-- Precios: Precio y Costo en una línea o agrupados -->
         <LinearLayout
             android:id="@+id/layoutPrecios"
             android:layout_width="0dp"
@@ -79,16 +81,8 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 android:textColor="?attr/colorPrimary"
                 android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/txtCosto"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:alpha="0.6"
-                android:text="Cost: $150"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
-        </LinearLayout> <!-- Stock con indicador visual de texto -->
+        </LinearLayout>
+        <!-- Stock con indicador visual de texto -->
         <TextView
             android:id="@+id/txtStock"
             android:layout_width="0dp"
@@ -99,7 +93,8 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             app:layout_constraintEnd_toStartOf="@id/btnMenu"
             app:layout_constraintStart_toStartOf="@id/txtNombre"
-            app:layout_constraintTop_toBottomOf="@id/layoutPrecios" /> <!-- Botón de Menú -->
+            app:layout_constraintTop_toBottomOf="@id/layoutPrecios" />
+        <!-- Botón de Menú -->
         <ImageButton
             android:id="@+id/btnMenu"
             android:layout_width="40dp"

@@ -43,48 +43,70 @@
             android:padding="12dp">
 
             <TextView
-                android:id="@+id/tvProductName"
+                android:id="@+id/txtNombre"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Aero Wireless..."
+                android:text="Reloj Premium con nombre largo"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                 android:textStyle="bold"
-                app:layout_constraintEnd_toStartOf="@+id/btnEdit"
+                app:layout_constraintEnd_toStartOf="@id/btnMenu"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
-
-            <ImageView
-                android:id="@+id/btnEdit"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_edit"
-                app:layout_constraintBottom_toBottomOf="@+id/tvProductName"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/tvProductName"
-                app:tint="#1976D2" />
-
+            <!-- Código de Producto -->
             <TextView
-                android:id="@+id/tvPrice"
-                android:layout_width="wrap_content"
+                android:id="@+id/txtCodigo"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="$299.00"
-                android:textColor="#1976D2"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tvProductName" />
-
-            <TextView
-                android:id="@+id/tvQuantity"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Qty: 42"
+                android:alpha="0.7"
+                android:text="SKU: SMNS3TRSD"
                 android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="#757575"
-                app:layout_constraintBottom_toBottomOf="@+id/tvPrice"
-                app:layout_constraintEnd_toEndOf="parent" />
+                app:layout_constraintEnd_toStartOf="@id/btnMenu"
+                app:layout_constraintStart_toStartOf="@id/txtNombre"
+                app:layout_constraintTop_toBottomOf="@id/txtNombre" />
+            <!-- Precios: Precio y Costo en una línea o agrupados -->
+            <LinearLayout
+                android:id="@+id/layoutPrecios"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal"
+                app:layout_constraintEnd_toStartOf="@id/btnMenu"
+                app:layout_constraintStart_toStartOf="@id/txtNombre"
+                app:layout_constraintTop_toBottomOf="@id/txtCodigo">
+
+                <TextView
+                    android:id="@+id/txtPrecio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="$299.00"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                    android:textColor="?attr/colorPrimary"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <!-- Stock con indicador visual de texto -->
+            <TextView
+                android:id="@+id/txtStock"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="45 in stock"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                app:layout_constraintEnd_toStartOf="@id/btnMenu"
+                app:layout_constraintStart_toStartOf="@id/txtNombre"
+                app:layout_constraintTop_toBottomOf="@id/layoutPrecios" />
+            <!-- Botón de Menú -->
+            <ImageButton
+                android:id="@+id/btnMenu"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_more_vert"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="?attr/colorOnSurfaceVariant" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

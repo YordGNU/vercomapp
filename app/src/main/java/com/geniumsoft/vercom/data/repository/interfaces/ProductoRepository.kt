@@ -179,6 +179,11 @@ class ProductoRepository @Inject constructor(
         return productoDao.getProductosPorCategoria(categoria)
     }
 
+    suspend fun getSaldoActual(): Double
+    {
+       return productoDao.getSaldo()
+    }
+
     // --- Resultado sincronización ---
     data class ResultadoSincronizacion(
         val total: Int,
