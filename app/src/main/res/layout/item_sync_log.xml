@@ -1,89 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:layout_marginHorizontal="4dp"
+    android:layout_marginVertical="4dp"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp"
+    app:strokeWidth="0dp">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="12dp"
-        android:gravity="center_vertical">
-
-        <!-- Contenedor del Icono de Estado -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/statusIconContainer"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="?attr/colorTertiaryContainer">
+        android:padding="12dp"> <!-- Indicador de Estado (Círculo e Icono) -->
+        <FrameLayout
+            android:id="@+id/statusIndicatorContainer"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_circle_light_green"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
-                android:id="@+id/ivSyncStatus"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_sync_ok"
-                app:tint="?attr/colorOnTertiaryContainer" />
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Información del Evento -->
+                android:src="@drawable/ic_check_circle"
+                app:tint="#2E7D32" />
+        </FrameLayout> <!-- Información de la Sincronización -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="16dp"
-            android:orientation="vertical">
+            android:layout_marginStart="12dp"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/tvSyncTime"
+            app:layout_constraintStart_toEndOf="@id/statusIndicatorContainer"
+            app:layout_constraintTop_toTopOf="parent">
 
             <TextView
                 android:id="@+id/tvSyncTitle"
-                style="?attr/textAppearanceTitleMedium"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Sincronización Exitosa"
-
-                tools:text="Sincronización Exitosa" />
-
-            <TextView
-                android:id="@+id/tvMensajeLog"
-                style="?attr/textAppearanceBodySmall"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="producto sincronizado"
-                tools:text="producto sincronizado" />
+                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tvSyncTime"
-                style="?attr/textAppearanceBodySmall"
-                android:layout_width="match_parent"
+                android:id="@+id/tvSyncDetails"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="24 Oct 2023 - 15:45"
-                tools:text="24 Oct 2023 - 15:45" />
-
-        </LinearLayout>
-
-        <!-- Indicador opcional -->
-        <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:src="@drawable/ic_sync"
-            android:alpha="0.3"
-            app:tint="?attr/colorOnSurface" />
-
-    </LinearLayout>
-
-    <!-- Divisor sutil entre items -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginHorizontal="12dp"
-        android:background="?attr/colorOutlineVariant"
-        android:alpha="0.5" />
-
-</LinearLayout>
+                android:alpha="0.7"
+                android:text="3 productos actualizados correctamente"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
+        </LinearLayout> <!-- Hora/Fecha -->
+        <TextView
+            android:id="@+id/tvSyncTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="14:30"
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+            android:textColor="?attr/colorPrimary"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

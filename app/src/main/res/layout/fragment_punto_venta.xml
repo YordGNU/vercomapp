@@ -1,11 +1,12 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:gravity="center|center_horizontal"
     android:orientation="vertical"
     android:padding="24dp">
+
     <ImageView
         android:layout_width="125dp"
         android:layout_height="125dp"
@@ -22,46 +23,54 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilPuntoVenta"
-        style="@style/Input.Dropdown.Rounded"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:hint="Punto de venta"
-        app:endIconMode="clear_text">
+        android:layout_marginTop="20dp"
+        app:boxBackgroundColor="@color/material_on_surface_stroke"
+        app:boxCornerRadiusBottomEnd="24dp"
+        app:boxCornerRadiusBottomStart="24dp"
+        app:boxCornerRadiusTopEnd="24dp"
+        app:boxCornerRadiusTopStart="24dp"
+        app:boxStrokeWidth="0dp"
+        app:boxStrokeWidthFocused="0dp"
+        app:endIconMode="clear_text"
+        app:hintEnabled="false"
+        app:startIconDrawable="@drawable/ic_store">
 
         <AutoCompleteTextView
             android:id="@+id/txtPuntoVenta"
-            style="@style/TextAppearance.Material3.TitleSmall"
-            android:imeOptions="actionDone"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="text" />
+            android:layout_height="match_parent"
+            android:hint="@string/buscar_punto_de_venta"
+            android:imeOptions="actionDone"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:weightSum="4"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:weightSum="4">
 
         <TextView
             android:id="@+id/txtEstadoCarga"
-            style="@style/TextAppearance.AppCompat.Small.Inverse"
             android:layout_width="0dp"
-            android:layout_weight="3"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:layout_weight="3"
             android:padding="8dp"
             android:text="Estado de carga"
-            android:textSize="12dp" />
+            android:textColor="@color/vercom_on_surface_dark"
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"/>
 
         <ProgressBar
             android:id="@+id/progressPuntosVenta"
             style="?android:attr/progressBarStyleSmallInverse"
             android:layout_width="0dp"
-            android:padding="8dp"
-            android:layout_weight="1"
             android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:padding="8dp"
             android:visibility="gone"
             tools:layout_gravity="right" />
     </LinearLayout>
@@ -70,15 +79,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp">
+
         <Button
             android:id="@+id/btnAtras"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Regresar"
-            app:icon="@drawable/ic_launcher_foreground"
+            app:icon="@drawable/ic_arrow_back"
             app:iconGravity="textStart"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
         <Button
             android:id="@+id/btnSiguiente"
             android:layout_width="wrap_content"

@@ -1,5 +1,6 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="6dp"
@@ -23,7 +24,6 @@
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_producto" /> <!-- Sync Badge -->
             <TextView
-                android:id="@+id/badgeSync"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|top"
@@ -31,10 +31,9 @@
                 android:background="@drawable/bg_badge_blue"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="2dp"
-                android:text="SYNC"
+                android:text="Sync"
                 android:textColor="@color/white"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"/>
         </FrameLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -82,31 +81,41 @@
                     android:layout_height="wrap_content"
                     android:text="$299.00"
                     android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                    android:textColor="?attr/colorPrimary"
+                    android:textColor="@color/vercom_primary_light"
                     android:textStyle="bold" />
             </LinearLayout>
             <!-- Stock con indicador visual de texto -->
             <TextView
+            android:id="@+id/tvIndicador"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="•"
+            app:layout_constraintBottom_toBottomOf="@+id/txtStock"
+            app:layout_constraintStart_toStartOf="@+id/layoutPrecios"
+            app:layout_constraintTop_toTopOf="@+id/txtStock" />
+
+            <TextView
                 android:id="@+id/txtStock"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
                 android:layout_marginTop="4dp"
-                android:text="45 in stock"
+                android:text="45 en stock"
                 android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-                android:textColor="?attr/colorOnSurfaceVariant"
                 app:layout_constraintEnd_toStartOf="@id/btnMenu"
-                app:layout_constraintStart_toStartOf="@id/txtNombre"
+                app:layout_constraintHorizontal_bias="1.0"
+                app:layout_constraintStart_toEndOf="@id/tvIndicador"
                 app:layout_constraintTop_toBottomOf="@id/layoutPrecios" />
             <!-- Botón de Menú -->
             <ImageButton
                 android:id="@+id/btnMenu"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_more_vert"
+                android:background="@color/zxing_transparent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:tint="?attr/colorOnSurfaceVariant" />
+                app:tint="@color/design_default_color_surface" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

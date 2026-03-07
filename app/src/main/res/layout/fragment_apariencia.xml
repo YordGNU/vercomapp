@@ -1,4 +1,5 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -13,55 +14,67 @@
         style="@style/TextAppearance.Material3.TitleMedium"
         android:layout_marginBottom="16dp"/>
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center">
+        android:layout_height="250dp"
+        android:layout_gravity="fill_horizontal"
+        android:orientation="horizontal">
 
-        <FrameLayout
+
+        <ImageView
+            android:id="@+id/imgLight"
             android:layout_width="150dp"
             android:layout_height="250dp"
-            android:layout_marginEnd="16dp">
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_modelight"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.0" />
 
-            <ImageView
-                android:id="@+id/imgLight"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:src="@drawable/ic_modelight"
-                android:scaleType="centerCrop"/>
 
-            <ImageView
-                android:id="@+id/iconSelectedLight"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_gravity="bottom|end"
-                android:layout_margin="8dp"
-                android:src="@drawable/ic_check_circle"
-                android:visibility="gone"/>
-        </FrameLayout>
+        <ImageView
+            android:id="@+id/iconSelectedLight"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_check_circle"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="@+id/imgLight"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/imgLight"
+            app:layout_constraintVertical_bias="0.98" />
 
-        <FrameLayout
+        <ImageView
+            android:id="@+id/imgDark"
             android:layout_width="150dp"
-            android:layout_height="250dp">
+            android:layout_height="250dp"
+            android:adjustViewBounds="true"
+            android:outlineAmbientShadowColor="@color/white"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_modedark"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="1.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.0" />
 
-            <ImageView
-                android:id="@+id/imgDark"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:src="@drawable/ic_modedark"
-                android:scaleType="centerCrop"/>
+        <ImageView
+            android:id="@+id/iconSelectedDark"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_check_circle"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@+id/imgDark"
+            app:layout_constraintTop_toTopOf="@+id/imgDark"
+            app:layout_constraintVertical_bias="0.98" />
 
-            <ImageView
-                android:id="@+id/iconSelectedDark"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_gravity="bottom|end"
-                android:layout_margin="8dp"
-                android:src="@drawable/ic_check_circle"
-                android:visibility="gone"/>
-        </FrameLayout>
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -71,7 +84,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Regresar"
-            app:icon="@drawable/ic_launcher_foreground"
+            app:icon="@drawable/ic_arrow_back"
             app:iconGravity="textStart"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />

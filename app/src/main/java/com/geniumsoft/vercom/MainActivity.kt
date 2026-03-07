@@ -92,7 +92,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val result = super.onCreateOptionsMenu(menu)
-         val navView: NavigationView? = findViewById(R.id.nav_view)
+        val navView: NavigationView? = findViewById(R.id.nav_view)
         if (navView == null) {
             menuInflater.inflate(R.menu.overflow, menu)
         }

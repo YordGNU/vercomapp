@@ -7,15 +7,18 @@ import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
+import com.geniumsoft.vercom.data.local.entities.Unidad
 import com.geniumsoft.vercom.data.local.entities.Usuario
 import com.geniumsoft.vercom.data.remote.RetrofitClient
 import com.geniumsoft.vercom.data.remote.dto.CategoriaDto
 import com.geniumsoft.vercom.data.remote.dto.OperadorDto
 import com.geniumsoft.vercom.data.remote.dto.ProductoDto
 import com.geniumsoft.vercom.data.remote.dto.PuntoVentaDto
+import com.geniumsoft.vercom.data.remote.dto.UnidadDto
 import com.geniumsoft.vercom.data.repository.interfaces.CategoriaRepository
 import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
+import com.geniumsoft.vercom.data.repository.interfaces.UnidadRepository
 import com.geniumsoft.vercom.data.repository.interfaces.UsuarioRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -25,8 +28,8 @@ import javax.inject.Inject
 @HiltViewModel
 class WizardViewModel @Inject constructor(
     private val repoProducto: ProductoRepository,
-    private val repoSaldoProducto: SaldoProductoRepository,
     private val repoCategoria: CategoriaRepository,
+    private val repoUnidad: UnidadRepository,
     private val repoUsuario: UsuarioRepository
 ) : ViewModel() {
 
@@ -97,8 +100,25 @@ class WizardViewModel @Inject constructor(
         _puntoVentaNombre.value = nombre
     }
 
+    private val _unidadesApi = MutableLiveData<List<UnidadDto>>()
+    val unidadApi: LiveData<List<UnidadDto>> = _unidadesApi
+
+    fun cargarUnidadesApi() {
+        viewModelScope.launch {
+            try {
+                RetrofitClient.init(apiUrl.value.toString())
+                val lista = RetrofitClient.api.getUnidades()
+                _unidadesApi.value = lista
+            } catch (ex: Exception) {
+                _unidadesApi.value = emptyList()
+            }
+        }
+    }
+
     private val _categoriasApi = MutableLiveData<List<CategoriaDto>>()
     val categoriasApi: LiveData<List<CategoriaDto>> = _categoriasApi
+
+
 
     fun cargarCategoriasApi() {
         viewModelScope.launch {
@@ -128,6 +148,8 @@ class WizardViewModel @Inject constructor(
         }
     }
 
+
+
     fun sincronizarTodo(
         onProgress: (Int) -> Unit,
         onFinish: () -> Unit
@@ -148,7 +170,20 @@ class WizardViewModel @Inject constructor(
             progreso += 25
             onProgress(progreso)
 
-            // Paso 2: Insertar productos en Room
+            // Paso 2: Insertar unidades en Room
+            unidadApi.value?.let { lista ->
+                val entidades = lista.map {
+                    Unidad(
+                        idExterno = it.id,
+                        nombre = it.unidad1
+                    )
+                }
+                repoUnidad.insertarUnidades(entidades)
+            }
+            progreso += 25
+            onProgress(progreso)
+
+            // Paso 3: Insertar productos en Room
             productosApi.value?.let { lista ->
                 val entidades = lista.map {
                     Producto(
@@ -162,13 +197,14 @@ class WizardViewModel @Inject constructor(
                         categoria = it.categoria, // ahora es Int
                         pendienteSync = false,
                         creadoEn = Date(),
+                        unidad = it.unidad,
                         permiteDecimales = false
                     )
                 }
                 repoProducto.insertarProductos(entidades)
             }
 
-            progreso += 50
+            progreso += 25
             onProgress(progreso)
 
             operadores.value?.let { lista ->

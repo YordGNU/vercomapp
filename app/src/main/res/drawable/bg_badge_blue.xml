@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#1976D2" />
-    <corners android:radius="4dp" />
-    <padding
-        android:bottom="2dp"
-        android:left="6dp"
-        android:right="6dp"
-        android:top="2dp" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"> <!-- Círculo principal azul claro -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/vercom_tertiary_dark" />
+            <size
+                android:width="40dp"
+                android:height="40dp" />
+        </shape>
+    </item>
+</layer-list>

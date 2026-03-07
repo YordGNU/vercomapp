@@ -3,6 +3,7 @@ import com.geniumsoft.vercom.data.remote.dto.CategoriaDto
 import com.geniumsoft.vercom.data.remote.dto.OperadorDto
 import com.geniumsoft.vercom.data.remote.dto.ProductoDto
 import com.geniumsoft.vercom.data.remote.dto.PuntoVentaDto
+import com.geniumsoft.vercom.data.remote.dto.UnidadDto
 import com.google.gson.JsonArray
 
 
@@ -38,5 +39,8 @@ interface ApiService {
 
     @GET("/api/Categoria")
     suspend fun getCategorias(): List<CategoriaDto>
+
+    @GET("/api/Unidad")
+    suspend fun getUnidades(): List<UnidadDto>
 
 }

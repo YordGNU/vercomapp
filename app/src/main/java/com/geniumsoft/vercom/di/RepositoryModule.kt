@@ -10,6 +10,7 @@ import com.geniumsoft.vercom.data.local.dao.SaldoProductoDao
 import com.geniumsoft.vercom.data.local.dao.SesionDao
 import com.geniumsoft.vercom.data.local.dao.SyncLogDao
 import com.geniumsoft.vercom.data.local.dao.TurnoDao
+import com.geniumsoft.vercom.data.local.dao.UnidadDao
 import com.geniumsoft.vercom.data.local.dao.UsuarioDao
 import com.geniumsoft.vercom.data.remote.api.OperacionApiService
 import com.geniumsoft.vercom.data.remote.api.ProductoApiService
@@ -21,6 +22,7 @@ import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SesionRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SyncLogRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
+import com.geniumsoft.vercom.data.repository.interfaces.UnidadRepository
 import com.geniumsoft.vercom.data.repository.interfaces.UsuarioRepository
 import dagger.Module
 import dagger.Provides
@@ -49,6 +51,13 @@ object RepositoryModule {
 
     @Provides
     @Singleton
+    fun provideUnidadRepository(
+        unidadDao: UnidadDao
+    ): UnidadRepository =
+        UnidadRepository(unidadDao)
+
+    @Provides
+    @Singleton
     fun provideUsuarioRepository(
         UsuarioDao: UsuarioDao
     ): UsuarioRepository =
@@ -71,9 +80,10 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideTurnoRepository(
-        turnoDao: TurnoDao
+        turnoDao: TurnoDao,
+        saldoProductoDao: SaldoProductoDao
     ): TurnoRepository =
-        TurnoRepository(turnoDao)
+        TurnoRepository(turnoDao,saldoProductoDao)
 
     @Provides
     @Singleton

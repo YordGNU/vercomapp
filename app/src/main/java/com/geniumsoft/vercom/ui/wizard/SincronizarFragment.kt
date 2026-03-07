@@ -52,6 +52,17 @@ class SincronizarFragment : Fragment() {
             }
         }
 
+        // Categorías
+        viewModel.unidadApi.observe(viewLifecycleOwner) { lista ->
+            if (lista.isNotEmpty()) {
+                binding.txtInfoUnidades.text = "Unidades: ${lista.size}"
+                binding.iconCheckUnidades.visibility = View.VISIBLE
+            } else {
+                binding.txtInfoUnidades.text = "Modo offline: no se descargaron unidades"
+                binding.iconCheckUnidades.visibility = View.GONE
+            }
+        }
+
         viewModel.operadores.observe(viewLifecycleOwner) { lista ->
             if (lista.isNotEmpty()) {
                 binding.txtInfoOperadores.text = "Operadores: ${lista.size}"

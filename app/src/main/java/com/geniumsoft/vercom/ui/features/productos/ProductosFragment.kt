@@ -5,6 +5,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.ShapeDrawable
+import android.graphics.drawable.shapes.RoundRectShape
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -35,10 +37,13 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
+import com.geniumsoft.vercom.databinding.FragmentAbrirTurnoBinding
+import com.geniumsoft.vercom.databinding.FragmentProductosBinding
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -52,32 +57,27 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 @AndroidEntryPoint
-class ProductosFragment : Fragment() {
+class ProductosFragment : Fragment(R.layout.fragment_productos) {
 
-    private lateinit var recyclerView: RecyclerView
+    private var _binding: FragmentProductosBinding? = null
+    private val binding get() = _binding!!
+
     private lateinit var adapter: ProductoAdapter
-    private lateinit var chipGroup: ChipGroup
-
-    private lateinit var etSearch: TextInputEditText
-
     private val viewModel: ProductosViewModel by viewModels()
 
-    @RequiresApi(Build.VERSION_CODES.O)
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setHasOptionsMenu(true)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        _binding = FragmentProductosBinding.bind(view)
+
+        configurarRecycler()
+        configurarObservers()
+        configurarBuscador()
+        configurarSwipe()
+        configurarBotones()
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        val view = inflater.inflate(R.layout.fragment_productos, container, false)
-
-        recyclerView = view.findViewById(R.id.rvProductos)
-        recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        chipGroup = view.findViewById(R.id.chipGroup)
-
+    private fun configurarRecycler() {
+        binding.rvProductos.layoutManager = LinearLayoutManager(requireContext())
 
         adapter = ProductoAdapter(
             onEditar = { producto -> mostrarDialogoEditar(producto) },
@@ -86,12 +86,17 @@ class ProductosFragment : Fragment() {
                 val bundle = Bundle().apply {
                     putSerializable("producto", producto)
                 }
-                findNavController().navigate(R.id.action_nav_productos_to_detalleProducto, bundle)
+                findNavController().navigate(
+                    R.id.action_nav_productos_to_detalleProducto,
+                    bundle
+                )
             }
         )
 
-        recyclerView.adapter = adapter
+        binding.rvProductos.adapter = adapter
+    }
 
+    private fun configurarObservers() {
         // Observa productos filtrados
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.productosFiltrados.collectLatest { lista ->
@@ -100,41 +105,45 @@ class ProductosFragment : Fragment() {
             }
         }
 
-        // Observa categorías y llena el Spinner
+        // Observa categorías y llena el ChipGroup
         viewModel.categoriasLocal.observe(viewLifecycleOwner) { categorias ->
-            chipGroup.removeAllViews()
+            binding.chipGroup.removeAllViews()
 
-            // Agregar chip "Todas"
+            // Chip "Todas"
             val chipTodas = Chip(requireContext()).apply {
                 text = "Todas"
                 isCheckable = true
                 isChecked = true
-                setOnClickListener { viewModel.setCategoriaSeleccionada(0,  "Todas") }
+                setOnClickListener { viewModel.setCategoriaSeleccionada(null, "Todas") }
             }
-            chipGroup.addView(chipTodas)
+            binding.chipGroup.addView(chipTodas)
 
             categorias.forEach { categoria ->
                 val chip = Chip(requireContext()).apply {
                     text = categoria.nombre
                     isCheckable = true
-                    setOnClickListener { viewModel.setCategoriaSeleccionada(categoria.idremote?:0, categoria.nombre) }
+                    setOnClickListener {
+                        viewModel.setCategoriaSeleccionada(
+                            categoria.idremote ?: 0,
+                            categoria.nombre
+                        )
+                    }
                 }
-                chipGroup.addView(chip)
+                binding.chipGroup.addView(chip)
             }
         }
+    }
 
-
-        etSearch = view.findViewById(R.id.etSearch)
-
-        // Escuchar cambios de texto en tiempo real
-        etSearch.addTextChangedListener { texto ->
+    private fun configurarBuscador() {
+        val cont = viewModel.productos.value.size
+        binding.etSearch.hint = "Filtrar de $cont registros"
+        binding.etSearch.addTextChangedListener { texto ->
             val query = texto?.toString()?.trim().orEmpty()
             viewModel.filtrarProductos(query)
         }
+    }
 
-
-
-        // Swipe gestures (sin cambios)
+    private fun configurarSwipe() {
         val itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
             0,
             ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
@@ -152,12 +161,18 @@ class ProductosFragment : Fragment() {
                 when (direction) {
                     ItemTouchHelper.RIGHT -> {
                         viewModel.marcarComoSincronizado(producto)
-                        Snackbar.make(requireView(), "Marcado como sincronizado", Snackbar.LENGTH_SHORT).show()
+                        Snackbar.make(
+                            requireView(),
+                            "Marcado como sincronizado",
+                            Snackbar.LENGTH_SHORT
+                        ).show()
                     }
+
                     ItemTouchHelper.LEFT -> {
                         mostrarDialogoEliminarProducto(producto)
                     }
                 }
+                adapter.notifyItemChanged(position)
             }
 
             override fun onChildDraw(
@@ -167,25 +182,43 @@ class ProductosFragment : Fragment() {
                 dX: Float,
                 dY: Float,
                 actionState: Int,
-                isCurrentlyActive: Boolean
+                isCurrentlyActive: Boolean,
             ) {
                 val itemView = viewHolder.itemView
                 val context = recyclerView.context
 
                 val icon: Drawable?
-                val background = ColorDrawable()
+                val backgroundColor: Int
 
                 if (dX > 0) {
-                    background.color = context.getColor(R.color.vercom_success_light)
-                    icon = ContextCompat.getDrawable(context, R.drawable.ic_sync)
+                    backgroundColor = context.getColor(R.color.vercom_success_light)
+                    icon = ContextCompat.getDrawable(context, R.drawable.ic_sync_48)
                 } else {
-                    background.color = context.getColor(R.color.vercom_error_light)
-                    icon = ContextCompat.getDrawable(context, R.drawable.ic_delete)
+                    backgroundColor = context.getColor(R.color.vercom_error_light)
+                    icon = ContextCompat.getDrawable(context, R.drawable.ic_delete_48)
                 }
 
-                background.setBounds(itemView.left, itemView.top, itemView.right, itemView.bottom)
+                // 🔹 Fondo redondeado
+                val cornerRadius = 32f
+                val background = ShapeDrawable(
+                    RoundRectShape(
+                        FloatArray(8) { cornerRadius }, // esquinas redondeadas
+                        null,
+                        null
+                    )
+                )
+                background.paint.color = backgroundColor
+
+                // Ajustar al área del item
+                if (dX > 0) {
+                    background.setBounds(itemView.left, itemView.top, itemView.left + dX.toInt(), itemView.bottom)
+                } else {
+                    background.setBounds(itemView.right + dX.toInt(), itemView.top, itemView.right, itemView.bottom)
+                }
+
                 background.draw(c)
 
+                // 🔹 Dibujar el ícono centrado verticalmente
                 icon?.let {
                     val iconMargin = (itemView.height - it.intrinsicHeight) / 2
                     val iconTop = itemView.top + iconMargin
@@ -206,19 +239,19 @@ class ProductosFragment : Fragment() {
                 super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
             }
         })
-        itemTouchHelper.attachToRecyclerView(recyclerView)
-        return view
+        itemTouchHelper.attachToRecyclerView(binding.rvProductos)
+
     }
 
-
-    override fun onResume() {
-        super.onResume()
-        (requireActivity() as AppCompatActivity).supportActionBar?.hide()
+    private fun configurarBotones(){
+        binding.fabAddProducto.setOnClickListener {
+            findNavController().navigate(R.id.action_nav_productos_to_agregarProducto)
+        }
     }
 
-    override fun onStop() {
-        super.onStop()
-        (requireActivity() as AppCompatActivity).supportActionBar?.show()
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun mostrarDialogoEliminarProducto(producto: Producto) {
@@ -276,6 +309,7 @@ class ProductosFragment : Fragment() {
         }
         dialog.show()
     }
+
     class ProductoAdapter(
         private val onEditar: (Producto) -> Unit,
         private val onEliminar: (Producto) -> Unit,
@@ -285,6 +319,7 @@ class ProductosFragment : Fragment() {
         class ProductoViewHolder(view: View) : RecyclerView.ViewHolder(view) {
             val imgProducto: ShapeableImageView = view.findViewById(R.id.imgProducto)
             val badgeEstado: ShapeableImageView = view.findViewById(R.id.badgeEstado)
+            val tvIndicador: TextView = view.findViewById(R.id.tvIndicador)
             val tvNombre: TextView = view.findViewById(R.id.txtNombre)
             val tvCodigo: TextView = view.findViewById(R.id.txtCodigo)
             val tvPrecio: TextView = view.findViewById(R.id.txtPrecio)
@@ -303,10 +338,18 @@ class ProductosFragment : Fragment() {
                 tvPrecio.text = "PRECIO: ${Utils.formatCurrency(producto.precio)}"
                 tvStock.text = "STOCK: ${producto.stock}"
 
-                // Imagen del producto
-                producto.imagenUri?.let {
-                    imgProducto.setImageBitmap(Utils.decodeBitmapCorrigiendoOrientacion(it))
+
+                if(producto.stock < 10.0) {
+                    tvIndicador.setTextColor(Color.parseColor("#E53935"))
                 }
+
+                // Imagen del producto con Glide
+                Glide.with(itemView.context)
+                    .load(producto.imagenUri) // puede ser String, Uri o File
+                    .placeholder(R.drawable.ic_placeholder) // imagen por defecto
+                    .error(R.drawable.ic_producto)       // si falla la carga
+                    .into(imgProducto)
+
 
                 // Estado de sincronización
                 if (producto.pendienteSync) {
@@ -322,9 +365,18 @@ class ProductosFragment : Fragment() {
 
                     popup.setOnMenuItemClickListener { item ->
                         when (item.itemId) {
-                            R.id.action_editar -> { onEditar(producto); true }
-                            R.id.action_eliminar -> { onEliminar(producto); true }
-                            R.id.action_detalles -> { onDetalles(producto); true }
+                            R.id.action_editar -> {
+                                onEditar(producto); true
+                            }
+
+                            R.id.action_eliminar -> {
+                                onEliminar(producto); true
+                            }
+
+                            R.id.action_detalles -> {
+                                onDetalles(producto); true
+                            }
+
                             else -> false
                         }
                     }

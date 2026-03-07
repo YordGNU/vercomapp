@@ -10,7 +10,6 @@
 
     <!-- Tarjeta principal -->
     <androidx.cardview.widget.CardView
-        android:id="@+id/cardContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="32dp"
@@ -36,7 +35,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Info"
-                android:textColor="@android:color/black"
                 android:textStyle="bold" />
 
             <TextView
@@ -46,8 +44,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Informacion!"
-                android:textAlignment="center"
-                android:textColor="#666666" />
+                android:textAlignment="center" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDone"

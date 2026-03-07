@@ -54,6 +54,10 @@ interface OperacionDao {
     fun obtenerOperacionesConDetalles(): LiveData<List<OperacionConDetalles>>
 
     @Transaction
+    @Query("SELECT * FROM operaciones ORDER BY fecha DESC LIMIT(10)")
+    fun obtenerLastTenOperacionesConDetalles(): LiveData<List<OperacionConDetalles>>
+
+    @Transaction
     @Query("SELECT * FROM operaciones WHERE id = :id")
     fun obtenerOperacionConDetallesPorId(id: Int): OperacionConDetalles
 
@@ -127,6 +131,16 @@ interface OperacionDao {
     ): List<OperacionConDetalles>
 
 
+    @Transaction
+    @Query("""
+        SELECT * FROM operaciones 
+        WHERE fecha BETWEEN :inicio AND :fin
+        ORDER BY fecha ASC
+    """)
+    suspend fun obtenerOperacionesPorTurno(
+        inicio: Long,
+        fin: Long
+    ): List<OperacionConDetalles>
 
     @Query("SELECT DISTINCT categoria FROM productos ORDER BY categoria")
     suspend fun obtenerCategorias(): List<Int>

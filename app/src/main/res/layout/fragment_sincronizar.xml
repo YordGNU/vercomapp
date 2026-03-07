@@ -17,6 +17,8 @@
             android:id="@+id/txtInfoProductos"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="@color/vercom_on_surface_dark"
             android:text="Productos" />
 
         <ImageView
@@ -40,10 +42,37 @@
             android:id="@+id/txtInfoCategorias"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="@color/vercom_on_surface_dark"
             android:text="Categorias" />
 
         <ImageView
             android:id="@+id/iconCheckCategorias"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_check_circle"
+            android:visibility="invisible"
+            app:tint="@color/vercom_success_light" />
+    </LinearLayout>
+
+    <!-- Unidades -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center|left"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/txtInfoUnidades"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Unidades"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="@color/vercom_on_surface_dark" />
+
+        <ImageView
+            android:id="@+id/iconCheckUnidades"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/ic_check_circle"
@@ -63,6 +92,8 @@
             android:id="@+id/txtInfoOperadores"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="@color/vercom_on_surface_dark"
             android:text="Operadores" />
 
         <ImageView
@@ -87,7 +118,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:padding="8dp"
-            android:textSize="12sp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+            android:textColor="@color/vercom_on_surface_dark"
             android:text="Estado de sincronización" />
 
         <ImageView

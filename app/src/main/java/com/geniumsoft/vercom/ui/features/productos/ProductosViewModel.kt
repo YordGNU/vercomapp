@@ -11,9 +11,11 @@ import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
 import com.geniumsoft.vercom.data.local.entities.SyncLog
+import com.geniumsoft.vercom.data.local.entities.Unidad
 import com.geniumsoft.vercom.data.repository.interfaces.CategoriaRepository
 import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
+import com.geniumsoft.vercom.data.repository.interfaces.UnidadRepository
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -28,11 +30,13 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Date
 import javax.inject.Inject
+
 @HiltViewModel
 class ProductosViewModel @Inject constructor(
     private val repository: ProductoRepository,
     private val repoSaldoProducto: SaldoProductoRepository,
     private val repoCategoria: CategoriaRepository,
+    private val repoUnidad: UnidadRepository,
     val notificationManager: NotificationManager
 ) : ViewModel() {
 
@@ -43,7 +47,18 @@ class ProductosViewModel @Inject constructor(
     // Estado de filtros
     private val _query = MutableStateFlow("")
     private val _categoriaSeleccionadaId = MutableStateFlow<Int?>(null)
-    val categoriaSeleccionadaId: Int = _categoriaSeleccionadaId.value?: 0
+    val categoriaSeleccionadaId: Int = _categoriaSeleccionadaId.value ?: 0
+
+    private val _categoriaSeleccionadaNombre = MutableLiveData<String>()
+    val categoriaSeleccionadaNombre: LiveData<String> = _categoriaSeleccionadaNombre
+
+    private val _unidadSeleccionadaId = MutableStateFlow<Int?>(null)
+    val unidadSeleccionadaId: Int = _unidadSeleccionadaId.value ?: 0
+
+
+    private val _unidadSeleccionadaNombre = MutableLiveData<String>()
+    val unidadseleccionadaNombre: LiveData<String> = _unidadSeleccionadaNombre
+
 
     // Flujo combinado que se expone al Fragment
     val productosFiltrados: StateFlow<List<Producto>> =
@@ -64,12 +79,16 @@ class ProductosViewModel @Inject constructor(
     // Categorías locales
     val categoriasLocal: LiveData<List<Categoria>> = repoCategoria.obtenerCategoriasLive()
 
-    private val _categoriaSeleccionadaNombre = MutableLiveData<String>()
-    val categoriaSeleccionadaNombre: LiveData<String> = _categoriaSeleccionadaNombre
+    val unidadesLocal: LiveData<List<Unidad>> = repoUnidad.obtenerUnidadesLive()
 
     fun setCategoriaSeleccionada(id: Int?, nombre: String? = null) {
         _categoriaSeleccionadaId.value = id
         _categoriaSeleccionadaNombre.value = nombre ?: "Todas"
+    }
+
+    fun setUnidadSeleccionada(unidadId: Int, nombre: String) {
+        _unidadSeleccionadaId.value = unidadId
+        _unidadSeleccionadaNombre.value = nombre
     }
 
     fun filtrarProductos(query: String) {
@@ -171,4 +190,6 @@ class ProductosViewModel @Inject constructor(
             repository.actualizarProducto(idLocal, nombre, precio, costo)
         }
     }
+
+
 }

@@ -66,6 +66,7 @@ class ConfirmacionFragment : Fragment() {
                 // Descargar datos en listas temporales
                 viewModel.cargarProductosApi()
                 viewModel.cargarCategoriasApi()
+                viewModel.cargarUnidadesApi()
 
                 // Mostrar SincronizarFragment
                 wizardActivity.binding.viewPagerWizard.currentItem = 6

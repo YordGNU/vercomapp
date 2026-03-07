@@ -26,12 +26,12 @@ class SyncLogAdapter : ListAdapter<SyncLog, SyncLogAdapter.LogViewHolder>(DiffCa
         val log = getItem(position)
         val tvFecha = holder.itemView.findViewById<TextView>(R.id.tvSyncTime)
         val tvEstado = holder.itemView.findViewById<TextView>(R.id.tvSyncTitle)
-        val tvMensaje = holder.itemView.findViewById<TextView>(R.id.tvMensajeLog)
+        val tvMensaje = holder.itemView.findViewById<TextView>(R.id.tvSyncDetails)
 
         val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
         tvFecha.text = sdf.format(Date(log.fecha))
-        tvEstado.text = log.estado
-        tvMensaje.text = log.mensaje ?: ""
+        tvEstado.text = log.estado?:""
+        tvMensaje.text = log.mensaje?: ""
     }
 
     class LogViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)

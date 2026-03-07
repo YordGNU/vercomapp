@@ -57,12 +57,18 @@ class PuntoVentaFragment : Fragment() {
                 binding.txtPuntoVenta.setAdapter(adapter)
                 binding.txtPuntoVenta.threshold = 1
 
+                binding.txtPuntoVenta.setOnClickListener {
+                    binding.txtPuntoVenta.showDropDown()
+                }
+
                 binding.txtPuntoVenta.setOnItemClickListener { _, _, position, _ ->
                     val seleccionado = lista[position]
                     viewModel.setPuntoVenta(seleccionado.id, seleccionado.nombre)
                 }
             }
+
         }
+
 
         binding.btnAtras.setOnClickListener {
             val viewPager = (requireActivity() as WizardActivity).binding.viewPagerWizard
@@ -96,34 +102,7 @@ class PuntoVentaFragment : Fragment() {
             (requireActivity() as WizardActivity).binding.viewPagerWizard.currentItem = 3
         }
     }
-    private fun cargarPuntosVenta() {
-        lifecycleScope.launch {
-            try {
-                RetrofitClient.init(viewModel.apiUrl.value.toString())
-                listaPV = RetrofitClient.api.getPuntosVenta()
 
-                val sugerencias = listaPV.map { "${it.id} - ${it.nombre}" }
-
-                val adapter = ArrayAdapter(
-                    requireContext(),
-                    android.R.layout.simple_dropdown_item_1line,
-                    sugerencias
-                )
-
-                binding.txtPuntoVenta.setAdapter(adapter)
-                binding.txtPuntoVenta.threshold = 1
-
-                binding.txtPuntoVenta.setOnItemClickListener { _, _, position, _ ->
-                    val seleccionado = listaPV[position]
-                    viewModel.setPuntoVenta(seleccionado.id, seleccionado.nombre)
-                }
-
-            } catch (ex: Exception) {
-                Log.e("PV", "Error cargando puntos de venta", ex)
-                binding.tilPuntoVenta.error = "No se pudieron cargar los puntos de venta"
-            }
-        }
-    }
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null

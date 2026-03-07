@@ -58,8 +58,8 @@ class OperacionFragment : Fragment() {
         // ✅ Configurar RecyclerView
         binding.rvOperations.layoutManager = LinearLayoutManager(requireContext())
         binding.rvOperations.adapter = adapter
-        viewModel.operaciones.observe(viewLifecycleOwner) { lista ->
-            adapter.submitList(lista)   // ✅ ahora sí recibe OperacionConDetalles
+        viewModel.operacionesLast.observe(viewLifecycleOwner) { lista ->
+            adapter.submitList(lista)
         }
 
 

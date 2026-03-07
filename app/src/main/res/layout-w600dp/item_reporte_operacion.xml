@@ -58,7 +58,6 @@
                 tools:text="2026-01-27 10:35" />
 
             <TextView
-                android:id="@+id/txtCategoria"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"

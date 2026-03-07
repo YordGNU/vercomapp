@@ -18,6 +18,7 @@ import com.geniumsoft.vercom.domain.models.Resumen
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -56,6 +57,8 @@ class OperacionViewModel @Inject constructor(
     private var detallesOriginales: List<OperacionDetalle> = emptyList()
 
     val operaciones: LiveData<List<OperacionConDetalles>> =  repository.obtenerOperacionesConDetalles()
+
+    val operacionesLast: LiveData<List<OperacionConDetalles>> =  repository.obtenerLastOperacionesConDetalles()
 
     private val _operacionesRecientes = MutableLiveData<List<OperacionConDetalles>>()
     val operacionesRecientes: LiveData<List<OperacionConDetalles>> get() = _operacionesRecientes
@@ -103,8 +106,8 @@ class OperacionViewModel @Inject constructor(
             }
             // Entrada (1) no requiere validación
             // 🔹 Crear detalle
-            val mpago = null
-            if(tipoOperacionId == 2) { mpago == false }
+
+            val metodo = if(tipoOperacionId == 2){ false} else{ null }
             val detalle = OperacionDetalle(
                 operacionId = 0, // se asigna al guardar
                 productoId = producto.idLocal,
@@ -114,7 +117,7 @@ class OperacionViewModel @Inject constructor(
                 precioUnitario = producto.precio,
                 costoUnitario = producto.costo * cantidad,
                 importe = cantidad * producto.precio,
-                metodoPago = mpago,
+                metodoPago = metodo,
                 permiteDecimales = producto.permiteDecimales,
                 productoSKU = producto.codigo.uppercase(),
                 metaDescripcion = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(
@@ -324,7 +327,7 @@ class OperacionViewModel @Inject constructor(
 
     fun actualizarResumen() {
         val lista = _productos.value ?: emptyList()
-
+        val items = lista.size
         val totalProductos = lista.sumOf { it.cantidad }.toInt()
         val subtotal = lista.sumOf { it.importe }
         val iva = subtotal * 0.16
@@ -333,8 +336,9 @@ class OperacionViewModel @Inject constructor(
         _resumen.value = Resumen(
             totalProductos = totalProductos,
             subtotal = subtotal,
+            item = items,
             iva = iva,
-            total = total
+            total = total,
         )
     }
 
@@ -515,6 +519,7 @@ class OperacionViewModel @Inject constructor(
         _enEdicionCantidad.value = false
     }
 
+    @OptIn(FlowPreview::class)
     fun buscarProducto(query: String): Flow<List<Producto>> {
         return if (query.isBlank()) {
             flowOf(emptyList())

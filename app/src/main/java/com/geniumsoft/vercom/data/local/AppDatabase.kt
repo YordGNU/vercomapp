@@ -15,6 +15,7 @@ import com.geniumsoft.vercom.data.local.dao.SaldoProductoDao
 import com.geniumsoft.vercom.data.local.dao.SesionDao
 import com.geniumsoft.vercom.data.local.dao.SyncLogDao
 import com.geniumsoft.vercom.data.local.dao.TurnoDao
+import com.geniumsoft.vercom.data.local.dao.UnidadDao
 import com.geniumsoft.vercom.data.local.dao.UsuarioDao
 import com.geniumsoft.vercom.data.local.entities.Auditoria
 import com.geniumsoft.vercom.data.local.entities.Categoria
@@ -25,12 +26,14 @@ import com.geniumsoft.vercom.data.local.entities.SaldoProducto
 import com.geniumsoft.vercom.data.local.entities.SyncLog
 import com.geniumsoft.vercom.data.local.entities.Sesion
 import com.geniumsoft.vercom.data.local.entities.Turno
+import com.geniumsoft.vercom.data.local.entities.Unidad
 import com.geniumsoft.vercom.data.local.entities.Usuario
 
 @Database(
     entities = [
         Producto::class,
         Categoria::class,
+        Unidad::class,
         Usuario::class,
         Sesion::class,
         Operacion::class,
@@ -48,6 +51,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun productoDao(): ProductoDao
     abstract fun categoriaDao(): CategoriaDao
+
+    abstract fun unidadDao(): UnidadDao
 
     abstract fun usuarioDao(): UsuarioDao
     abstract fun sesionDao(): SesionDao

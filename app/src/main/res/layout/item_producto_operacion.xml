@@ -39,8 +39,7 @@
                 android:maxLines="1"
                 android:singleLine="true"
                 android:text="Producto"
-                android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
-                />
+                android:textAppearance="@style/TextAppearance.Material3.TitleSmall" />
 
             <TextView
                 android:id="@+id/txtSKU"

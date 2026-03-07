@@ -8,4 +8,5 @@ data class ProductoDto(
     val costo: Double,
     val categoria: Int,
     val stock: Double,
+    val unidad: Int,
 )

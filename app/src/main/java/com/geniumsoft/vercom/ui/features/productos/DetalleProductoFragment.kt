@@ -1,10 +1,12 @@
 package com.geniumsoft.vercom.ui.features.productos
 
+import android.app.Dialog
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -12,6 +14,7 @@ import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
@@ -24,6 +27,7 @@ import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.ui.features.synclog.SyncLogAdapter
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.snackbar.Snackbar
@@ -47,13 +51,16 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         super.onCreate(savedInstanceState)
 
         val producto = arguments?.getSerializable("producto") as? Producto ?: return
+
         // Cámara
         tomarFoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
-            if (success && imagenSeleccionada != null) {
-                view?.findViewById<ShapeableImageView>(R.id.ivProduct)?.setImageBitmap(
-                    Utils.decodeBitmapCorrigiendoOrientacion(imagenSeleccionada!!)
-                )
-                viewModel.actualizarFotoProducto(producto.idLocal, imagenSeleccionada!!)
+            if (success) {
+                val path = imagenSeleccionada!!   // SIEMPRE un path local
+                val bitmap = BitmapFactory.decodeFile(path)
+
+                view?.findViewById<ShapeableImageView>(R.id.ivProduct)?.setImageBitmap(bitmap)
+
+                viewModel.actualizarFotoProducto(producto.idLocal, path)
             }
         }
 
@@ -72,8 +79,6 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         }
     }
 
-
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -83,7 +88,6 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         val imgProducto: ShapeableImageView = view.findViewById(R.id.ivProduct)
         val tvNombre = view.findViewById<TextView>(R.id.tvNombreDetalle)
         val tvPrecio = view.findViewById<TextView>(R.id.tvPrecioDetalle)
-        val tvCosto = view.findViewById<TextView>(R.id.tvCostoDetalle)
         val tvStock = view.findViewById<TextView>(R.id.tvStockDetalle)
         val tvEstado = view.findViewById<Chip>(R.id.tvEstadoDetalle)
 
@@ -96,9 +100,9 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         }
 
         tvNombre.text = producto.nombre
-        tvPrecio.text = "Precio: $${producto.precio}"
-        tvPrecio.text = "Costo: $${producto.costo}"
-        tvStock.text = "Stock: ${producto.stock}"
+        tvPrecio.text = "$${producto.precio}"
+        tvPrecio.text = "$${producto.costo}"
+        tvStock.text = "${producto.stock}"
         tvEstado.text = if (producto.pendienteSync) "Pendiente de sincronizar" else "Sincronizado"
 
         val logAdapter = SyncLogAdapter()
@@ -228,28 +232,36 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
     }
 
     private fun mostrarDialogoEditar(producto: Producto) {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_editar_producto, null)
+        val dialogView = LayoutInflater.from(requireContext())
+            .inflate(R.layout.dialog_editar_producto, null)
+
         val etNombre = dialogView.findViewById<EditText>(R.id.etProductName)
         val etPrecio = dialogView.findViewById<EditText>(R.id.etProductPrice)
         val etCosto = dialogView.findViewById<EditText>(R.id.etProductCosto)
-
 
         etNombre.setText(producto.nombre)
         etPrecio.setText(producto.precio.toString())
         etCosto.setText(producto.costo.toString())
 
-        AlertDialog.Builder(requireContext())
-            .setTitle("Editar producto")
-            .setView(dialogView)
-            .setPositiveButton("Guardar") { _, _ ->
-                val nuevoNombre = etNombre.text.toString()
-                val nuevoPrecio = etPrecio.text.toString().toDoubleOrNull() ?: producto.precio
-                val nuevoCosto = etCosto.text.toString().toDoubleOrNull() ?: producto.costo
+        val dialog = Dialog(requireContext())
+        dialog.setContentView(dialogView)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
-                viewModel.actualizarProducto(producto.idLocal, nuevoNombre, nuevoPrecio, nuevoCosto)
-                Snackbar.make(requireView(), "Producto actualizado", Snackbar.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
+        dialogView.findViewById<MaterialButton>(R.id.btnConfDone).setOnClickListener {
+            val nuevoNombre = etNombre.text.toString()
+            val nuevoPrecio = etPrecio.text.toString().toDoubleOrNull() ?: producto.precio
+            val nuevoCosto = etCosto.text.toString().toDoubleOrNull() ?: producto.costo
+            viewModel.actualizarProducto(
+                producto.idLocal,
+                nuevoNombre,
+                nuevoPrecio,
+                nuevoCosto,
+            )
+            dialog.dismiss()
+        }
+        dialogView.findViewById<MaterialButton>(R.id.btnConfCancel).setOnClickListener {
+            dialog.dismiss()
+        }
+        dialog.show()
     }
 }

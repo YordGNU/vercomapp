@@ -1,46 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Primary -->
-    <color name="vercom_primary_light">#FF0769A3</color>
-    <color name="vercom_primary_dark">#FF0769A3</color>
-    <color name="vercom_on_primary_light">#FFFEFE</color>
-    <color name="vercom_on_primary_dark">#FFFEFE</color>
+    <!-- Primary - Inspinia Emerald -->
+    <color name="vercom_primary_light">#1AB394</color>
+    <color name="vercom_primary_dark">#1AB394</color>
+    <color name="vercom_on_primary_light">#FFFFFF</color>
+    <color name="vercom_on_primary_dark">#FFFFFF</color>
 
-    <!-- Secondary -->
-    <color name="vercom_secondary_light">#1D75C0</color>
-    <color name="vercom_secondary_dark">#22A1E9</color>
-    <color name="vercom_on_secondary_light">#1A1D21</color>
-    <color name="vercom_on_secondary_dark">#eef2f7</color>
+    <!-- Secondary - Inspinia Dark Blue/Grey -->
+    <color name="vercom_secondary_light">#2F4050</color>
+    <color name="vercom_secondary_dark">#23C6C8</color>
+    <color name="vercom_on_secondary_light">#FFFFFF</color>
+    <color name="vercom_on_secondary_dark">#1A1D21</color>
 
-    <!-- tertiary -->
-    <color name="vercom_tertiary_light">#1D85C0</color>
-    <color name="vercom_tertiary_dark">#22A1E9</color>
-    <color name="vercom_on_tertiary_light">#1C1C1C</color>
-    <color name="vercom_on_tertiary_dark">#eef2f7</color>
+    <!-- FullScream - Surfaface -->
+    <color name="vercom_surface_fullscrem">#2F4050</color>
+
+    <!-- Tertiary - Inspinia Info/Accent -->
+    <color name="vercom_tertiary_light">#1C84C6</color>
+    <color name="vercom_tertiary_dark">#1C84C6</color>
+    <color name="vercom_on_tertiary_light">#FFFFFF</color>
+    <color name="vercom_on_tertiary_dark">#FFFFFF</color>
 
     <!-- Background & Surface -->
-    <color name="vercom_background_light">#F5F7FA</color>
-    <color name="vercom_background_dark">#1A1D21</color>
-    <color name="vercom_surface_light">#F5F7FA</color>
-    <color name="vercom_surface_dark">#1A1D21</color>
-    <color name="vercom_on_background_light">#181B1E</color>
-    <color name="vercom_on_background_dark">#eef2f7</color>
-    <color name="vercom_on_surface_light">#1A1D21</color>
-    <color name="vercom_on_surface_dark">#eef2f7</color>
+    <color name="vercom_background_light">#F3F3F4</color>
+    <color name="vercom_background_dark">#2F4050</color>
+    <color name="vercom_surface_light">#FFFFFF</color>
+    <color name="vercom_surface_dark">#293846</color>
+    <color name="vercom_on_background_light">#676A6C</color>
+    <color name="vercom_on_background_dark">#A7B1C2</color>
+    <color name="vercom_on_surface_light">#676A6C</color>
+    <color name="vercom_on_surface_dark">#A7B1C2</color>
 
-    <!-- Estados -->
-    <color name="vercom_success_light">#4CAF50</color>
-    <color name="vercom_success_dark">#81C784</color>
-    <color name="vercom_error_light">#E53935</color>
-    <color name="vercom_error_dark">#EF9A9A</color>
-    <color name="vercom_warning_light">#FB8C00</color>
-    <color name="vercom_warning_dark">#FFB74D</color>
-    <color name="vercom_info_light">#29B6F6</color>
-    <color name="vercom_info_dark">#4FC3F7</color>
+    <!-- Estados Inspinia -->
+    <color name="vercom_success_light">#1AB394</color>
+    <color name="vercom_success_dark">#1AB394</color>
+    <color name="vercom_error_light">#ED5565</color>
+    <color name="vercom_error_dark">#ED5565</color>
+    <color name="vercom_warning_light">#F8AC59</color>
+    <color name="vercom_info_light">#23C6C8</color>
+    <color name="vercom_info_dark">#23C6C8</color>
+
+    <!-- Utilitarios -->
     <color name="white">#FFFFFF</color>
-    <color name="light_blue_600">#FF039BE5</color>
-    <color name="light_blue_900">#FF01579B</color>
-    <color name="light_blue_A200">#FF40C4FF</color>
-    <color name="light_blue_A400">#FF00B0FF</color>
     <color name="black_overlay">#66000000</color>
 </resources>

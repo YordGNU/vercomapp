@@ -2,31 +2,32 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     tools:showIn="navigation_view">
-    <group android:checkableBehavior="single">
+    <group android:checkableBehavior="single"
+        android:menuCategory="container">
         <item
             android:id="@+id/nav_home"
             android:icon="@drawable/ic_shop"
-            android:title="Dashboard" />
+            android:title="@string/dashboard" />
 
         <item
             android:id="@+id/nav_productos"
             android:icon="@drawable/ic_inventario"
-            android:title="Inventario" />
+            android:title="@string/inventario" />
 
         <!-- Espacio central para el FAB -->
         <item
             android:id="@+id/nav_operaciones"
             android:icon="@drawable/ic_operaciones"
-            android:title="Operaciones" />
+            android:title="@string/operaciones" />
 
         <item
             android:id="@+id/nav_reportes"
             android:icon="@drawable/ic_reporte"
-            android:title="Reportes" />
+            android:title="@string/reportes" />
 
         <item
             android:id="@+id/nav_ajustes"
             android:icon="@drawable/ic_settings"
-            android:title="Ajustes" />
+            android:title="@string/ajustes" />
     </group>
 </menu>

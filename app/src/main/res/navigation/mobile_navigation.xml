@@ -2,7 +2,6 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/mobile_navigation"
     app:startDestination="@+id/nav_home">
     <fragment
         android:id="@+id/nav_home"
@@ -12,6 +11,15 @@
         <action
             android:id="@+id/action_nav_home_to_historiaCierresFragment"
             app:destination="@id/historialCierreFragment" />
+        <action
+            android:id="@+id/action_nav_home_to_agregarOperacion"
+            app:destination="@id/agregarOperacion" />
+        <action
+            android:id="@+id/action_nav_home_to_nav_reportes"
+            app:destination="@id/nav_reportes" />
+        <action
+            android:id="@+id/action_nav_home_to_cerrarTurnoFragment"
+            app:destination="@id/cerrarTurnoFragment" />
     </fragment>
     <fragment
         android:id="@+id/nav_productos"
@@ -116,17 +124,20 @@
         tools:layout="@layout/fragment_settings" />
     <fragment
         android:id="@+id/cerrarTurnoFragment"
-        android:name="com.geniumsoft.vercom.ui.features.cierre.CerrarTurnoFragment"
+        android:name="com.geniumsoft.vercom.ui.features.turno.CerrarTurnoFragment"
         android:label="Cerrar Turno"
         tools:layout="@layout/fragment_cerrar_turno" >
         <action
             android:id="@+id/action_cerrarTurnoFragment_to_nav_operaciones"
             app:destination="@id/nav_operaciones" />
+        <action
+            android:id="@+id/action_cerrarTurnoFragment_to_detalleHistorialCierreFragment"
+            app:destination="@id/detalleHistorialCierreFragment" />
     </fragment>
     <fragment
         android:id="@+id/turnoFragment"
         android:name="com.geniumsoft.vercom.ui.features.turno.TurnoFragment"
-        android:label="TurnoFragment"
+        android:label="Abrir Turno"
         tools:layout="@layout/fragment_abrir_turno">
         <action
             android:id="@+id/action_turnoFragment_to_nav_operaciones"
@@ -134,20 +145,27 @@
     </fragment>
     <fragment
         android:id="@+id/historialCierreFragment"
-        android:name="com.geniumsoft.vercom.ui.features.cierre.HistorialCierreFragment"
+        android:name="com.geniumsoft.vercom.ui.features.turno.HistorialTurnoFragment"
         android:label="Historial de cierre"
-        tools:layout="@layout/fragment_historial_cierre">
+        tools:layout="@layout/fragment_historial_turno">
         <action
             android:id="@+id/action_historiaCierresFragment_to_nav_home"
             app:destination="@id/nav_home" />
         <action
             android:id="@+id/action_historiaCierresFragment_to_detalleHistorialCierreFragment"
             app:destination="@id/detalleHistorialCierreFragment" />
+        <action
+            android:id="@+id/action_historialCierreFragment_to_turnoFragment"
+            app:destination="@id/turnoFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@animator/nav_default_pop_exit_anim" />
     </fragment>
     <fragment
         android:id="@+id/detalleHistorialCierreFragment"
         tools:layout="@layout/fragment_detalle_historial_cierre"
-        android:name="com.geniumsoft.vercom.ui.features.cierre.DetalleHistorialCierreFragment"
+        android:name="com.geniumsoft.vercom.ui.features.turno.DetalleHistorialTurnoFragment"
         android:label="Detalles de cierre">
         <action
             android:id="@+id/action_detalleHistorialCierreFragment_to_historiaCierresFragment"

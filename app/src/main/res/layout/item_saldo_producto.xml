@@ -21,7 +21,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:singleLine="true"
-            android:text="Producto"
+            android:text="@string/producto"
             android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
             android:textStyle="bold" />
 
@@ -29,7 +29,7 @@
             android:id="@+id/txtCodigoProducto"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="TextView"
+            android:text="@string/textview"
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             android:textColor="?attr/colorTertiary" />
 
@@ -43,7 +43,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="SALDO INICIAL"
+                android:text="SALDO INITIAL"
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall" />
 
             <TextView

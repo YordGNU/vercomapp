@@ -48,6 +48,15 @@ class OperacionRepository @Inject constructor(
         }
     }
 
+    suspend fun obtenerOperacionesPorTurno(turnoId: Int): List<OperacionConDetalles> {
+        val turno = turnoDao.obtenerTurnoPorId(turnoId) ?: return emptyList()
+        val inicio = turno.saldoInicialFecha.time
+        val fin = turno.saldoFinalFecha?.time ?: System.currentTimeMillis()
+
+        return operacionDao.obtenerOperacionesPorTurno(inicio, fin)
+    }
+
+
     suspend fun obtenerOperacionesParaCierrePorCategoria(
         categoria: Int? = null
     ): List<OperacionConDetalles> {
@@ -261,6 +270,10 @@ class OperacionRepository @Inject constructor(
     // ✅ LiveData automático
     fun obtenerOperacionesConDetalles(): LiveData<List<OperacionConDetalles>> {
         return operacionDao.obtenerOperacionesConDetalles()
+    }
+
+    fun obtenerLastOperacionesConDetalles(): LiveData<List<OperacionConDetalles>> {
+        return operacionDao.obtenerLastTenOperacionesConDetalles()
     }
 
     // ✅ Consulta directa (para recargar manualmente)

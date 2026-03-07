@@ -1,11 +1,9 @@
 <resources>
-    <!-- Base application theme. -->
-    <!-- Tema principal VERCOM Light -->
     <style name="Theme.Vercom" parent="Theme.Material3.Light.NoActionBar">
+
         <!-- Primary -->
         <item name="colorPrimary">@color/vercom_primary_light</item>
         <item name="colorOnPrimary">@color/vercom_on_primary_light</item>
-        <item name="colorPrimaryVariant">@color/vercom_primary_light</item>
 
         <!-- Secondary -->
         <item name="colorSecondary">@color/vercom_secondary_light</item>
@@ -21,19 +19,28 @@
         <item name="colorOnSurface">@color/vercom_on_surface_light</item>
         <item name="colorOnBackground">@color/vercom_on_background_light</item>
 
-        <!-- Estados -->
+        <!-- Error / Success / Info -->
         <item name="colorError">@color/vercom_error_light</item>
+        <item name="colorOnError">@color/white</item>
 
-        <!-- Tipografía Material3 -->
+        <!-- Compatibilidad AppCompat -->
+        <item name="colorControlNormal">@color/vercom_on_surface_light</item>
+        <item name="colorControlActivated">@color/vercom_primary_light</item>
+        <item name="colorControlHighlight">@color/vercom_secondary_light</item>
+        <item name="colorButtonNormal">@color/vercom_primary_light</item>
+
+        <!-- Tipografía -->
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Material3.BodyLarge</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Material3.BodyMedium</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Material3.BodySmall</item>
     </style>
 
-    <style name="Theme.Vercom.NoActionBar">
+
+    <style name="Theme.Vercom.NoActionBar" parent="Theme.Vercom">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
+
 
     <style name="Theme.Vercom.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
     <style name="Theme.Vercom.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />

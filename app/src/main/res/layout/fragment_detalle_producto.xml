@@ -1,160 +1,225 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
-    <!-- Contenido Scrollable -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="100dp">
-
-            <!-- Imagen del Producto Material 3 -->
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/ivProduct"
-                android:layout_width="match_parent"
-                android:layout_height="260dp"
-                android:layout_marginTop="12dp"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ic_producto"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.LargeComponent" />
-
-            <Button
-                android:id="@+id/btnCambiarFoto"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Cambiar foto"/>
-
-            <!-- Información Principal -->
-            <TextView
-                android:id="@+id/tvNombreDetalle"
-                style="?attr/textAppearanceTitleMedium"
+            android:paddingHorizontal="20dp"> <!-- Sección de Imagen Mejorada -->
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="Auriculares Inalámbricos Pro"
-                android:textStyle="bold" />
+                android:layout_marginTop="24dp">
 
-            <LinearLayout
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivProduct"
+                    android:layout_width="match_parent"
+                    android:layout_height="280dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_producto"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Large" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCambiarFoto"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="12dp"
+                    android:text="Cambiar foto"
+                    android:textSize="12sp"
+                    app:icon="@drawable/ic_camara"
+                    app:iconSize="18dp" />
+            </FrameLayout> <!-- Título y Estado -->
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="vertical">
+                android:layout_height="wrap_content">
 
                 <TextView
-                    android:id="@+id/tvPrecioDetalle"
-                    style="?attr/textAppearanceLabelSmall"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tvNombreDetalle"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Precio: $290.00"
-                    android:alpha="0.8" />
-                <TextView
-                    android:id="@+id/tvCostoDetalle"
-                    style="?attr/textAppearanceLabelSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Costo: $150.00"
-                    android:alpha="0.8" />
-
-                <TextView
-                    android:id="@+id/tvStockDetalle"
-                    style="?attr/textAppearanceLabelSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Stock: 15 unidades"
-                    android:alpha="0.8" />
+                    android:layout_marginStart="8dp"
+                    android:layout_marginTop="16dp"
+                    android:text="Auriculares Inalámbricos Pro"
+                    android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+                    android:textStyle="bold"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/tvEstadoDetalle"
+                    style="@style/Widget.Material3.Chip.Assist"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
                     android:text="Sincronizado"
+                    android:textColor="#2E7D32"
+                    app:chipIcon="@drawable/ic_check_circle"
+                    app:chipIconTint="#2E7D32"
                     app:chipStrokeWidth="0dp"
-                    app:chipIcon="@drawable/ic_check_circle" />
-
-            </LinearLayout>
-            <LinearLayout
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/tvNombreDetalle" />
+            </androidx.constraintlayout.widget.ConstraintLayout> <!-- Grid de Información (Precio, Costo, Stock) -->
+            <GridLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:weightSum="3">
+                android:columnCount="2"
+                android:rowCount="2">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSyncNow"
-                    style="@style/Widget.Material3.Button.IconButton.Filled"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Sinc."
-                    app:icon="@drawable/ic_sync"
-                    app:iconGravity="textStart" />
+                    android:layout_columnWeight="1"
+                    android:orientation="vertical"
+                    android:padding="8dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnDelete"
-                    style="@style/Widget.Material3.Button.IconButton.Filled"
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:alpha="0.6"
+                        android:text="Precio Venta"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
+
+                    <TextView
+                        android:id="@+id/tvPrecioDetalle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="$290.00"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Eliminar"
-                    app:icon="@drawable/ic_delete"
-                    app:iconGravity="textStart" />
+                    android:layout_columnWeight="1"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:alpha="0.6"
+                        android:text="Stock Disponible"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
+
+                    <TextView
+                        android:id="@+id/tvStockDetalle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="15 unidades"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:alpha="0.6"
+                        android:text="Costo Unitario"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="$150.00"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
+                </LinearLayout>
+            </GridLayout> <!-- Acciones Principales Mejoradas -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnEdit"
-                    style="@style/Widget.Material3.Button.IconButton.Filled"
+                    style="@style/Widget.Material3.Button"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:text="Editar"
-                    app:icon="@drawable/ic_edit"
-                    app:iconGravity="textStart" />
-            </LinearLayout>
+                    app:icon="@drawable/ic_edit" />
 
-            <!-- Historial de Sincronización -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSyncNow"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:text="Sinc."
+                    app:icon="@drawable/ic_sync" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDelete"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="Eliminar"
+                    app:icon="@drawable/ic_delete"
+                    app:iconTint="?attr/colorError" />
+            </LinearLayout> <!-- Historial de Sincronización Mejorado -->
+            <com.google.android.material.divider.MaterialDivider
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp" />
+
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="40dp">
+                android:layout_marginTop="24dp">
+
                 <TextView
-                    style="?attr/textAppearanceTitleLarge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Historial de sincronización" />
+                    android:text="Historial de Sincronización"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                    android:textStyle="bold" />
+
                 <TextView
-                    style="?attr/textAppearanceLabelLarge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
                     android:text="Ver todo"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
                     android:textColor="?attr/colorPrimary" />
             </RelativeLayout>
+
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Material3.CardView.Filled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:cardCornerRadius="16dp"
-                style="?attr/materialCardViewFilledStyle">
+                app:cardCornerRadius="12dp">
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvSyncHistory"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    tools:itemCount="3"
+                    android:padding="4dp"
                     tools:listitem="@layout/item_sync_log" />
-
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

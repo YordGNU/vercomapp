@@ -5,7 +5,7 @@ xmlns:tools="http://schemas.android.com/tools"
 android:layout_width="match_parent"
 android:layout_height="match_parent"
 android:fillViewport="true"
-tools:context=".ui.features.cierre.CerrarTurnoFragment">
+tools:context=".ui.features.turno.CerrarTurnoFragment">
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -118,7 +118,7 @@ tools:context=".ui.features.cierre.CerrarTurnoFragment">
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
-        android:text="@string/resumen_por_metodo_de_pago"
+        android:text="@string/metodo_pago"
         android:textSize="16sp"
         android:textStyle="bold" />
 

@@ -12,6 +12,7 @@ import com.geniumsoft.vercom.data.local.dao.SaldoProductoDao
 import com.geniumsoft.vercom.data.local.dao.SesionDao
 import com.geniumsoft.vercom.data.local.dao.SyncLogDao
 import com.geniumsoft.vercom.data.local.dao.TurnoDao
+import com.geniumsoft.vercom.data.local.dao.UnidadDao
 import com.geniumsoft.vercom.data.local.dao.UsuarioDao
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
 import dagger.Module
@@ -41,6 +42,8 @@ object DatabaseModule {
     @Provides fun provideProductoDao(db: AppDatabase): ProductoDao = db.productoDao()
 
     @Provides fun provideCategoriaDao(db: AppDatabase): CategoriaDao = db.categoriaDao()
+
+    @Provides fun provideUnidadDao(db: AppDatabase): UnidadDao = db.unidadDao()
 
     @Provides fun provideUsuarioDao(db: AppDatabase): UsuarioDao = db.usuarioDao()
 

@@ -5,9 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
-
     <androidx.core.widget.NestedScrollView
-        android:id="@+id/dashboardContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
@@ -23,7 +21,6 @@
                 style="?attr/textAppearanceTitleLarge"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:gravity="left"
                 android:text="VERCOM"
                 android:textStyle="bold" /> <!-- Grid de Saldos Material 3 -->
@@ -36,21 +33,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="left"
-                android:text="Turno #123 - Operador Yordani"
+                android:text="Turno # "
                 android:textStyle="bold" /> <!-- Grid de Saldos Material 3 -->
             <GridLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="16dp"
                 android:columnCount="2"
                 android:rowCount="1"> <!-- Saldo Inicial -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardSaldoInicial"
                     style="?attr/materialCardViewElevatedStyle"
                     android:layout_width="0dp"
                     android:layout_height="160dp"
                     android:layout_columnWeight="1"
-                    android:layout_margin="8dp"
                     app:cardBackgroundColor="?attr/colorTertiaryContainer"
                     app:cardCornerRadius="28dp">
 
@@ -62,7 +57,7 @@
                         <ImageView
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:src="@drawable/ic_account_balance"
+                            android:src="@drawable/ic_account_balance_128"
                             app:tint="?attr/colorOnTertiaryContainer" />
 
                         <TextView
@@ -75,22 +70,21 @@
 
                         <TextView
                             android:id="@+id/tvSaldoInicial"
-                            style="?attr/textAppearanceHeadlineSmall"
+                            style="?attr/textAppearanceBodyMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentBottom="true"
-                            android:text="$1,500.00"
+                            android:text="0"
                             android:textColor="?attr/colorOnTertiaryContainer"
                             android:textStyle="bold" />
                     </RelativeLayout>
                 </com.google.android.material.card.MaterialCardView> <!-- Saldo Final -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardSaldoFinal"
                     style="?attr/materialCardViewElevatedStyle"
                     android:layout_width="0dp"
                     android:layout_height="160dp"
                     android:layout_columnWeight="1"
-                    android:layout_margin="8dp"
+                    android:layout_marginStart="16dp"
                     app:cardBackgroundColor="?attr/colorPrimaryContainer"
                     app:cardCornerRadius="28dp">
 
@@ -102,7 +96,7 @@
                         <ImageView
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:src="@drawable/ic_account_wallet"
+                            android:src="@drawable/ic_account_wallet_128"
                             app:tint="?attr/colorOnPrimaryContainer" />
 
                         <TextView
@@ -115,43 +109,50 @@
 
                         <TextView
                             android:id="@+id/tvSaldoFinal"
-                            style="?attr/textAppearanceHeadlineSmall"
+                            style="?attr/textAppearanceBodyMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentBottom="true"
-                            android:text="$2,840.50"
+                            android:text="0"
                             android:textColor="?attr/colorOnPrimaryContainer"
                             android:textStyle="bold" />
                     </RelativeLayout>
                 </com.google.android.material.card.MaterialCardView>
-            </GridLayout> <!-- Secciones de Resumen -->
+            </GridLayout>
+            <!-- Secciones de Resumen -->
             <TextView
-                style="?attr/textAppearanceTitleMedium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginVertical="16dp"
-                android:text="Resumen por operaciones"
-                android:textColor="?attr/colorPrimary" />
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/resumen_por_operaciones"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerResumenOperaciones"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false" />
+                android:nestedScrollingEnabled="false"
+                android:visibility="visible"
+                tools:listitem="@layout/item_header_operacion"
+                tools:visibility="visible" />
 
             <TextView
-                style="?attr/textAppearanceTitleMedium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginVertical="16dp"
-                android:text="Resumen por metodo de pago"
-                android:textColor="?attr/colorPrimary" />
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/metodo_pago"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerResumenMPago"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false" />
+                android:nestedScrollingEnabled="false"
+                tools:listitem="@layout/item_header_pago" />
 
             <!-- Historial de Cierre -->
             <com.google.android.material.card.MaterialCardView
@@ -169,8 +170,9 @@
                     android:padding="16dp">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Btn.Icon.Small"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
                         android:src="@drawable/ic_history"
                         app:tint="?attr/colorPrimary" />
 
@@ -180,12 +182,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
-                        android:text="Historial de cierre" />
-
+                        android:text="@string/historial_de_turnos" />
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:alpha="0.5"
                         android:src="@drawable/ic_chevron_right" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView> <!-- Acciones Rápidas Inferiores -->
@@ -195,14 +195,6 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnNuevaOperacion"
-                    style="@style/Widget.Material3.Button"
-                    android:layout_width="match_parent"
-                    android:layout_height="64dp"
-                    android:text="Nueva Operación"
-                    app:icon="@drawable/ic_add" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -211,18 +203,20 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnReporte"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
                         android:layout_width="0dp"
-                        android:layout_height="56dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
+                        app:icon="@drawable/ic_reporte"
                         android:text="Reporte" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCerrarTurno"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
-                        android:layout_height="56dp"
+                        android:layout_height="wrap_content"
+                        app:icon="@drawable/ic_cierre"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:text="Cerrar Turno" />
@@ -230,4 +224,19 @@
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAddOperacion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="24dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="8dp"
+        android:contentDescription="@string/action_settings"
+        android:src="@drawable/ic_venta"
+        app:backgroundTint="@color/vercom_primary_light"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+        app:tint="@color/white" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

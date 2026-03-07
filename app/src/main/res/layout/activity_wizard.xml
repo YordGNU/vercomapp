@@ -5,7 +5,7 @@
     android:theme="@style/ThemeOverlay.Vercom.FullscreenContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/fullscreenBackgroundColor"
+    android:background="@color/vercom_surface_fullscrem"
     tools:context=".WizardActivity">
 
     <androidx.viewpager2.widget.ViewPager2
@@ -18,8 +18,8 @@
         android:layout_height="match_parent"
         android:fitsSystemWindows="true">
 
-          <LinearLayout android:id="@+id/fullscreen_content_controls"
-            style="@style/Widget.Theme.Vercom.ButtonBar.Fullscreen"
+          <LinearLayout
+              style="@style/Widget.Theme.Vercom.ButtonBar.Fullscreen"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="bottom|center_horizontal"
@@ -34,7 +34,8 @@
             android:layout_marginBottom="50dp"
             app:dotsColor="@color/vercom_surface_light"
             app:dotsSize="8dp"
-            app:dotsSpacing="4dp"
+            app:dotsSpacing="5dp"
+            app:dotsClickable="false"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

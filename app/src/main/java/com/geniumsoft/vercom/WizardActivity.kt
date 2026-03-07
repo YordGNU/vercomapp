@@ -22,6 +22,7 @@ import com.geniumsoft.vercom.ui.wizard.PuntoVentaFragment
 import com.geniumsoft.vercom.ui.wizard.SincronizarFragment
 import com.geniumsoft.vercom.ui.wizard.WizardViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import androidx.core.content.edit
 
 /**
  * An example full-screen activity that shows and hides the system UI (i.e.
@@ -63,13 +64,13 @@ class WizardActivity : AppCompatActivity() {
     }
 
     fun finalizarWizard(apiUrl: String, darkMode: Boolean, operador: String, puntoVenta: String) {
-        val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
-        prefs.putString("apiUrl", apiUrl)
-        prefs.putBoolean("darkMode", darkMode)
-        prefs.putString("operadorInicial", operador)
-        prefs.putString("puntoVenta", puntoVenta)
-        prefs.putBoolean("firstRun", false)
-        prefs.apply()
+        getSharedPreferences("settings", Context.MODE_PRIVATE).edit {
+            putString("apiUrl", apiUrl)
+            putBoolean("darkMode", darkMode)
+            putString("operadorInicial", operador)
+            putString("puntoVenta", puntoVenta)
+            putBoolean("firstRun", false)
+        }
 
         startActivity(Intent(this, MainActivity::class.java))
         finish()

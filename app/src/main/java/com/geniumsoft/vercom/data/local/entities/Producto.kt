@@ -20,6 +20,7 @@ data class Producto(
     val pendienteSync: Boolean = true,
     val imagenUri: String?,
     val categoria: Int,
+    val unidad: Int,
     var permiteDecimales: Boolean = false
 ): Serializable {
     override fun toString(): String {

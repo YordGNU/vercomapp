@@ -4,8 +4,9 @@ import android.annotation.SuppressLint
 import android.app.DatePickerDialog
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.ShapeDrawable
+import android.graphics.drawable.shapes.RoundRectShape
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -32,6 +33,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.NotificacionHelper
 import com.geniumsoft.vercom.core.utils.Utils
@@ -45,15 +47,12 @@ import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import com.geniumsoft.vercom.ui.features.scanner.ScannerSharedViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalDateTime.*
+import java.time.LocalDateTime.now
+import java.time.LocalDateTime.of
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 
 @AndroidEntryPoint
@@ -111,14 +110,13 @@ class AgregarOperacionFragment() : Fragment() {
         configurarSwipe()
         configurarBuscador()
         configurarNotificaciones()
-
     }
 
 
     private fun configurarNotificaciones() {
         viewmodel.notificationManager.notificacion.observe(viewLifecycleOwner) { notif ->
             notif?.let {
-                AgregarOperacionFragment.Notification.show(
+                Notification.show(
                     requireContext(),
                     title = it.tipo.name,
                     message = it.mensaje,
@@ -130,11 +128,13 @@ class AgregarOperacionFragment() : Fragment() {
         }
     }
 
+
     @Deprecated("Deprecated in Java")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.menu_agregar_operacion, menu)
         super.onCreateOptionsMenu(menu, inflater)
     }
+
 
     @Deprecated("Deprecated in Java")
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -143,52 +143,50 @@ class AgregarOperacionFragment() : Fragment() {
                 findNavController().navigate(R.id.action_agregarOperacion_to_zxing_barcode_scanner)
                 true
             }
-            else -> super.onOptionsItemSelected(item)
+
+            else -> {
+                super.onOptionsItemSelected(item)
+            }
         }
     }
 
     private fun configurarRecyclerView() {
         // Crear adapter una sola vez
-        productoAdapter = ProductoAdapter(
-            viewModel = viewmodel
-        )
+        productoAdapter = ProductoAdapter(viewModel = viewmodel)
 
-        // Configurar RecyclerView (una sola asignaci贸n)
+        // Configurar RecyclerView
         binding.recyclerProductos.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = productoAdapter
-            setHasFixedSize(true) // mejora rendimiento
+            setHasFixedSize(false) // 🔑 permite recalcular altura dinámicamente
+            isNestedScrollingEnabled = false // 🔑 integra el scroll con el NestedScrollView
         }
 
-        // Observer de productos con submitList seguro (evita ANR)
+        // Observer de productos filtrados (usa la lista filtrada, no la base)
         viewmodel.productos.observe(viewLifecycleOwner) { lista ->
-            binding.recyclerProductos.post {
-                productoAdapter.submitList(lista)
-            }
+            productoAdapter.submitList(lista)
         }
 
-        //Observe actualizar resumen
+        // Observer para actualizar resumen
         viewmodel.resumen.observe(viewLifecycleOwner) { r ->
             binding.textTotalProductos.text = r.totalProductos.toString()
-            binding.textTotal.text = "$" + String.format("%.2f", r.subtotal)
+            binding.textTotal.text = "$${String.format("%.2f", r.subtotal)}"
+            binding.listCount.text = "ITEM ACTUALES (${r.item})"
         }
 
-        // Ocultar/mostrar formulario sin relayout pesado
+        // Ocultar/mostrar footer sin relayout pesado
         viewmodel.enEdicionCantidad.observe(viewLifecycleOwner) { enEdicion ->
-            if(enEdicion) {
-                ocultarFormulario()
-            }else{
-                mostrarFormulario()
-            }
+            if (enEdicion) ocultarFooter() else mostrarFooter()
         }
     }
 
     private fun configurarBuscador() {
         val adapterDropdown = ArrayAdapter<Producto>(
             requireContext(),
-            android.R.layout.simple_dropdown_item_1line,
+            R.layout.simple_producto_list,
             mutableListOf()
         )
+
         binding.autoBuscarProducto.setAdapter(adapterDropdown)
 
         binding.autoBuscarProducto.setOnItemClickListener { _, _, position, _ ->
@@ -198,7 +196,6 @@ class AgregarOperacionFragment() : Fragment() {
 
         binding.autoBuscarProducto.addTextChangedListener { texto ->
             val query = texto?.toString()?.trim().orEmpty()
-
             lifecycleScope.launch {
                 viewmodel.buscarProducto(query).collect { productos ->
                     adapterDropdown.clear()
@@ -219,6 +216,7 @@ class AgregarOperacionFragment() : Fragment() {
         binding.btnCancelar.setOnClickListener {
             findNavController().navigateUp()
         }
+
         // 馃敼 Bot贸n para agregar producto
         binding.btnAgregarProducto.setOnClickListener {
             val producto = productoSeleccionado
@@ -226,11 +224,16 @@ class AgregarOperacionFragment() : Fragment() {
             val cantidad = cantidadTexto?.toDoubleOrNull()
 
             if (producto == null) {
-                Toast.makeText(requireContext(), "Debe seleccionar un producto válido de la lista", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    requireContext(),
+                    "Debe seleccionar un producto válido de la lista",
+                    Toast.LENGTH_SHORT
+                ).show()
                 return@setOnClickListener
             }
             if (cantidad == null || cantidad <= 0) {
-                Toast.makeText(requireContext(), "Ingrese una cantidad válida", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Ingrese una cantidad válida", Toast.LENGTH_SHORT)
+                    .show()
                 return@setOnClickListener
             }
 
@@ -254,19 +257,25 @@ class AgregarOperacionFragment() : Fragment() {
 
             // Validaciones
             if (fechaTexto == null) {
-                Toast.makeText(requireContext(), "Ingrese una fecha v谩lida", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Ingrese una fecha v谩lida", Toast.LENGTH_SHORT)
+                    .show()
                 return@setOnClickListener
             }
             if (tipoOperacionId == null) {
-                Toast.makeText(requireContext(), "Seleccione el tipo de operaci贸n", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    requireContext(),
+                    "Seleccione el tipo de operaci贸n",
+                    Toast.LENGTH_SHORT
+                ).show()
                 return@setOnClickListener
             }
             if (detalles.isEmpty()) {
-                Toast.makeText(requireContext(), "Agregue al menos un producto", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Agregue al menos un producto", Toast.LENGTH_SHORT)
+                    .show()
                 return@setOnClickListener
             }
 
-            var fechaformat = Utils.parseFechaConHoraActual(fechaTexto)
+            val fechaformat = Utils.parseFechaConHoraActual(fechaTexto)
 
             // Calcular importe total
             val importeTotal = detalles.sumOf { it.importe }
@@ -314,19 +323,26 @@ class AgregarOperacionFragment() : Fragment() {
         }
 
         // Listener para capturar selecci贸n
-        binding.editTipoOperacion.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                val tipoOperacionId = when (position) {
-                    0 -> 1 // Entrada
-                    1 -> 2 // Venta
-                    2 -> 3 // Devoluci贸n
-                    3 -> 4 // Merma
-                    else -> 1
+        binding.editTipoOperacion.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    val tipoOperacionId = when (position) {
+                        0 -> 1 // Entrada
+                        1 -> 2 // Venta
+                        2 -> 3 // Devoluci贸n
+                        3 -> 4 // Merma
+                        else -> 1
+                    }
+                    viewmodel.setTipoOperacion(tipoOperacionId)
                 }
-                viewmodel.setTipoOperacion(tipoOperacionId)
+
+                override fun onNothingSelected(parent: AdapterView<*>) {}
             }
-            override fun onNothingSelected(parent: AdapterView<*>) {}
-        }
     }
 
     private fun obtenerTipoOperacionSeleccionado(): Int? {
@@ -352,27 +368,24 @@ class AgregarOperacionFragment() : Fragment() {
     }
 
     private fun configurarSwipe() {
-        val swipeCallback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
-
+        val itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
+            0,
+            ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
+        ) {
             override fun onMove(
                 recyclerView: RecyclerView,
                 viewHolder: RecyclerView.ViewHolder,
                 target: RecyclerView.ViewHolder
-            ): Boolean {
-                return false // No soportamos mover items
-            }
+            ): Boolean = false
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
                 val position = viewHolder.adapterPosition
-                val detalle = productoAdapter.currentList[position]
+                val producto = productoAdapter.currentList[position]
 
-                // 馃敟 Eliminar desde el ViewModel (lista estable)
-                viewmodel.eliminarProducto(detalle)
-
-                Toast.makeText(requireContext(), "Producto eliminado", Toast.LENGTH_SHORT).show()
+                viewmodel.eliminarProducto(producto)
+                productoAdapter.notifyItemChanged(position)
             }
 
-            // 馃敟 Dibujar fondo rojo + icono de basura
             override fun onChildDraw(
                 c: Canvas,
                 recyclerView: RecyclerView,
@@ -380,54 +393,86 @@ class AgregarOperacionFragment() : Fragment() {
                 dX: Float,
                 dY: Float,
                 actionState: Int,
-                isCurrentlyActive: Boolean
+                isCurrentlyActive: Boolean,
             ) {
                 val itemView = viewHolder.itemView
-                val background = ColorDrawable(Color.parseColor("#FF4444"))
-                val icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_delete)
+                val context = recyclerView.context
 
-                // Fondo rojo
-                if (dX > 0) { // derecha
-                    background.setBounds(itemView.left, itemView.top, itemView.left + dX.toInt(), itemView.bottom)
-                } else { // izquierda
-                    background.setBounds(itemView.right + dX.toInt(), itemView.top, itemView.right, itemView.bottom)
+                val icon: Drawable?
+                val backgroundColor: Int
+
+                if (dX > 0) {
+                    backgroundColor = context.getColor(R.color.vercom_error_light)
+                    icon = ContextCompat.getDrawable(context, R.drawable.ic_delete_48)
+                } else {
+                    backgroundColor = context.getColor(R.color.vercom_error_light)
+                    icon = ContextCompat.getDrawable(context, R.drawable.ic_delete_48)
                 }
+
+                // 🔹 Fondo redondeado
+                val cornerRadius = 32f
+                val background = ShapeDrawable(
+                    RoundRectShape(
+                        FloatArray(8) { cornerRadius }, // esquinas redondeadas
+                        null,
+                        null
+                    )
+                )
+                background.paint.color = backgroundColor
+
+                // Ajustar al área del item
+                if (dX > 0) {
+                    background.setBounds(
+                        itemView.left,
+                        itemView.top,
+                        itemView.left + dX.toInt(),
+                        itemView.bottom
+                    )
+                } else {
+                    background.setBounds(
+                        itemView.right + dX.toInt(),
+                        itemView.top,
+                        itemView.right,
+                        itemView.bottom
+                    )
+                }
+
                 background.draw(c)
 
-                // Icono centrado verticalmente
+                // 🔹 Dibujar el ícono centrado verticalmente
                 icon?.let {
                     val iconMargin = (itemView.height - it.intrinsicHeight) / 2
                     val iconTop = itemView.top + iconMargin
                     val iconBottom = iconTop + it.intrinsicHeight
 
-                    if (dX > 0) { // derecha
+                    if (dX > 0) {
                         val iconLeft = itemView.left + iconMargin
                         val iconRight = iconLeft + it.intrinsicWidth
                         it.setBounds(iconLeft, iconTop, iconRight, iconBottom)
-                    } else { // izquierda
+                    } else {
                         val iconRight = itemView.right - iconMargin
                         val iconLeft = iconRight - it.intrinsicWidth
                         it.setBounds(iconLeft, iconTop, iconRight, iconBottom)
                     }
-
                     it.draw(c)
                 }
 
-                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
+                super.onChildDraw(
+                    c,
+                    recyclerView,
+                    viewHolder,
+                    dX,
+                    dY,
+                    actionState,
+                    isCurrentlyActive
+                )
             }
-        }
-
-        ItemTouchHelper(swipeCallback).attachToRecyclerView(binding.recyclerProductos)
+        })
+        itemTouchHelper.attachToRecyclerView(binding.recyclerProductos)
     }
 
-    private fun ocultarFormulario() {
-        binding.layoutFormulario.animate()
-            .alpha(0f)
-            .setDuration(150) // m谩s corto y suave
-            .withEndAction {
-                binding.layoutFormulario.visibility = View.GONE
-                binding.layoutFormulario.alpha = 1f // reset para futuras animaciones
-            }
+
+    private fun ocultarFooter() {
         binding.footer.animate()
             .alpha(0f)
             .setDuration(150) // m谩s corto y suave
@@ -437,15 +482,7 @@ class AgregarOperacionFragment() : Fragment() {
             }
     }
 
-    private fun mostrarFormulario() {
-        binding.layoutFormulario.apply {
-            alpha = 0f
-            visibility = View.VISIBLE
-            animate()
-                .alpha(1f)
-                .setDuration(150)
-                .start()
-        }
+    private fun mostrarFooter() {
         binding.footer.apply {
             alpha = 0f
             visibility = View.VISIBLE
@@ -517,7 +554,8 @@ class AgregarOperacionFragment() : Fragment() {
                         viewModel.actualizarCantidad(detalle.productoId, cantidad)
 
                         binding.txtCantidad.clearFocus()
-                        val imm = binding.root.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                        val imm =
+                            binding.root.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                         imm.hideSoftInputFromWindow(binding.txtCantidad.windowToken, 0)
                         true
                     } else false
@@ -550,15 +588,21 @@ class AgregarOperacionFragment() : Fragment() {
                 binding.txtPrecio.text = "PRECIO: $${"%.2f".format(detalle.precioUnitario)}"
                 binding.txtCantidad.setText(detalle.cantidad.toInt().toString())
                 binding.txtImporte.text = "IMP: $${"%.2f".format(detalle.importe)}"
-                if(viewModel.tipoOperacionId.value == 2) {
-                     binding.swTanfer.isEnabled = true
-                     detalle.metodoPago = false
+                if (viewModel.tipoOperacionId.value == 2) {
+                    binding.swTanfer.isEnabled = true
+                    detalle.metodoPago = false
                 }
 
-                if (!detalle.productoImg.isNullOrEmpty()) {
-                    val bitmap = Utils.decodeBitmapCorrigiendoOrientacion(detalle.productoImg, 200)
-                    binding.imgProducto.setImageBitmap(bitmap)
-                }
+                Glide.with(itemView.context)
+                    .load(detalle.productoImg) // puede ser String, Uri o File
+                    .placeholder(R.drawable.ic_placeholder) // imagen por defecto
+                    .error(R.drawable.ic_producto)       // si falla la carga
+                    .into(binding.imgProducto)
+
+                /*   if (!detalle.productoImg.isNullOrEmpty()) {
+                       val bitmap = Utils.decodeBitmapCorrigiendoOrientacion(detalle.productoImg, 200)
+                       binding.imgProducto.setImageBitmap(bitmap)
+                   }*/
             }
 
             fun bindPayloads(payload: Bundle) {
@@ -581,7 +625,11 @@ class AgregarOperacionFragment() : Fragment() {
             holder.bind(getItem(position))
         }
 
-        override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: MutableList<Any>) {
+        override fun onBindViewHolder(
+            holder: ViewHolder,
+            position: Int,
+            payloads: MutableList<Any>
+        ) {
             if (payloads.isNotEmpty()) {
                 val bundle = payloads[0] as Bundle
                 holder.bindPayloads(bundle)
@@ -593,7 +641,10 @@ class AgregarOperacionFragment() : Fragment() {
 
     class DiffPOperacionCallback : DiffUtil.ItemCallback<OperacionDetalle>() {
 
-        override fun areItemsTheSame(oldItem: OperacionDetalle, newItem: OperacionDetalle): Boolean {
+        override fun areItemsTheSame(
+            oldItem: OperacionDetalle,
+            newItem: OperacionDetalle
+        ): Boolean {
             return if (oldItem.metodoPago != null) {
                 oldItem.productoId == newItem.productoId &&
                         oldItem.metodoPago == newItem.metodoPago
@@ -602,7 +653,10 @@ class AgregarOperacionFragment() : Fragment() {
             }
         }
 
-        override fun areContentsTheSame(oldItem: OperacionDetalle, newItem: OperacionDetalle): Boolean {
+        override fun areContentsTheSame(
+            oldItem: OperacionDetalle,
+            newItem: OperacionDetalle
+        ): Boolean {
             return oldItem == newItem
         }
 

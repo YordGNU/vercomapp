@@ -66,10 +66,7 @@ class TurnoFragment : Fragment(R.layout.fragment_abrir_turno) {
 
         binding.btnAbrirTurno.setOnClickListener {
            val observaciones = binding.etObservaciones.text?.toString()
-
             viewModel.abrirTurno(
-                usuarioId = 1, // aquí puedes pasar el usuario real
-                usuarioNombre = "Operador",
                 observaciones = observaciones
             )
         }

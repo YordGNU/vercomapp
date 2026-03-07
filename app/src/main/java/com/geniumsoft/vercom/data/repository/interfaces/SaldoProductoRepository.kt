@@ -1,9 +1,11 @@
 package com.geniumsoft.vercom.data.repository.interfaces
 
 import com.geniumsoft.vercom.data.local.dao.SaldoProductoDao
+import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
 import com.geniumsoft.vercom.data.local.entities.Turno
 import com.geniumsoft.vercom.domain.models.SaldoProductoUI
+import java.util.Date
 import javax.inject.Inject
 
 class SaldoProductoRepository @Inject constructor(
@@ -56,6 +58,19 @@ class SaldoProductoRepository @Inject constructor(
 
     suspend fun obtenerTurnoActual(): Turno? {
         return saldoProductoDao.obtenerTurnoActual()
+    }
+
+    suspend fun obtenerProductoPorId(id: Int): Producto?{
+        return saldoProductoDao.obtenerProductoPorId(id)
+    }
+
+    fun actualizarSaldoFinalProducto(
+        turnoId: Int,
+        productoId: Int,
+        saldoFinal: Double,
+        cantidadFinal: Double,
+        fecha: java.util.Date
+    ) {
     }
 
 }

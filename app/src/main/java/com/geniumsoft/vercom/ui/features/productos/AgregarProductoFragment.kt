@@ -17,12 +17,14 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.map
 import androidx.navigation.fragment.findNavController
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.NotificacionHelper
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
+import com.geniumsoft.vercom.data.local.entities.Unidad
 import com.geniumsoft.vercom.databinding.FragmentAgregarProductoBinding
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import com.geniumsoft.vercom.ui.features.scanner.ScannerSharedViewModel
@@ -112,6 +114,13 @@ class AgregarProductoFragment : Fragment() {
             }
         }
 
+        // Observamos categorías locales desde el ViewModel
+        viewModel.unidadesLocal.observe(viewLifecycleOwner) { lista ->
+            if (lista.isNotEmpty()) {
+                configurarSelectorUnidad(lista)
+            }
+        }
+
     }
 
     private fun configurarSelectorCategoria(items: List<Categoria>) {
@@ -119,7 +128,7 @@ class AgregarProductoFragment : Fragment() {
         val adapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_dropdown_item_1line,
-            items.map { it.nombre }   // mostramos solo nombres
+            items.map { it.nombre }   // solo nombres
         )
 
         binding.etCategoria.setAdapter(adapter)
@@ -132,7 +141,7 @@ class AgregarProductoFragment : Fragment() {
         // Listener de selección
         binding.etCategoria.setOnItemClickListener { parent, _, position, _ ->
             val categoriaSeleccionada = items[position]
-            val categoriaId = categoriaSeleccionada.id
+            val categoriaId = categoriaSeleccionada.idremote?: categoriaSeleccionada.id
 
             // Guardar el id en el ViewModel o variable temporal
             viewModel.setCategoriaSeleccionada(categoriaId, categoriaSeleccionada.nombre)
@@ -153,17 +162,59 @@ class AgregarProductoFragment : Fragment() {
         }
     }
 
+    private fun configurarSelectorUnidad(items: List<Unidad>) {
+        // Adapter con entidades de Room
+        val adapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_dropdown_item_1line,
+            items.map { it.nombre }   // solo nombres
+        )
+
+        binding.etUnidad.setAdapter(adapter)
+
+        binding.etUnidad.setOnClickListener {
+            binding.etUnidad.showDropDown()
+        }
+
+        // Listener de selección
+        binding.etUnidad.setOnItemClickListener { parent, _, position, _ ->
+            val UnidadSeleccionada = items[position]
+            val UnidadId = UnidadSeleccionada.idExterno?: UnidadSeleccionada.idLocal
+
+            // Guardar el id en el ViewModel o variable temporal
+            viewModel.setUnidadSeleccionada(UnidadId, UnidadSeleccionada.nombre)
+        }
+
+        // Observamos notificaciones
+        viewModel.notificationManager.notificacion.observe(viewLifecycleOwner) { notif ->
+            notif?.let {
+                Notification.show(
+                    requireContext(),
+                    title = it.tipo.name,
+                    message = it.mensaje,
+                    type = it.tipo
+                )
+                viewModel.notificationManager.limpiar()
+                limpiarCampos()
+            }
+        }
+    }
+
     private fun guardarProducto() {
+        val categoria = binding.etCategoria.text.toString().trim()
+        val unidad = binding.etUnidad.text.toString().trim()
         val nombre = binding.etNombre.text.toString().trim()
         val codigo = binding.etCodigo.text.toString().trim()
         val precio = binding.etPrecio.text.toString().toDoubleOrNull() ?: 0.0
         val costo = binding.etCosto.text.toString().toDoubleOrNull() ?: 0.0
         val stock = binding.etStock.text.toString().toDoubleOrNull() ?: 0.0
 
-        if (nombre.isEmpty() || codigo.isEmpty()) {
+        if (nombre.isEmpty() || codigo.isEmpty() || precio.isNaN() || costo.isNaN() || stock.isNaN()) {
             Snackbar.make(requireView(), "Completa todos los campos obligatorios", Snackbar.LENGTH_SHORT).show()
             return
         }
+        val categoriaID = viewModel.categoriasLocal.value?.single { it.nombre == categoria }?.idremote?:id
+        val unidadID = viewModel.unidadesLocal.value?.single{it.nombre == unidad}?.idExterno?:id
 
         val producto = Producto(
             nombre = nombre,
@@ -172,12 +223,12 @@ class AgregarProductoFragment : Fragment() {
             costo = costo,
             stock = stock,
             pendienteSync = true,
-            categoria = viewModel.categoriaSeleccionadaId,
+            categoria = categoriaID,
+            unidad = unidadID,
             imagenUri = imagenSeleccionada
         )
         viewModel.agregarProducto(producto)
     }
-
     private fun copiarImagenLocal(uri: Uri): String? {
         return try {
             // Decodificar solo bounds primero
@@ -256,13 +307,12 @@ class AgregarProductoFragment : Fragment() {
         binding.etNombre.text?.clear()
         binding.etCodigo.text?.clear()
         binding.etCategoria.text?.clear()
+        binding.etUnidad.text?.clear()
         binding.etPrecio.text?.clear()
         binding.etCosto.text?.clear()
         binding.etStock.text?.clear()
-        // Si usas imagen
         imagenSeleccionada = null
         binding.ivProduct.setImageResource(R.drawable.ic_producto)
-        // Opcional: devolver el foco al primer campo
         binding.etNombre.requestFocus()
     }
 
@@ -314,6 +364,5 @@ class AgregarProductoFragment : Fragment() {
             return categorias[position].id.toLong()
         }
     }
-
 
 }

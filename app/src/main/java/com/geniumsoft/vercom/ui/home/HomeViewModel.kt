@@ -22,30 +22,34 @@ class HomeViewModel @Inject constructor(
     private val repoOperacion: OperacionRepository,
     private val repoProducto: ProductoRepository
 
-) : ViewModel(){
+) : ViewModel() {
     private val _saldoInicial = MutableLiveData<Double?>()
     val saldoInicial: LiveData<Double?> get() = _saldoInicial
 
     private val _saldoFinal = MutableLiveData<Double?>()
     val saldoFinal: LiveData<Double?> get() = _saldoFinal
 
-    private val _resumenPago =  MutableLiveData<List<ResumenPago>>()
+    private val _resumenPago = MutableLiveData<List<ResumenPago>>()
     val resumenPago: LiveData<List<ResumenPago>> = _resumenPago
 
     private val _resumenOperacion = MutableLiveData<List<ResumenOperacion>>()
     val resumenOperacion: LiveData<List<ResumenOperacion>> = _resumenOperacion
+
+    private val _turno = MutableLiveData<Turno?>()
+    val turno: LiveData<Turno?> get() = _turno
 
     fun cargarDatos() {
         viewModelScope.launch {
             val turnoActual = repoTurno.obtenerTurnoActual()
             val saldoActual = repoProducto.getSaldoActual()
             _saldoInicial.value = turnoActual?.saldoInicial
-            _saldoFinal.value = saldoActual
+            _saldoFinal.value = if (turnoActual != null) saldoActual else 0.0
             val operaciones = repoOperacion.obtenerOperacionesParaCierrePorCategoria()
             val resumenTOperacion = generarResumenPorOperacion(operaciones)
-            val resumenPago= generarResumenPorMetodoPago(operaciones)
+            val resumenPago = generarResumenPorMetodoPago(operaciones)
             _resumenPago.value = resumenPago
             _resumenOperacion.value = resumenTOperacion
+            _turno.value = turnoActual
         }
     }
 
@@ -59,7 +63,8 @@ class HomeViewModel @Inject constructor(
                         val nombre = items[0].nombreProducto
                         val cantidad = items.sumOf { it.cantidad }
                         val importe = items.sumOf { it.importe }
-                        DetalleProductoResumen(nombre, sku,  cantidad, importe)
+                        val precio = items[0].precioUnitario
+                        DetalleProductoResumen(nombre, sku, cantidad, precio, importe)
                     }
                 ResumenOperacion(
                     tipoOperacion = tipo,
@@ -71,11 +76,14 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun generarResumenPorMetodoPago(operaciones: List<OperacionConDetalles>): List<ResumenPago> {
-        val todosLosDetalles = operaciones.flatMap { it.detalles }
+        val data = operaciones
+            .filter { it.operacion.tipoOperacionId == 2 }
+            .flatMap { it.detalles }
+
         // 🔹 Agrupar por tipo de pago
-        val operaciones = todosLosDetalles.groupBy { it.metodoPago }
+        val operaciones = data.groupBy { it.metodoPago }
             .map { (tipoPagoId, detalles) ->
-                val metodo = if(tipoPagoId == true){
+                val metodo = if (tipoPagoId == true) {
                     "TRANFER."
                 } else {
                     "EFECTIVO"
@@ -87,8 +95,10 @@ class HomeViewModel @Inject constructor(
                         DetalleProductoResumen(
                             productoNombre = items[0].nombreProducto,
                             productoSKU = sku,
+                            precio = items[0].precioUnitario,
                             cantidad = items.sumOf { it.cantidad },
                             importe = items.sumOf { it.importe }
+
                         )
                     }
                 ResumenPago(

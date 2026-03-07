@@ -48,6 +48,10 @@ class OperadorFragment : Fragment() {
                 )
                 binding.etOperador.setAdapter(adapter)
 
+                binding.etOperador.setOnClickListener {
+                    binding.etOperador.showDropDown()
+                }
+
                 binding.etOperador.setOnItemClickListener { _, _, position, _ ->
                     val seleccionado = lista[position]
                     viewModel.setOperador(seleccionado.userID, seleccionado.userName)

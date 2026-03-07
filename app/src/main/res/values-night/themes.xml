@@ -1,10 +1,10 @@
 <resources>
     <!-- Base application theme. -->
     <style name="Theme.Vercom" parent="Theme.Material3.Dark.NoActionBar">
+
         <!-- Primary -->
         <item name="colorPrimary">@color/vercom_primary_dark</item>
         <item name="colorOnPrimary">@color/vercom_on_primary_dark</item>
-        <item name="colorPrimaryVariant">@color/vercom_primary_dark</item>
 
         <!-- Secondary -->
         <item name="colorSecondary">@color/vercom_secondary_dark</item>
@@ -20,17 +20,24 @@
         <item name="colorOnSurface">@color/vercom_on_surface_dark</item>
         <item name="colorOnBackground">@color/vercom_on_background_dark</item>
 
-        <!-- Estados -->
+        <!-- Error / Success / Info -->
         <item name="colorError">@color/vercom_error_dark</item>
+        <item name="colorOnError">@color/white</item>
 
+        <!-- Compatibilidad AppCompat -->
+        <item name="colorControlNormal">@color/vercom_on_surface_dark</item>
+        <item name="colorControlActivated">@color/vercom_primary_dark</item>
+        <item name="colorControlHighlight">@color/vercom_secondary_dark</item>
+        <item name="colorButtonNormal">@color/vercom_primary_dark</item>
 
-        <!-- Tipografía Material3 -->
+        <!-- Tipografía -->
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Material3.BodyLarge</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Material3.BodyMedium</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Material3.BodySmall</item>
+
     </style>
 
-    <style name="Theme.Vercom.NoActionBar">
+    <style name="Theme.Vercom.NoActionBar" parent="Theme.Vercom">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>

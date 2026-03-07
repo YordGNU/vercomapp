@@ -53,7 +53,6 @@
 
     <!-- Texto guía -->
     <TextView
-        android:id="@+id/txtGuide"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Alinea el código QR dentro del recuadro"

@@ -7,9 +7,11 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
+import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
 import com.geniumsoft.vercom.data.local.entities.Turno
 import com.geniumsoft.vercom.domain.models.SaldoProductoUI
+import java.util.Date
 
 @Dao
 interface SaldoProductoDao {
@@ -18,7 +20,22 @@ interface SaldoProductoDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun guardarSaldoProducto(saldo: SaldoProducto)
 
-    // Obtener último saldo de un producto en relación a la fecha de cierre
+
+    @Query("""
+        UPDATE saldo_producto
+        SET saldoFinal = :saldoFinal,
+            cantidadFinal = :cantidadFinal,
+            fecha = :fecha
+        WHERE turnoId = :turnoId AND productoId = :productoId
+    """)
+    suspend fun actualizarSaldoFinalProducto(
+        turnoId: Int,
+        productoId: Int,
+        saldoFinal: Double,
+        cantidadFinal: Double,
+        fecha: Date
+    )
+
 
 
     // Obtener todos los saldos de un producto
@@ -55,18 +72,27 @@ interface SaldoProductoDao {
     @Query("SELECT IFNULL(SUM(saldoInicial), 0) FROM saldo_producto")
     suspend fun obtenerSumaSaldoInicial(): Double
 
-    @Query("""
-    SELECT sp.*, p.nombre, p.codigo, p.precio
-    FROM saldo_producto sp
-    INNER JOIN productos p ON p.idLocal = sp.productoId
-    WHERE sp.turnoId = :turnoId
-    ORDER BY sp.fecha ASC""")
+    @Query(""" SELECT  sp.productoId,
+    p.nombre,
+    p.codigo,
+    p.precio,
+    p.unidad,
+    p.categoria,
+    MIN(sp.cantidadInicial) AS cantidadInicial, 
+    MAX(sp.cantidadFinal) AS cantidadFinal,     
+    MIN(sp.saldoInicial) AS saldoInicial,       
+    MAX(sp.saldoFinal) AS saldoFinal,         
+    MAX(sp.fecha) AS fecha FROM saldo_producto sp
+INNER JOIN productos p ON p.idLocal = sp.productoId
+WHERE sp.turnoId = :turnoId
+GROUP BY sp.productoId, p.nombre, p.codigo, p.precio
+ORDER BY p.nombre ASC""")
     suspend fun obtenerSaldosPorTurnoUI(turnoId: Int): List<SaldoProductoUI>
 
     @Query("""
     SELECT *
     FROM saldo_producto     
-    WHERE  turnoId = :turnoId
+    WHERE  turnoId = :turnoId 
     ORDER BY fecha ASC""")
     suspend fun obtenerSaldosPorTurno(turnoId: Int): List<SaldoProducto>
 
@@ -86,4 +112,12 @@ interface SaldoProductoDao {
         LIMIT 1
     """)
     suspend fun obtenerTurnoActual(): Turno?
+
+
+    @Query("""
+        SELECT * FROM productos
+        WHERE idLocal = :id   
+        LIMIT 1
+    """)
+    fun obtenerProductoPorId(id: Int): Producto?
 }
