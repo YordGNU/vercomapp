@@ -94,7 +94,8 @@ class SincronizarFragment : Fragment() {
                         apiUrl = viewModel.apiUrl.value ?: "",
                         darkMode = viewModel.darkMode.value ?: false,
                         operador = viewModel.operador.value ?: "",
-                        puntoVenta = viewModel.puntoVentaNombre.value ?: ""
+                        puntoVentaID = viewModel.puntoVentaId.value?:0,
+                        puntoVentaNombre = viewModel.puntoVentaNombre.value?:"",
                     )
                 }
             )

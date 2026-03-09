@@ -21,6 +21,7 @@ import androidx.lifecycle.map
 import androidx.navigation.fragment.findNavController
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.NotificacionHelper
+import com.geniumsoft.vercom.core.utils.PreferencesHelper
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
@@ -209,10 +210,23 @@ class AgregarProductoFragment : Fragment() {
         val costo = binding.etCosto.text.toString().toDoubleOrNull() ?: 0.0
         val stock = binding.etStock.text.toString().toDoubleOrNull() ?: 0.0
 
+
         if (nombre.isEmpty() || codigo.isEmpty() || precio.isNaN() || costo.isNaN() || stock.isNaN()) {
             Snackbar.make(requireView(), "Completa todos los campos obligatorios", Snackbar.LENGTH_SHORT).show()
             return
         }
+
+        val prefsHelper = PreferencesHelper(requireContext())
+        val puntoVentaId = prefsHelper.puntoVentaId
+
+        if (puntoVentaId == -1) {
+            Snackbar.make(binding.root,
+                "Debe seleccionar un punto de venta antes de registrar productos",
+                Snackbar.LENGTH_LONG
+            ).show()
+            return
+        }
+
         val categoriaID = viewModel.categoriasLocal.value?.single { it.nombre == categoria }?.idremote?:id
         val unidadID = viewModel.unidadesLocal.value?.single{it.nombre == unidad}?.idExterno?:id
 
@@ -227,7 +241,7 @@ class AgregarProductoFragment : Fragment() {
             unidad = unidadID,
             imagenUri = imagenSeleccionada
         )
-        viewModel.agregarProducto(producto)
+        viewModel.agregarProducto(producto, puntoVentaId)
     }
     private fun copiarImagenLocal(uri: Uri): String? {
         return try {

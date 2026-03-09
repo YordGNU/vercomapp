@@ -36,14 +36,14 @@
         app:boxStrokeWidthFocused="0dp"
         app:endIconMode="clear_text"
         app:hintEnabled="false"
+        android:imeOptions="actionDone"
         app:startIconDrawable="@drawable/ic_user">
-
-        <AutoCompleteTextView
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/etOperador"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:hint="@string/buscar_operador"
             android:imeOptions="actionDone"
+            android:hint="@string/buscar_operador"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
     </com.google.android.material.textfield.TextInputLayout>
 

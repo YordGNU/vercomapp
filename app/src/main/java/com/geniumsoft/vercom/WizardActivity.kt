@@ -23,6 +23,8 @@ import com.geniumsoft.vercom.ui.wizard.SincronizarFragment
 import com.geniumsoft.vercom.ui.wizard.WizardViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.core.content.edit
+import com.geniumsoft.vercom.core.utils.PreferencesHelper
+import com.geniumsoft.vercom.ui.wizard.PermisosFragment
 
 /**
  * An example full-screen activity that shows and hides the system UI (i.e.
@@ -63,14 +65,21 @@ class WizardActivity : AppCompatActivity() {
 
     }
 
-    fun finalizarWizard(apiUrl: String, darkMode: Boolean, operador: String, puntoVenta: String) {
-        getSharedPreferences("settings", Context.MODE_PRIVATE).edit {
-            putString("apiUrl", apiUrl)
-            putBoolean("darkMode", darkMode)
-            putString("operadorInicial", operador)
-            putString("puntoVenta", puntoVenta)
-            putBoolean("firstRun", false)
-        }
+    fun finalizarWizard(
+        apiUrl: String,
+        darkMode: Boolean,
+        operador: String,
+        puntoVentaID: Int,
+        puntoVentaNombre: String
+    ) {
+        val prefsHelper = PreferencesHelper(this)
+
+        prefsHelper.apiUrl = apiUrl
+        prefsHelper.darkMode = darkMode
+        prefsHelper.operadorInicial = operador
+        prefsHelper.puntoVentaId = puntoVentaID
+        prefsHelper.puntoVentaNombre = puntoVentaNombre
+        prefsHelper.firstRun = false
 
         startActivity(Intent(this, MainActivity::class.java))
         finish()
@@ -98,7 +107,7 @@ class WizardActivity : AppCompatActivity() {
 
     class WizardAdapter(activity: AppCompatActivity) : FragmentStateAdapter(activity) {
 
-        override fun getItemCount() = 7 // Bienvenida, API, Apariencia, Operador, PuntoVenta, Confirmación
+        override fun getItemCount() = 8 // Bienvenida, API, Apariencia, Operador, PuntoVenta, Confirmación
 
         override fun createFragment(position: Int): Fragment {
             return when (position) {
@@ -107,8 +116,9 @@ class WizardActivity : AppCompatActivity() {
                 2 -> PuntoVentaFragment()
                 3 -> OperadorFragment()
                 4 -> AparienciaFragment()
-                5 -> ConfirmacionFragment()
-                6 -> SincronizarFragment()
+                5 -> PermisosFragment()
+                6 -> ConfirmacionFragment()
+                7-> SincronizarFragment()
                 else -> BienvenidaFragment()
             }
         }

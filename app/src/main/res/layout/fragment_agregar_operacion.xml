@@ -199,8 +199,8 @@
                 android:layout_gravity="bottom"
                 android:layout_marginTop="12dp"
                 app:cardCornerRadius="24dp"
-                app:cardElevation="4dp"
-                android:layout_margin="8dp"
+                app:cardElevation="2dp"
+                android:layout_margin="4dp"
                 app:layout_anchorGravity="bottom"
                 app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Rounded"
                 app:strokeWidth="0dp">
@@ -273,7 +273,7 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCancelar"
                             style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Cancelar"
@@ -286,7 +286,7 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnGuardarOperacion"
                             style="@style/Widget.Material3.Button"
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Confirmar"

@@ -12,7 +12,6 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
         app:boxBackgroundColor="@color/material_on_surface_stroke"
         app:boxCornerRadiusBottomEnd="12dp"
         app:boxCornerRadiusBottomStart="12dp"
@@ -20,9 +19,11 @@
         app:boxCornerRadiusTopStart="12dp"
         app:boxStrokeWidth="0dp"
         app:boxStrokeWidthFocused="0dp"
+        app:endIconMode="clear_text"
         app:hintEnabled="false"
-        app:layout_constraintBottom_toTopOf="@+id/rvProductos"
+        app:layout_constraintBottom_toTopOf="@id/bannerNotificacion"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.0"
@@ -36,6 +37,48 @@
             android:inputType="text"
             android:paddingVertical="12dp" />
     </com.google.android.material.textfield.TextInputLayout> <!-- Category Chips -->
+    <LinearLayout
+        android:id="@+id/bannerNotificacion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/vercom_info_light"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/iconBanner"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_info" />
+
+        <TextView
+            android:id="@+id/txtBannerMensaje"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="8dp"
+            android:text="Mensaje de notificación"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnBannerAccion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Acción" />
+
+        <ImageButton
+            android:id="@+id/btnBannerCerrar"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_cancel" />
+    </LinearLayout>
+
     <HorizontalScrollView
         android:id="@+id/scrollCategories"
         android:layout_width="match_parent"
@@ -44,14 +87,16 @@
         android:clipToPadding="false"
         android:paddingHorizontal="16dp"
         android:scrollbars="none"
-        app:layout_constraintTop_toBottomOf="@id/searchContainer">
+        app:layout_constraintEnd_toStartOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/bannerNotificacion">
+
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroup"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:singleLine="true"
-            app:singleSelection="true">
-        </com.google.android.material.chip.ChipGroup>
+            app:singleSelection="true" />
     </HorizontalScrollView> <!-- Product Grid -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvProductos"
@@ -62,6 +107,8 @@
         android:paddingHorizontal="12dp"
         android:paddingBottom="80dp"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/scrollCategories"
         tools:listitem="@layout/item_producto" />
     <com.google.android.material.floatingactionbutton.FloatingActionButton

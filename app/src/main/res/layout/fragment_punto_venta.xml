@@ -35,15 +35,15 @@
         app:boxStrokeWidth="0dp"
         app:boxStrokeWidthFocused="0dp"
         app:endIconMode="clear_text"
+        android:imeOptions="actionDone"
         app:hintEnabled="false"
         app:startIconDrawable="@drawable/ic_store">
-
-        <AutoCompleteTextView
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/txtPuntoVenta"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:hint="@string/buscar_punto_de_venta"
             android:imeOptions="actionDone"
+            android:hint="@string/buscar_punto_de_venta"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -63,7 +63,6 @@
             android:text="Estado de carga"
             android:textColor="@color/vercom_on_surface_dark"
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"/>
-
         <ProgressBar
             android:id="@+id/progressPuntosVenta"
             style="?android:attr/progressBarStyleSmallInverse"

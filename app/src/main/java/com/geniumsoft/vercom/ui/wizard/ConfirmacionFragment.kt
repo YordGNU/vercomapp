@@ -69,14 +69,15 @@ class ConfirmacionFragment : Fragment() {
                 viewModel.cargarUnidadesApi()
 
                 // Mostrar SincronizarFragment
-                wizardActivity.binding.viewPagerWizard.currentItem = 6
+                wizardActivity.binding.viewPagerWizard.currentItem = 7
             } else {
                 // Terminar wizard directamente
                 wizardActivity.finalizarWizard(
                     apiUrl = viewModel.apiUrl.value ?: "",
                     darkMode = viewModel.darkMode.value ?: false,
                     operador = viewModel.operador.value ?: "",
-                    puntoVenta = viewModel.puntoVentaNombre.value ?: ""
+                    puntoVentaID = viewModel.puntoVentaId.value ?: 0,
+                    puntoVentaNombre = viewModel.puntoVentaNombre.value?:""
                 )
             }
         }

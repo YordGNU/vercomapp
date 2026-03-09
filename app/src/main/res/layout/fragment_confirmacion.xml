@@ -69,6 +69,7 @@
         android:layout_height="wrap_content"
         android:padding="8dp"
         android:text="Acción final"
+        android:textAlignment="center"
         android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
         android:textColor="@color/vercom_on_surface_dark" />
 
@@ -81,7 +82,8 @@
             android:id="@+id/btnAtras"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Regresar"
+            android:layout_marginStart="16dp"
+            android:text="Atras"
             app:icon="@drawable/ic_arrow_back"
             app:iconGravity="textStart"
             app:layout_constraintStart_toStartOf="parent"
@@ -91,6 +93,7 @@
             android:id="@+id/btnFinalizar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
             android:text="Siguiente"
             app:icon="@drawable/ic_meta"
             app:iconGravity="textEnd"

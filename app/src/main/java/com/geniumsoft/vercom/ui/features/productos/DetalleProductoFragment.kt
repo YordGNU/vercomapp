@@ -1,5 +1,6 @@
 package com.geniumsoft.vercom.ui.features.productos
 
+import android.annotation.SuppressLint
 import android.app.Dialog
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -79,6 +80,7 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         }
     }
 
+    @SuppressLint("SetTextI18n")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -88,6 +90,7 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         val imgProducto: ShapeableImageView = view.findViewById(R.id.ivProduct)
         val tvNombre = view.findViewById<TextView>(R.id.tvNombreDetalle)
         val tvPrecio = view.findViewById<TextView>(R.id.tvPrecioDetalle)
+        val tvCosto = view.findViewById<TextView>(R.id.tvCostoDetalle)
         val tvStock = view.findViewById<TextView>(R.id.tvStockDetalle)
         val tvEstado = view.findViewById<Chip>(R.id.tvEstadoDetalle)
 
@@ -100,8 +103,8 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         }
 
         tvNombre.text = producto.nombre
-        tvPrecio.text = "$${producto.precio}"
-        tvPrecio.text = "$${producto.costo}"
+        tvPrecio.text = "${Utils.formatCurrency(producto.precio)}"
+        tvCosto.text = "${Utils.formatCurrency(producto.costo)}"
         tvStock.text = "${producto.stock}"
         tvEstado.text = if (producto.pendienteSync) "Pendiente de sincronizar" else "Sincronizado"
 

@@ -1,5 +1,6 @@
 package com.geniumsoft.vercom.ui.features.productos
 
+import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.LiveData
@@ -8,14 +9,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.core.utils.NotificationManager
 import com.geniumsoft.vercom.data.local.entities.Categoria
+import com.geniumsoft.vercom.data.local.entities.Operacion
+import com.geniumsoft.vercom.data.local.entities.OperacionDetalle
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SaldoProducto
 import com.geniumsoft.vercom.data.local.entities.SyncLog
 import com.geniumsoft.vercom.data.local.entities.Unidad
 import com.geniumsoft.vercom.data.repository.interfaces.CategoriaRepository
+import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
 import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.UnidadRepository
+import com.geniumsoft.vercom.domain.models.Notificacion
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +32,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import java.io.File
 import java.util.Date
 import javax.inject.Inject
@@ -34,6 +40,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProductosViewModel @Inject constructor(
     private val repository: ProductoRepository,
+    private val repoOperacion: OperacionRepository,
     private val repoSaldoProducto: SaldoProductoRepository,
     private val repoCategoria: CategoriaRepository,
     private val repoUnidad: UnidadRepository,
@@ -54,7 +61,6 @@ class ProductosViewModel @Inject constructor(
 
     private val _unidadSeleccionadaId = MutableStateFlow<Int?>(null)
     val unidadSeleccionadaId: Int = _unidadSeleccionadaId.value ?: 0
-
 
     private val _unidadSeleccionadaNombre = MutableLiveData<String>()
     val unidadseleccionadaNombre: LiveData<String> = _unidadSeleccionadaNombre
@@ -81,6 +87,21 @@ class ProductosViewModel @Inject constructor(
 
     val unidadesLocal: LiveData<List<Unidad>> = repoUnidad.obtenerUnidadesLive()
 
+    private val _notificacion = MutableLiveData<Notificacion?>()
+    val notificacion: LiveData<Notificacion?> get() = _notificacion
+
+    private val _producto = MutableLiveData<Producto>()
+    val producto: LiveData<Producto?> get() = _producto
+
+    // 🔹 función centralizada
+    fun emitirNotificacion(tipo: TipoNotificacion, mensaje: String, accionTexto: String? = null, producto: Producto?) {
+        _notificacion.value = Notificacion(mensaje, tipo, accionTexto, producto)
+    }
+
+    fun limpiarNotificacion() {
+        _notificacion.value = null
+    }
+
     fun setCategoriaSeleccionada(id: Int?, nombre: String? = null) {
         _categoriaSeleccionadaId.value = id
         _categoriaSeleccionadaNombre.value = nombre ?: "Todas"
@@ -105,7 +126,7 @@ class ProductosViewModel @Inject constructor(
     val pendientesSync = repository.getPendientesSync()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    fun agregarProducto(producto: Producto) {
+    fun agregarProducto(producto: Producto, puntoVentaID: Int) {
         viewModelScope.launch {
             val turnoActual = repoSaldoProducto.obtenerTurnoActual()
             if (turnoActual == null) {
@@ -121,23 +142,57 @@ class ProductosViewModel @Inject constructor(
                 )
                 return@launch
             }
+
             try {
                 val idGenerado = repository.insertar(producto).toInt()
                 val saldoPrevio = repoSaldoProducto.obtenerUltimoSaldoPorProducto(idGenerado)
+
                 if (saldoPrevio == null) {
-                    val saldoInicial = producto.stock * producto.precio
+
+                    // 🔹 Nuevo producto → saldo inicial = 0
                     val saldoProducto = SaldoProducto(
                         productoId = idGenerado,
                         turnoId = turnoActual.id,
                         fecha = Date(),
-                        saldoInicial = saldoInicial,
-                        saldoFinal = saldoInicial,
-                        cantidadInicial = producto.stock,
-                        cantidadFinal = producto.stock,
+                        saldoInicial = 0.0,
+                        saldoFinal = 0.0,
+                        cantidadInicial = 0.0,
+                        cantidadFinal = 0.0
                     )
+
+                    // 🔹 Crear operación de entrada con stock actual
+                    val detalle = OperacionDetalle(
+                        operacionId = 0,
+                        productoId = idGenerado,
+                        cantidad = producto.stock,
+                        importe = producto.stock * producto.precio,
+                        costoUnitario = producto.costo,
+                        precioUnitario = producto.precio,
+                        nombreProducto = producto.nombre,
+                        categoriaProducto = producto.categoria,
+                        metodoPago = null,
+                        productoSKU = producto.codigo,
+                        metaDescripcion = "",
+                        productoImg = producto.imagenUri,
+                        permiteDecimales = false
+                    )
+
+                    val operacion = Operacion(
+                        puntoVentaId = puntoVentaID,
+                        fecha = Date(),
+                        tipoOperacionId = 1, // Entrada
+                        importeTotal = detalle.importe,
+                        pendienteSync = true
+                    )
+
+                    // 🔹 Insertar operación con detalle
+                    repoOperacion.insertarOperacionCompleta(operacion, listOf(detalle))
+
+                    // 🔹 Guardar saldo inicial (0) y luego actualizar con stock
                     repoSaldoProducto.guardarSaldoProducto(saldoProducto)
+
                     notificationManager.mostrar(
-                        "Producto agregado y saldo inicial creado",
+                        "Producto agregado con operación de entrada registrada",
                         TipoNotificacion.SUCCESS
                     )
                 } else {

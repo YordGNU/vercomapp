@@ -1,0 +1,163 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+xmlns:tools="http://schemas.android.com/tools"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+xmlns:app="http://schemas.android.com/apk/res-auto"
+android:orientation="vertical"
+android:gravity="center"
+android:padding="24dp">
+
+    <TextView
+        style="@style/TextAppearance.Material3.TitleMedium"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:text="Permisos" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/linearLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <!-- Cámara -->
+
+
+        <!-- Lectura almacenamiento -->
+
+
+        <!-- Escritura almacenamiento -->
+
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/iconCamera"
+            android:layout_width="0dp"
+            android:layout_height="100dp"
+            android:background="@color/vercom_surface_dark"
+            android:src="@drawable/ic_camara_128"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="@+id/btnRead"
+            app:layout_constraintHorizontal_bias="1.0"
+            app:layout_constraintStart_toStartOf="@+id/btnRead"
+            app:layout_constraintTop_toBottomOf="@+id/btnRead"
+            app:layout_constraintVertical_bias="0.0"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.ExtraLarge" />
+
+        <TextView
+            android:id="@+id/statusCamera"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Pendiente"
+            app:layout_constraintEnd_toEndOf="@+id/iconCamera"
+            app:layout_constraintStart_toStartOf="@+id/iconCamera"
+            app:layout_constraintTop_toBottomOf="@+id/iconCamera" />
+
+        <Button
+            android:id="@+id/btnCamera"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Conceder"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/iconRead"
+            android:layout_width="0dp"
+            android:layout_height="100dp"
+            android:background="@color/vercom_surface_dark"
+            android:src="@drawable/ic_ext_storage_128"
+            app:layout_constraintEnd_toEndOf="@+id/btnCamera"
+            app:layout_constraintStart_toStartOf="@+id/btnCamera"
+            app:layout_constraintTop_toBottomOf="@+id/btnCamera"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.ExtraLarge" />
+
+        <TextView
+            android:id="@+id/statusRead"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Pendiente"
+            app:layout_constraintBottom_toBottomOf="@+id/statusCamera"
+            app:layout_constraintEnd_toEndOf="@+id/iconRead"
+            app:layout_constraintStart_toStartOf="@+id/iconRead"
+            app:layout_constraintTop_toBottomOf="@+id/iconRead" />
+
+        <!-- Botón siguiente -->
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/iconWrite"
+            android:layout_width="0dp"
+            android:layout_height="100dp"
+            android:background="@color/vercom_surface_dark"
+            android:src="@drawable/ic_folder_edit_128"
+            app:layout_constraintBottom_toTopOf="@+id/statusWrite"
+            app:layout_constraintEnd_toEndOf="@+id/btnWrite"
+            app:layout_constraintStart_toStartOf="@+id/btnWrite"
+            app:layout_constraintTop_toBottomOf="@+id/btnWrite"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.ExtraLarge" />
+
+        <TextView
+            android:id="@+id/statusWrite"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:paddingStart="8dp"
+            android:text="Pendiente"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="@+id/iconWrite"
+            app:layout_constraintHorizontal_bias="0.543"
+            app:layout_constraintStart_toStartOf="@+id/iconWrite"
+            app:layout_constraintTop_toBottomOf="@+id/iconWrite" />
+
+        <Button
+            android:id="@+id/btnWrite"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Conceder"
+            app:layout_constraintEnd_toStartOf="@+id/statusRead"
+            app:layout_constraintStart_toEndOf="@+id/statusCamera"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <Button
+            android:id="@+id/btnRead"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="24dp"
+            android:text="Conceder"
+            app:layout_constraintEnd_toStartOf="@+id/btnCamera"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="24dp">
+
+    <Button
+        android:id="@+id/btnAtras"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:text="Atras"
+        app:icon="@drawable/ic_arrow_back"
+        app:iconGravity="textStart"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Button
+        android:id="@+id/btnSiguiente"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:text="Siguiente"
+        app:icon="@drawable/ic_startwizard"
+        app:iconGravity="textEnd"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toEndOf="@+id/btnAtras"
+        app:layout_constraintTop_toTopOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+</LinearLayout>

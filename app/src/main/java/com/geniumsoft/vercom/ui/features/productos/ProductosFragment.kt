@@ -22,6 +22,7 @@ import android.widget.ImageButton
 import android.widget.PopupMenu
 import android.widget.Spinner
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -38,12 +39,15 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.geniumsoft.vercom.MainActivity
 import com.geniumsoft.vercom.R
+import com.geniumsoft.vercom.core.utils.BannerHelper
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.databinding.FragmentAbrirTurnoBinding
 import com.geniumsoft.vercom.databinding.FragmentProductosBinding
+import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -90,7 +94,16 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
                     R.id.action_nav_productos_to_detalleProducto,
                     bundle
                 )
+            },
+            onStockCritico = { producto ->
+                viewModel.emitirNotificacion(
+                    TipoNotificacion.ERROR,
+                    "El producto ${producto.nombre} está agotado",
+                    "Detalles",
+                    producto
+                )
             }
+
         )
 
         binding.rvProductos.adapter = adapter
@@ -104,6 +117,24 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
                 adapter.submitList(lista)
             }
         }
+
+        viewModel.notificacion.observe(viewLifecycleOwner) { notif ->
+            notif?.let {
+                BannerHelper.mostrar(
+                    binding.bannerNotificacion,
+                    it.tipo,
+                    it.mensaje,
+                    it.accionTexto ?: "Cerrar"
+                ) {
+                    it.producto?.let { prod ->
+                        abrirDetallesProductoAgotado(prod)
+                    }
+                }
+                //viewModel.limpiarNotificacion()
+            }
+        }
+
+
 
         // Observa categorías y llena el ChipGroup
         viewModel.categoriasLocal.observe(viewLifecycleOwner) { categorias ->
@@ -132,6 +163,16 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
                 binding.chipGroup.addView(chip)
             }
         }
+    }
+
+    private fun abrirDetallesProductoAgotado(producto: Producto) {
+        val bundle = Bundle().apply {
+            putSerializable("producto", producto) // o el tipo que uses en tu modelo
+        }
+        findNavController().navigate(
+            R.id.action_nav_productos_to_detalleProducto, // id del destino en tu nav_graph
+            bundle
+        )
     }
 
     private fun configurarBuscador() {
@@ -313,13 +354,14 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
     class ProductoAdapter(
         private val onEditar: (Producto) -> Unit,
         private val onEliminar: (Producto) -> Unit,
-        private val onDetalles: (Producto) -> Unit
+        private val onDetalles: (Producto) -> Unit,
+        private val onStockCritico: (Producto) -> Unit
     ) : ListAdapter<Producto, ProductoAdapter.ProductoViewHolder>(DiffCallback()) {
 
         class ProductoViewHolder(view: View) : RecyclerView.ViewHolder(view) {
             val imgProducto: ShapeableImageView = view.findViewById(R.id.imgProducto)
             val badgeEstado: ShapeableImageView = view.findViewById(R.id.badgeEstado)
-            val tvIndicador: TextView = view.findViewById(R.id.tvIndicador)
+            val tvIndicador: TextView = view.findViewById(R.id.tvIndicador) // 🔹 indicador visual
             val tvNombre: TextView = view.findViewById(R.id.txtNombre)
             val tvCodigo: TextView = view.findViewById(R.id.txtCodigo)
             val tvPrecio: TextView = view.findViewById(R.id.txtPrecio)
@@ -330,32 +372,53 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
                 producto: Producto,
                 onEditar: (Producto) -> Unit,
                 onEliminar: (Producto) -> Unit,
-                onDetalles: (Producto) -> Unit
+                onDetalles: (Producto) -> Unit,
+                onStockCritico: (Producto) -> Unit
             ) {
                 // Nombre, código, precio, stock
                 tvNombre.text = producto.nombre
                 tvCodigo.text = "SKU: ${producto.codigo}"
                 tvPrecio.text = "PRECIO: ${Utils.formatCurrency(producto.precio)}"
                 tvStock.text = "STOCK: ${producto.stock}"
-
-
-                if(producto.stock < 10.0) {
-                    tvIndicador.setTextColor(Color.parseColor("#E53935"))
+                // Mostrar stock según permiteDecimales
+                if (producto.permiteDecimales) {
+                    tvStock.text = "STOCK: ${Utils.formatPercent(producto.stock)} ${producto.unidad}"
+                } else {
+                    tvStock.text = "STOCK: ${producto.stock.toInt()} ${producto.unidad}"
                 }
 
                 // Imagen del producto con Glide
                 Glide.with(itemView.context)
-                    .load(producto.imagenUri) // puede ser String, Uri o File
-                    .placeholder(R.drawable.ic_placeholder) // imagen por defecto
-                    .error(R.drawable.ic_producto)       // si falla la carga
+                    .load(producto.imagenUri)
+                    .placeholder(R.drawable.ic_placeholder)
+                    .error(R.drawable.ic_producto)
                     .into(imgProducto)
-
 
                 // Estado de sincronización
                 if (producto.pendienteSync) {
                     badgeEstado.setStrokeColorResource(R.color.vercom_error_light)
                 } else {
                     badgeEstado.setStrokeColorResource(R.color.vercom_success_light)
+                }
+
+                // Definir umbrales dinámicos
+                val umbralAlto = if (producto.permiteDecimales) 5.0 else 20.0
+                val umbralBajo = if (producto.permiteDecimales) 1.0 else 5.0
+
+                when {
+                    producto.stock > umbralAlto -> {
+                        tvIndicador.setTextColor(ContextCompat.getColor(itemView.context, R.color.vercom_success_light))
+                        tvIndicador.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_stock_ok, 0, 0, 0)
+                    }
+                    producto.stock > umbralBajo -> {
+                        tvIndicador.setTextColor(ContextCompat.getColor(itemView.context, R.color.vercom_warning_light))
+                        tvIndicador.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_stock_low, 0, 0, 0)
+                    }
+                    producto.stock <= 0.0 -> {
+                        tvIndicador.setTextColor(ContextCompat.getColor(itemView.context, R.color.vercom_error_light))
+                        tvIndicador.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_stock_empty, 0, 0, 0)
+                        onStockCritico(producto)
+                    }
                 }
 
                 // Menú contextual
@@ -365,18 +428,9 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
 
                     popup.setOnMenuItemClickListener { item ->
                         when (item.itemId) {
-                            R.id.action_editar -> {
-                                onEditar(producto); true
-                            }
-
-                            R.id.action_eliminar -> {
-                                onEliminar(producto); true
-                            }
-
-                            R.id.action_detalles -> {
-                                onDetalles(producto); true
-                            }
-
+                            R.id.action_editar -> { onEditar(producto); true }
+                            R.id.action_eliminar -> { onEliminar(producto); true }
+                            R.id.action_detalles -> { onDetalles(producto); true }
                             else -> false
                         }
                     }
@@ -404,7 +458,7 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
 
         override fun onBindViewHolder(holder: ProductoViewHolder, position: Int) {
             val producto = getItem(position)
-            holder.bind(producto, onEditar, onEliminar, onDetalles)
+            holder.bind(producto, onEditar, onEliminar, onDetalles, onStockCritico)
         }
 
         class DiffCallback : DiffUtil.ItemCallback<Producto>() {
