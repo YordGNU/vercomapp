@@ -105,8 +105,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun configurarNavegacion() {
-        val navHostFragment = supportFragmentManager
-            .findFragmentById(R.id.nav_host_fragment_content_main) as NavHostFragment
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_content_main) as NavHostFragment
         val navController = navHostFragment.navController
 
         binding.navView?.let {

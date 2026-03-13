@@ -107,7 +107,7 @@
                     app:iconSize="30dp" />
 
                 <Switch
-                    android:id="@+id/swTanfer"
+                    android:id="@+id/swTransfer"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"

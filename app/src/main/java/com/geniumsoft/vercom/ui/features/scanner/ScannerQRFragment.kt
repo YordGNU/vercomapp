@@ -14,10 +14,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.animation.LinearInterpolator
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
+import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
@@ -30,7 +32,10 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import com.geniumsoft.vercom.MainActivity
+import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.databinding.FragmentScannerBinding
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import dagger.hilt.android.AndroidEntryPoint
@@ -70,7 +75,6 @@ class ScannerQRFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         verificarPermisos()
-        configurarMascara()
         animarLaser()
     }
 
@@ -156,9 +160,24 @@ class ScannerQRFragment : Fragment() {
         findNavController().popBackStack()
     }
 
+
+    override fun onResume() {
+        super.onResume()
+        activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+        (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottom_nav_view)?.visibility = View.GONE
+        (activity as? AppCompatActivity)?.supportActionBar?.hide()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+        (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottom_nav_view)?.visibility = View.VISIBLE
+        (activity as? AppCompatActivity)?.supportActionBar?.show()
+    }
+
     private fun animarLaser() {
-        val laser = binding.overlay.laser
-        val scanArea = binding.overlay.scanArea
+        val laser = binding.overlay.scanLine
+        val scanArea = binding.overlay.scannerFrame
 
         scanArea.post {
             val anim = ObjectAnimator.ofFloat(
@@ -173,42 +192,6 @@ class ScannerQRFragment : Fragment() {
             anim.repeatMode = ObjectAnimator.REVERSE
             anim.interpolator = LinearInterpolator()
             anim.start()
-        }
-    }
-
-    private fun configurarMascara() {
-        val mask = binding.overlay.mask
-
-        mask.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
-
-        mask.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            val scanRect = Rect()
-            binding.overlay.scanArea.getHitRect(scanRect)
-
-            val path = Path().apply {
-                addRect(0f, 0f, mask.width.toFloat(), mask.height.toFloat(), Path.Direction.CW)
-                addRoundRect(
-                    scanRect.left.toFloat(),
-                    scanRect.top.toFloat(),
-                    scanRect.right.toFloat(),
-                    scanRect.bottom.toFloat(),
-                    20f,
-                    20f,
-                    Path.Direction.CCW
-                )
-            }
-
-            val paint = Paint().apply {
-                color = Color.BLACK
-                alpha = 180
-                xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
-            }
-
-            val bitmap = createBitmap(mask.width, mask.height)
-            val canvas = Canvas(bitmap)
-            canvas.drawPath(path, paint)
-
-            mask.background = bitmap.toDrawable(resources)
         }
     }
 

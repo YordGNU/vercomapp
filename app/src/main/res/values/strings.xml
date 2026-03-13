@@ -54,4 +54,11 @@
     <string name="textview">TextView</string>
     <string name="buscar_punto_de_venta">buscar punto de venta...</string>
     <string name="buscar_operador">buscar operador..</string>
+    <string name="alinear_scanner">ALINEA EL CÓDIGO DENTRO DEL RECUADRO</string>
+    <string name="dummy_button">Dummy Button</string>
+    <string name="dummy_content">DUMMY\nCONTENT</string>
+    <string name="title_activity_item_detail_host">ItemDetailHostActivity</string>
+    <string name="title_item_list">Items</string>
+    <string name="title_item_detail">Item Detail</string>
+    <string name="cambiar_imagen">Cambiar imagen</string>
 </resources>

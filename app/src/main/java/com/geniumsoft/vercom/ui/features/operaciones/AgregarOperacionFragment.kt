@@ -1,9 +1,12 @@
 package com.geniumsoft.vercom.ui.features.operaciones
 
+import android.animation.ArgbEvaluator
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.DatePickerDialog
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.RoundRectShape
@@ -64,7 +67,8 @@ class AgregarOperacionFragment() : Fragment() {
 
     private val binding get() = _binding!!
     private var productoSeleccionado: Producto? = null
-    private val viewmodel: OperacionViewModel by viewModels()
+
+    private val viewmodel: OperacionViewModel by activityViewModels()
     private val sharedViewModel: ScannerSharedViewModel by activityViewModels()
 
     object Notification {
@@ -78,7 +82,6 @@ class AgregarOperacionFragment() : Fragment() {
             NotificacionHelper(context, title, message, type).show()
         }
     }
-
     private lateinit var productoAdapter: ProductoAdapter
 
 
@@ -88,6 +91,7 @@ class AgregarOperacionFragment() : Fragment() {
         setHasOptionsMenu(true)
         tipoOperacion = arguments?.getInt("tipoOperacion")
         fechaOperacion = LocalDate.now().toString() // yyyy-MM-dd
+        viewmodel.setTipoOperacion(tipoOperacion?:2)
     }
 
     override fun onCreateView(
@@ -101,12 +105,10 @@ class AgregarOperacionFragment() : Fragment() {
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         configurarRecyclerView()
         configurarBotones()
         configurarSelectorTipoOperacion()
         configurarFecha()
-        observarCodigoQR()
         configurarSwipe()
         configurarBuscador()
         configurarNotificaciones()
@@ -140,7 +142,7 @@ class AgregarOperacionFragment() : Fragment() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_scan -> {
-                findNavController().navigate(R.id.action_agregarOperacion_to_zxing_barcode_scanner)
+                findNavController().navigate(R.id.action_agregarOperacion_to_scannerListQRFragment)
                 true
             }
 
@@ -153,7 +155,6 @@ class AgregarOperacionFragment() : Fragment() {
     private fun configurarRecyclerView() {
         // Crear adapter una sola vez
         productoAdapter = ProductoAdapter(viewModel = viewmodel)
-
         // Configurar RecyclerView
         binding.recyclerProductos.apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -162,9 +163,8 @@ class AgregarOperacionFragment() : Fragment() {
             isNestedScrollingEnabled = false // 🔑 integra el scroll con el NestedScrollView
         }
 
-        // Observer de productos filtrados (usa la lista filtrada, no la base)
         viewmodel.productos.observe(viewLifecycleOwner) { lista ->
-            productoAdapter.submitList(lista)
+            productoAdapter.submitList(lista.toList())
         }
 
         // Observer para actualizar resumen
@@ -214,6 +214,7 @@ class AgregarOperacionFragment() : Fragment() {
 
     private fun configurarBotones() {
         binding.btnCancelar.setOnClickListener {
+            sharedViewModel.limpiarLista()
             findNavController().navigateUp()
         }
 
@@ -241,7 +242,6 @@ class AgregarOperacionFragment() : Fragment() {
             viewmodel.agregarProducto(
                 productoId = producto.idLocal,
                 cantidad = cantidad,
-                tipoOperacionId = tipoOperacion,
             )
 
             // 🔹 Limpiar campos
@@ -352,21 +352,6 @@ class AgregarOperacionFragment() : Fragment() {
         return if (posicion >= 0) items[posicion].id else null
     }
 
-    private fun observarCodigoQR() {
-        sharedViewModel.codigoQR.observe(viewLifecycleOwner) { codigo ->
-            if (codigo != null) {
-                viewmodel.obtenerPorCodigoDirecto(codigo) { producto ->
-                    if (producto != null) {
-                        productoSeleccionado = producto
-                        val textoSeleccionado = "${producto.nombre} (SKU: ${producto.codigo})"
-                        binding.autoBuscarProducto.setText(textoSeleccionado, false)
-                    }
-                }
-                sharedViewModel.limpiar()
-            }
-        }
-    }
-
     private fun configurarSwipe() {
         val itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
             0,
@@ -382,7 +367,7 @@ class AgregarOperacionFragment() : Fragment() {
                 val position = viewHolder.adapterPosition
                 val producto = productoAdapter.currentList[position]
 
-                viewmodel.eliminarProducto(producto)
+                viewmodel.eliminarProducto(producto.productoId, producto.metodoPago)
                 productoAdapter.notifyItemChanged(position)
             }
 
@@ -528,57 +513,70 @@ class AgregarOperacionFragment() : Fragment() {
 
     class ProductoAdapter(
         private val viewModel: OperacionViewModel
-    ) : ListAdapter<OperacionDetalle, ProductoAdapter.ViewHolder>(DiffPOperacionCallback()) {
+    ) : ListAdapter<OperacionDetalle, ProductoAdapter.ProductoViewHolder>(DiffPOperacionCallback()) {
 
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductoViewHolder {
+            val binding = ItemProductoOperacionBinding.inflate(
+                LayoutInflater.from(parent.context), parent, false
+            )
+            return ProductoViewHolder(binding)
+        }
 
-        inner class ViewHolder(val binding: ItemProductoOperacionBinding) :
+        override fun onBindViewHolder(holder: ProductoViewHolder, position: Int) {
+            holder.bind(getItem(position))
+        }
+
+        override fun onBindViewHolder(
+            holder: ProductoViewHolder,
+            position: Int,
+            payloads: MutableList<Any>
+        ) {
+            if (payloads.isNotEmpty()) {
+                val bundle = payloads[0] as Bundle
+                holder.bindPayloads(bundle)
+            } else {
+                super.onBindViewHolder(holder, position, payloads)
+            }
+        }
+
+        inner class ProductoViewHolder(private val binding: ItemProductoOperacionBinding) :
             RecyclerView.ViewHolder(binding.root) {
 
             init {
-                // Listener de foco (solo una vez)
+                // Botón +
+                binding.btnMas.setOnClickListener {
+                    val detalle = getItem(bindingAdapterPosition)
+                    viewModel.incrementarCantidad(detalle.productoId, detalle.metodoPago)
+                }
+                // Botón -
+                binding.btnMenos.setOnClickListener {
+                    val detalle = getItem(bindingAdapterPosition)
+                    viewModel.decrementarCantidad(detalle.productoId, detalle.metodoPago)
+                }
+                // Listener de foco
                 binding.txtCantidad.setOnFocusChangeListener { _, hasFocus ->
                     val detalle = getItem(bindingAdapterPosition)
                     if (hasFocus) {
                         viewModel.onEditarCantidadStart(detalle.productoId)
                     } else {
                         val cantidad = binding.txtCantidad.text.toString().toDoubleOrNull() ?: 1.0
-                        viewModel.actualizarCantidad(detalle.productoId, cantidad)
+                        viewModel.actualizarCantidad(detalle.productoId, detalle.metodoPago, cantidad)
                         viewModel.onEditarCantidadEnd(detalle.productoId)
                     }
                 }
-                // Listener IME (solo una vez)
+                // Listener IME
                 binding.txtCantidad.setOnEditorActionListener { _, actionId, _ ->
                     if (actionId == EditorInfo.IME_ACTION_DONE) {
                         val detalle = getItem(bindingAdapterPosition)
                         val cantidad = binding.txtCantidad.text.toString().toDoubleOrNull() ?: 1.0
-                        viewModel.actualizarCantidad(detalle.productoId, cantidad)
-
+                        viewModel.actualizarCantidad(detalle.productoId, detalle.metodoPago, cantidad)
                         binding.txtCantidad.clearFocus()
-                        val imm =
-                            binding.root.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                        val imm = binding.root.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                         imm.hideSoftInputFromWindow(binding.txtCantidad.windowToken, 0)
                         true
                     } else false
                 }
 
-                // Botón +
-                // Botón +
-                binding.btnMas.setOnClickListener {
-                    val detalle = getItem(bindingAdapterPosition)
-                    viewModel.incrementarCantidad(detalle.productoId)
-                }
-
-                // Botón -
-                binding.btnMenos.setOnClickListener {
-                    val detalle = getItem(bindingAdapterPosition)
-                    viewModel.decrementarCantidad(detalle.productoId)
-                }
-
-                binding.swTanfer.setOnClickListener {
-                    var isTranfer = binding.swTanfer.isChecked
-                    var detalle = getItem(bindingAdapterPosition)
-                    detalle.metodoPago = isTranfer
-                }
             }
 
             @SuppressLint("SetTextI18n")
@@ -588,87 +586,58 @@ class AgregarOperacionFragment() : Fragment() {
                 binding.txtPrecio.text = "PRECIO: $${"%.2f".format(detalle.precioUnitario)}"
                 binding.txtCantidad.setText(detalle.cantidad.toInt().toString())
                 binding.txtImporte.text = "IMP: $${"%.2f".format(detalle.importe)}"
-                if (viewModel.tipoOperacionId.value == 2) {
-                    binding.swTanfer.isEnabled = true
-                    detalle.metodoPago = false
+
+                // 🔹 Resetear listener para evitar bucles
+                binding.swTransfer.setOnCheckedChangeListener(null)
+
+                // 🔹 Pintar estado desde el modelo
+                binding.swTransfer.isChecked = detalle.metodoPago == true
+                binding.swTransfer.isEnabled = viewModel.tipoOperacionId.value == 2
+
+                // 🔹 Listener para actualizar método de pago
+                binding.swTransfer.setOnClickListener {
+                    viewModel.actualizarMetodoPago(detalle.productoId, binding.swTransfer.isChecked)
                 }
 
                 Glide.with(itemView.context)
-                    .load(detalle.productoImg) // puede ser String, Uri o File
-                    .placeholder(R.drawable.ic_placeholder) // imagen por defecto
-                    .error(R.drawable.ic_producto)       // si falla la carga
+                    .load(detalle.productoImg)
+                    .placeholder(R.drawable.ic_placeholder)
+                    .error(R.drawable.ic_producto)
                     .into(binding.imgProducto)
-
-                /*   if (!detalle.productoImg.isNullOrEmpty()) {
-                       val bitmap = Utils.decodeBitmapCorrigiendoOrientacion(detalle.productoImg, 200)
-                       binding.imgProducto.setImageBitmap(bitmap)
-                   }*/
             }
 
+            @SuppressLint("SetTextI18n")
             fun bindPayloads(payload: Bundle) {
-                payload.getDouble("CANT:", -1.0).takeIf { it >= 0 }?.let {
-                    binding.txtCantidad.setText(it.toInt().toString())
+                payload.keySet().forEach { key ->
+                    when (key) {
+                        "CANTIDAD" -> binding.txtCantidad.setText(payload.getDouble(key).toInt().toString())
+                        "IMPORTE" -> binding.txtImporte.text =
+                            "IMP: $${"%.2f".format(payload.getDouble(key))}"
+                    }
                 }
-                payload.getDouble("IMP:", -1.0).takeIf { it >= 0 }?.let {
-                    binding.txtImporte.text = "IMP: $${"%.2f".format(it)}"
-                }
-            }
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-            val inflater = LayoutInflater.from(parent.context)
-            val binding = ItemProductoOperacionBinding.inflate(inflater, parent, false)
-            return ViewHolder(binding)
-        }
-
-        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            holder.bind(getItem(position))
-        }
-
-        override fun onBindViewHolder(
-            holder: ViewHolder,
-            position: Int,
-            payloads: MutableList<Any>
-        ) {
-            if (payloads.isNotEmpty()) {
-                val bundle = payloads[0] as Bundle
-                holder.bindPayloads(bundle)
-            } else {
-                onBindViewHolder(holder, position)
             }
         }
     }
 
     class DiffPOperacionCallback : DiffUtil.ItemCallback<OperacionDetalle>() {
-
-        override fun areItemsTheSame(
-            oldItem: OperacionDetalle,
-            newItem: OperacionDetalle
-        ): Boolean {
-            return if (oldItem.metodoPago != null) {
-                oldItem.productoId == newItem.productoId &&
-                        oldItem.metodoPago == newItem.metodoPago
-            } else {
-                oldItem.productoId == newItem.productoId
-            }
+        override fun areItemsTheSame(oldItem: OperacionDetalle, newItem: OperacionDetalle): Boolean {
+            // 🔹 Identidad lógica: productoId + metodoPago
+            return oldItem.productoId == newItem.productoId &&
+                    oldItem.metodoPago == newItem.metodoPago
         }
 
-        override fun areContentsTheSame(
-            oldItem: OperacionDetalle,
-            newItem: OperacionDetalle
-        ): Boolean {
-            return oldItem == newItem
+        override fun areContentsTheSame(oldItem: OperacionDetalle, newItem: OperacionDetalle): Boolean {
+            return oldItem.cantidad == newItem.cantidad &&
+                    oldItem.importe == newItem.importe
         }
 
         override fun getChangePayload(oldItem: OperacionDetalle, newItem: OperacionDetalle): Any? {
             val diff = Bundle()
-
             if (oldItem.cantidad != newItem.cantidad) {
-                diff.putDouble("CANT:", newItem.cantidad)
+                diff.putDouble("CANTIDAD", newItem.cantidad)
             }
-
             if (oldItem.importe != newItem.importe) {
-                diff.putDouble("IMP:", newItem.importe)
+                diff.putDouble("IMPORTE", newItem.importe)
             }
             return if (diff.isEmpty) null else diff
         }

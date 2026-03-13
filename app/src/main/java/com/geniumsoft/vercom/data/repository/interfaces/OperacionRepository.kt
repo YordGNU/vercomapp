@@ -9,6 +9,7 @@ import com.geniumsoft.vercom.data.local.dao.ProductoDao
 import com.geniumsoft.vercom.data.local.dao.SyncLogDao
 import com.geniumsoft.vercom.data.local.dao.TurnoDao
 import com.geniumsoft.vercom.data.local.entities.Auditoria
+import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Operacion
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.local.entities.OperacionDetalle
@@ -81,7 +82,7 @@ class OperacionRepository @Inject constructor(
     ): List<OperacionConDetalles> =
         operacionDao.filtrarConDetalles(fechaInicio, fechaFin, tipo, categoria)
 
-    suspend fun obtenerCategorias(): List<Int> =
+    suspend fun obtenerCategorias(): List<Categoria> =
         operacionDao.obtenerCategorias()
 
 

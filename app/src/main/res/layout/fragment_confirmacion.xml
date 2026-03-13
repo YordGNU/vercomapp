@@ -10,7 +10,8 @@
         android:layout_width="125dp"
         android:layout_height="125dp"
         android:contentDescription="RESUMEN config"
-        android:src="@drawable/ic_wizard_cfg" />
+        app:tint="@color/material_on_surface_stroke"
+        android:src="@drawable/ic_settings" />
 
     <TextView
         android:layout_width="wrap_content"
@@ -80,12 +81,13 @@
 
         <Button
             android:id="@+id/btnAtras"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
             android:text="Atras"
             app:icon="@drawable/ic_arrow_back"
             app:iconGravity="textStart"
+            app:layout_constraintEnd_toStartOf="@+id/btnFinalizar"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -93,11 +95,12 @@
             android:id="@+id/btnFinalizar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
+            android:layout_marginStart="16dp"
             android:text="Siguiente"
             app:icon="@drawable/ic_meta"
             app:iconGravity="textEnd"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/btnAtras"
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </LinearLayout>

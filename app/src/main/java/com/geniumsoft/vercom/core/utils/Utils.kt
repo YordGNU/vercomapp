@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import java.text.NumberFormat
+import java.text.NumberFormat.getCurrencyInstance
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -81,7 +82,7 @@ class Utils {
         }
 
         fun formatCurrency(valor: Double): String {
-            val formato = NumberFormat.getCurrencyInstance(Locale("es", "CU")) // 🇨🇺 Cuba (Peso Cubano CUP)
+            val formato = getCurrencyInstance(Locale("es", "CU")) // 🇨🇺 Cuba (Peso Cubano CUP)
             return formato.format(valor)
         }
 

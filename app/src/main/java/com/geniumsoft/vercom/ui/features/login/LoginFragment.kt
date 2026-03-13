@@ -1,10 +1,6 @@
 package com.geniumsoft.vercom.ui.features.login
 
 import android.content.Intent
-import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProvider
-import androidx.annotation.StringRes
-import androidx.fragment.app.Fragment
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -13,16 +9,19 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
-import androidx.navigation.fragment.findNavController
+import androidx.annotation.StringRes
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProvider
 import com.geniumsoft.vercom.MainActivity
-import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.data.local.AppDatabase
 import com.geniumsoft.vercom.databinding.FragmentLoginBinding
 
 class LoginFragment : Fragment() {
 
     private lateinit var loginViewModel: LoginViewModel
-private var _binding: FragmentLoginBinding? = null
+    private var _binding: FragmentLoginBinding? = null
+
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
@@ -31,10 +30,10 @@ private var _binding: FragmentLoginBinding? = null
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
 
-      _binding = FragmentLoginBinding.inflate(inflater, container, false)
-      return binding.root
+        _binding = FragmentLoginBinding.inflate(inflater, container, false)
+        return binding.root
 
     }
 
@@ -47,14 +46,15 @@ private var _binding: FragmentLoginBinding? = null
                 AppDatabase.getInstance(requireContext()).usuarioDao(),
                 AppDatabase.getInstance(requireContext()).sesionDao()
             )
-        ).get(LoginViewModel::class.java)
+        )[LoginViewModel::class.java]
 
         val usernameEditText = binding.username
         val passwordEditText = binding.password
         val loginButton = binding.login
         val loadingProgressBar = binding.loading
 
-        loginViewModel.loginFormState.observe(viewLifecycleOwner,
+        loginViewModel.loginFormState.observe(
+            viewLifecycleOwner,
             Observer { loginFormState ->
                 if (loginFormState == null) {
                     return@Observer
@@ -68,7 +68,8 @@ private var _binding: FragmentLoginBinding? = null
                 }
             })
 
-        loginViewModel.loginResult.observe(viewLifecycleOwner,
+        loginViewModel.loginResult.observe(
+            viewLifecycleOwner,
             Observer { loginResult ->
                 loginResult ?: return@Observer
                 loadingProgressBar.visibility = View.GONE
@@ -128,7 +129,7 @@ private var _binding: FragmentLoginBinding? = null
         Toast.makeText(appContext, errorString, Toast.LENGTH_LONG).show()
     }
 
-override fun onDestroyView() {
+    override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
     }

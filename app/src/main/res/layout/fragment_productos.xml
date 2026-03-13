@@ -61,6 +61,7 @@
             app:singleLine="true"
             app:singleSelection="true" />
     </HorizontalScrollView>
+
     <LinearLayout
         android:id="@+id/bannerNotificacion"
         android:layout_width="match_parent"
@@ -70,7 +71,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="12dp"
-        android:visibility="visible"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/scrollCategories"
         app:layout_constraintTop_toTopOf="@id/rvProductos">
 
@@ -117,6 +118,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/bannerNotificacion"
         tools:listitem="@layout/item_producto" />
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAddProducto"
         android:layout_width="wrap_content"
@@ -127,7 +129,7 @@
         android:layout_marginBottom="8dp"
         android:contentDescription="@string/action_settings"
         android:src="@drawable/ic_add"
-        app:backgroundTint="#1D6AFF"
+        app:backgroundTint="#0D76A8"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"

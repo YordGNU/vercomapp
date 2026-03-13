@@ -34,34 +34,43 @@ class PermisosFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-           // binding.layoutwrite.visibility = View.GONE
+            binding.cardStoreWrite.visibility = View.GONE
         }
 
         configurarPermiso(
             Manifest.permission.CAMERA,
             binding.iconCamera,
-            binding.statusCamera,
+            binding.statusCamara,
             binding.btnCamera,
             101
         )
 
         configurarPermiso(
             Manifest.permission.READ_EXTERNAL_STORAGE,
-            binding.iconRead,
+            binding.iconStorage,
             binding.statusRead,
-            binding.btnRead,
+            binding.btnStorage,
             102
         )
 
         configurarPermiso(
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
-            binding.iconWrite,
+            binding.iconStorageWrite,
             binding.statusWrite,
-            binding.btnWrite,
+            binding.btnStorageWrite,
             103
         )
 
         actualizarBotonSiguiente()
+
+        binding.btnAtras.setOnClickListener {
+            val viewPager = (requireActivity() as WizardActivity).binding.viewPagerWizard
+            val posicionActual = viewPager.currentItem
+
+            if (posicionActual > 0) {
+                viewPager.currentItem = posicionActual - 1
+            }
+        }
 
         binding.btnSiguiente.setOnClickListener {
             if (todosConcedidos()) {
@@ -138,13 +147,13 @@ class PermisosFragment : Fragment() {
 
         when (permiso) {
             Manifest.permission.CAMERA -> actualizarEstadoVisual(
-                permiso, binding.iconCamera, binding.statusCamera, binding.btnCamera
+                permiso, binding.iconCamera, binding.statusCamara, binding.btnCamera
             )
             Manifest.permission.READ_EXTERNAL_STORAGE -> actualizarEstadoVisual(
-                permiso, binding.iconRead, binding.statusRead, binding.btnRead
+                permiso, binding.iconStorage, binding.statusRead, binding.btnStorage
             )
             Manifest.permission.WRITE_EXTERNAL_STORAGE -> actualizarEstadoVisual(
-                permiso, binding.iconWrite, binding.statusWrite, binding.btnWrite
+                permiso, binding.iconStorageWrite, binding.statusWrite, binding.btnStorageWrite
             )
         }
 

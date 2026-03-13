@@ -1,7 +1,6 @@
 package com.geniumsoft.vercom
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -12,19 +11,18 @@ import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.geniumsoft.vercom.WizardActivity.Companion.AUTO_HIDE
 import com.geniumsoft.vercom.WizardActivity.Companion.AUTO_HIDE_DELAY_MILLIS
+import com.geniumsoft.vercom.core.utils.PreferencesHelper
 import com.geniumsoft.vercom.databinding.ActivityWizardBinding
 import com.geniumsoft.vercom.ui.wizard.AparienciaFragment
 import com.geniumsoft.vercom.ui.wizard.ApiConfigFragment
 import com.geniumsoft.vercom.ui.wizard.BienvenidaFragment
 import com.geniumsoft.vercom.ui.wizard.ConfirmacionFragment
 import com.geniumsoft.vercom.ui.wizard.OperadorFragment
+import com.geniumsoft.vercom.ui.wizard.PermisosFragment
 import com.geniumsoft.vercom.ui.wizard.PuntoVentaFragment
 import com.geniumsoft.vercom.ui.wizard.SincronizarFragment
 import com.geniumsoft.vercom.ui.wizard.WizardViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import androidx.core.content.edit
-import com.geniumsoft.vercom.core.utils.PreferencesHelper
-import com.geniumsoft.vercom.ui.wizard.PermisosFragment
 
 /**
  * An example full-screen activity that shows and hides the system UI (i.e.

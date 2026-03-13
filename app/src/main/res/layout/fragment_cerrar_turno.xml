@@ -25,7 +25,6 @@
                 android:layout_width="0dp"
                 android:layout_height="160dp"
                 android:layout_columnWeight="1"
-                android:layout_margin="8dp"
                 app:cardBackgroundColor="?attr/colorTertiaryContainer"
                 app:cardCornerRadius="28dp">
 
@@ -37,7 +36,7 @@
                     <ImageView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:src="@drawable/ic_account_balance"
+                        android:src="@drawable/ic_account_balance_128"
                         app:tint="?attr/colorOnTertiaryContainer" />
 
                     <TextView
@@ -54,17 +53,18 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentBottom="true"
-                        android:text="$1,500.00"
+                        android:text="0"
                         android:textColor="?attr/colorOnTertiaryContainer"
                         android:textStyle="bold" />
                 </RelativeLayout>
-            </com.google.android.material.card.MaterialCardView> <!-- Saldo Final -->
+            </com.google.android.material.card.MaterialCardView>
+            <!-- Saldo Final -->
             <com.google.android.material.card.MaterialCardView
                 style="?attr/materialCardViewElevatedStyle"
                 android:layout_width="0dp"
                 android:layout_height="160dp"
                 android:layout_columnWeight="1"
-                android:layout_margin="8dp"
+                android:layout_marginStart="16dp"
                 app:cardBackgroundColor="?attr/colorPrimaryContainer"
                 app:cardCornerRadius="28dp">
 
@@ -76,7 +76,7 @@
                     <ImageView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:src="@drawable/ic_account_wallet"
+                        android:src="@drawable/ic_account_wallet_128"
                         app:tint="?attr/colorOnPrimaryContainer" />
 
                     <TextView
@@ -93,7 +93,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentBottom="true"
-                        android:text="$2,840.50"
+                        android:text="0"
                         android:textColor="?attr/colorOnPrimaryContainer"
                         android:textStyle="bold" />
                 </RelativeLayout>
@@ -191,6 +191,7 @@
                 style="@style/Widget.Material3.Button.IconButton.Filled"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
                 android:text=" Cerrar turno"
                 app:icon="@drawable/ic_verificado"
                 app:iconGravity="textStart" />

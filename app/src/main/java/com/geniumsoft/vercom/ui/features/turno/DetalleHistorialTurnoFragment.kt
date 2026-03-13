@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.geniumsoft.vercom.data.local.dao.UnidadDao
@@ -48,7 +49,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
     private var _binding: FragmentDetalleHistorialCierreBinding? = null
     private val binding get() = _binding!!
     private val viewModel: DetalleHistorialTurnoViewModel by viewModels()
-    private val productoviewModel: ProductosViewModel by viewModels()
+    private val productoviewModel: ProductosViewModel by activityViewModels()
 
     private lateinit var inventarioAdapter: MovimientosInventarioAdapter
     private lateinit var resumenTOperacionAdapter: ResumenTOperacionAdapter
@@ -485,9 +486,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
                 .flatMap { it.detalles }
                 .filter { it.productoSKU == saldo.codigo }
 
-
-            val unidad = productoviewModel.unidadesLocal.value?.single{it.idExterno == saldo.unidad}?.nombre?:"U"
-
+            val unidad = productoviewModel.unidadesLocal.value?.single{it.idExterno == saldo.unidad}?.nombre?: "U"
             IPVProductoDto(
                 idExterno = saldo.productoId,
                 saldoInicial = MovimientoDto(saldo.cantidadInicial, saldo.saldoInicial),
@@ -497,7 +496,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
                 ),
                 ventas = VentaDto(
                     cant = ventasOps.sumOf { it.cantidad },
-                    precio = ventasOps.first().precio,
+                    precio = saldo.precio,
                     imp = ventasOps.sumOf { it.importe }
                 ),
                 devoluciones = MovimientoDto(
@@ -512,10 +511,8 @@ class DetalleHistorialTurnoFragment : Fragment() {
                 nombre = saldo.nombre,
                 codigo = saldo.codigo,
                 unidad = unidad,
-
             )
         }
-
         // Calcular totales globales
         val totales = IPVTotalesDto(
             saldoInicialImp = movimientos.sumOf { it.saldoInicial },
@@ -525,7 +522,6 @@ class DetalleHistorialTurnoFragment : Fragment() {
             mermasImp = resumenOps.filter { it.tipoOperacion == 4 }.sumOf { it.totalImporte },
             saldoFinalImp = movimientos.sumOf { it.saldoFinal }
         )
-
         return IPVDto(
             puntoVenta = puntoVenta,
             fecha = turnoActual.saldoFinalFecha.toString(),

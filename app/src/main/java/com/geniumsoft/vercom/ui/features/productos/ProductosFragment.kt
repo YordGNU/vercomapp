@@ -45,6 +45,7 @@ import com.geniumsoft.vercom.core.utils.BannerHelper
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
+import com.geniumsoft.vercom.data.repository.interfaces.UnidadRepository
 import com.geniumsoft.vercom.databinding.FragmentAbrirTurnoBinding
 import com.geniumsoft.vercom.databinding.FragmentProductosBinding
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
@@ -113,7 +114,6 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
         // Observa productos filtrados
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.productosFiltrados.collectLatest { lista ->
-                Log.d("ProductosFragment", "Productos cargados: ${lista.size}")
                 adapter.submitList(lista)
             }
         }
@@ -133,8 +133,6 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
                 //viewModel.limpiarNotificacion()
             }
         }
-
-
 
         // Observa categorías y llena el ChipGroup
         viewModel.categoriasLocal.observe(viewLifecycleOwner) { categorias ->
@@ -379,12 +377,11 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
                 tvNombre.text = producto.nombre
                 tvCodigo.text = "SKU: ${producto.codigo}"
                 tvPrecio.text = "PRECIO: ${Utils.formatCurrency(producto.precio)}"
-                tvStock.text = "STOCK: ${producto.stock}"
                 // Mostrar stock según permiteDecimales
                 if (producto.permiteDecimales) {
                     tvStock.text = "STOCK: ${Utils.formatPercent(producto.stock)} ${producto.unidad}"
                 } else {
-                    tvStock.text = "STOCK: ${producto.stock.toInt()} ${producto.unidad}"
+                    tvStock.text = "STOCK: ${producto.stock.toInt()}"
                 }
 
                 // Imagen del producto con Glide

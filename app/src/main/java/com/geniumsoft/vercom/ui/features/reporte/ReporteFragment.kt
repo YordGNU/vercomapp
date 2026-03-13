@@ -21,12 +21,14 @@ import androidx.recyclerview.widget.RecyclerView
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaHoraString
+import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.local.entities.TipoOperacion
 import com.geniumsoft.vercom.databinding.FragmentReporteBinding
 import com.geniumsoft.vercom.databinding.ItemReporteOperacionBinding
 import com.geniumsoft.vercom.ui.features.operaciones.OperacionFragment.OperacionAdapter
 import com.geniumsoft.vercom.ui.features.operaciones.OperacionFragment.OperacionAdapter.OperationStyle
+import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.SimpleDateFormat
 import java.time.LocalDate
@@ -41,6 +43,8 @@ class ReporteFragment : Fragment() {
     private var _binding: FragmentReporteBinding? = null
     private val binding get() = _binding!!
 
+    private var visible: Boolean = false
+
     private val viewModel: ReporteViewModel by viewModels()
     private lateinit var adapter: ReporteAdapter
 
@@ -49,6 +53,7 @@ class ReporteFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentReporteBinding.inflate(inflater, container, false)
+        binding.opShow.setButtonDrawable(R.drawable.ic_show)
         return binding.root
     }
 
@@ -60,37 +65,16 @@ class ReporteFragment : Fragment() {
                     putInt("operacionId", operacion.operacion.id)
                 }
                 findNavController().navigate(R.id.action_nav_reportes_to_detallesOperacion, bundle)
-            }
+            },
+            categorias = viewModel.categorias.value
         )
 
         configurarRecycler()
         observarViewModel()
         configurarFiltros()
         configurarFecha()
+        configurarBotones()
 
-        binding.btnAplicarFiltros.setOnClickListener {
-            aplicarFiltros()
-        }
-        binding.opShow.setOnClickListener  {
-            if (binding.opShow.isChecked){
-                    binding.footerIPV.animate()
-                    .alpha(0f)
-                    .setDuration(150) // m谩s corto y suave
-                    .withEndAction {
-                        binding.footerIPV.visibility = View.GONE
-                        binding.footerIPV.alpha = 1f // reset para futuras animaciones
-                    }
-            }else{
-                binding.footerIPV.animate()
-                    .alpha(0f)
-                    .setDuration(150) // m谩s corto y suave
-                    .withEndAction {
-                        binding.footerIPV.visibility = View.VISIBLE
-                        binding.footerIPV.alpha = 1f // reset para futuras animaciones
-                    }
-            }
-
-        }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -133,11 +117,30 @@ class ReporteFragment : Fragment() {
             datePicker.show()
         }
     }
-
-
+    private fun configurarBotones(){
+        binding.btnAplicarFiltros.setOnClickListener {
+            aplicarFiltros()
+        }
+        binding.opShow.setOnClickListener  {
+           toggleReport()
+        }
+    }
+    private fun toggleReport(){
+        if(!visible){
+            visible = true
+            binding.opShow.setButtonDrawable(R.drawable.ic_hide)
+            binding.footerIPV.visibility = View.GONE
+        }else{
+            visible = false
+            binding.opShow.setButtonDrawable(R.drawable.ic_show)
+            binding.footerIPV.visibility = View.VISIBLE
+        }
+    }
 
     private fun configurarRecycler() {
-        adapter = ReporteAdapter()
+        adapter = ReporteAdapter(
+            categorias = emptyList()
+        )
         binding.recyclerReporte.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerReporte.adapter = adapter
     }
@@ -146,14 +149,19 @@ class ReporteFragment : Fragment() {
 
         // Categorías
         viewModel.categorias.observe(viewLifecycleOwner) { lista ->
+            val items = mutableListOf(
+                Categoria(0, null, "Todas"),
+            )
+            items += lista
             val adapterCat = ArrayAdapter(
                 requireContext(),
                 android.R.layout.simple_list_item_1,
-                lista
+                items.map { it.nombre }
             )
             binding.etCategoria.setAdapter(adapterCat)
         }
         val items = listOf(
+            TipoOperacion(0, "Todas"),
             TipoOperacion(1, "Entrada"),
             TipoOperacion(2, "Venta"),
             TipoOperacion(3, "Devolucion"),
@@ -171,7 +179,7 @@ class ReporteFragment : Fragment() {
 
     private fun aplicarFiltros() {
         val tipo = obtenerTipoOperacionSeleccionado()
-        val categoria = binding.etCategoria.text
+        val categoria = binding.etCategoria.text.toString()
         val formato = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
 
         val fechaInicioDate = formato.parse(binding.etFechaInicio.text.toString())
@@ -180,11 +188,13 @@ class ReporteFragment : Fragment() {
         val fechaInicioMillis = fechaInicioDate?.time ?: 0L
         val fechaFinMillis = fechaFinDate?.time ?: Long.MAX_VALUE
 
+        val categoriaIng = viewModel.categorias.value?.singleOrNull{it.nombre == categoria}?.idremote
+
         viewModel.aplicarFiltros(
             fechaInicio = fechaInicioMillis,
             fechaFin = fechaFinMillis,
             tipo = tipo,
-            categoria = 0
+            categoria = categoriaIng
         )
     }
 
@@ -210,16 +220,14 @@ class ReporteFragment : Fragment() {
         }
 
         viewModel.ipv.observe(viewLifecycleOwner) { ipv ->
-            binding.txtTotalVentas.text = "Ventas: ${Utils.formatCurrency(ipv.totalVentas)}"
-            binding.txtTotalEntradas.text = "Entradas: ${Utils.formatCurrency(ipv.totalEntradas)}"
-            binding.txtTotalDevoluciones.text = "Devoluciones: ${Utils.formatCurrency(ipv.totalDevoluciones)}"
-            binding.txtTotalMermas.text = "Mermas: ${Utils.formatCurrency(ipv.totalMermas)}"
-            binding.txtTotalCostos.text = "Costos: ${Utils.formatCurrency(ipv.totalCostos)}"
-            binding.txtTotalPerdidas.text = "Pérdidas: ${Utils.formatCurrency(ipv.totalPerdidas)}"
-            binding.txtGananciaBruta.text = "Ganancia Bruta: ${Utils.formatCurrency(ipv.gananciaBruta)}"
-            binding.txtMargen.text = "Margen: ${Utils.formatPercent(ipv.margen)} %"
-            binding.txtSaldoInicial.text = "Saldo Inicial: ${Utils.formatCurrency(ipv.saldoInicial)}"
-            binding.txtSaldoFinal.text = "Saldo Final: ${Utils.formatCurrency(ipv.saldoFinal)}"
+            binding.txtTotalVentas.text = Utils.formatCurrency(ipv.totalVentas)
+            binding.txtTotalEntradas.text = Utils.formatCurrency(ipv.totalEntradas)
+            binding.txtTotalDevoluciones.text = Utils.formatCurrency(ipv.totalDevoluciones)
+            binding.txtTotalMermas.text = Utils.formatCurrency(ipv.totalMermas)
+            binding.txtTotalCostos.text = Utils.formatCurrency(ipv.totalCostos)
+            binding.txtGananciaBruta.text = Utils.formatCurrency(ipv.gananciaBruta)
+            binding.txtMargen.text = "${Utils.formatPercent(ipv.margen)}%"
+            binding.txtSaldoFinal.text = Utils.formatCurrency(ipv.saldoFinal)
         }
     }
 
@@ -230,6 +238,7 @@ class ReporteFragment : Fragment() {
 
     class ReporteAdapter (
         private val onItemClick: (OperacionConDetalles) -> Unit = {},
+        private val categorias: List<Categoria>?
     ): ListAdapter<OperacionConDetalles, ReporteAdapter.ReporteViewHolder>(DiffCallback) {
 
 
@@ -259,8 +268,10 @@ class ReporteFragment : Fragment() {
                     3 -> OperationStyle(R.drawable.ic_devolucion, "#FFE4E8", "#FFEBEE", "#C62828")
                     else -> OperationStyle(R.drawable.ic_merma, "#E6E1E5", "#EEEEEE", "#424242")
                 }
+
                 binding.ivOperationType.setImageResource(style.iconRes)
                 binding.txtOperacionTitulo.text = "${tipo} #${item.operacion.id}"
+                binding.txtCategoria.text = "${item.detalles.map { it.categoriaProducto}}"
                 binding.txtFecha.text = item.operacion.fecha?.toFechaHoraString()
                 binding.tvQuantityChange.text = if (item.detalles.isNotEmpty()) "+${item.detalles.size}" else "${item.detalles.count()}"
                 binding.quantityBadge.setCardBackgroundColor(style.badgeColor.toColorInt())

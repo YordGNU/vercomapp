@@ -7,6 +7,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Operacion
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.local.entities.OperacionDetalle
@@ -142,8 +143,8 @@ interface OperacionDao {
         fin: Long
     ): List<OperacionConDetalles>
 
-    @Query("SELECT DISTINCT categoria FROM productos ORDER BY categoria")
-    suspend fun obtenerCategorias(): List<Int>
+    @Query("SELECT * FROM categoria ORDER BY id")
+    suspend fun obtenerCategorias(): List<Categoria>
 
     @Transaction
     @Query("""

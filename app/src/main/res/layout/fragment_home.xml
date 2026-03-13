@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
+
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -16,16 +17,14 @@
             android:orientation="vertical"
             android:padding="20dp">
             <!-- Header con Identidad -->
-
             <TextView
                 style="?attr/textAppearanceTitleLarge"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="left"
                 android:text="VERCOM"
-                android:textStyle="bold" /> <!-- Grid de Saldos Material 3 -->
-
-
+                android:textStyle="bold" />
+            <!-- Grid de Saldos Material 3 -->
             <TextView
                 android:id="@+id/tvTurnoActivo"
                 style="?attr/textAppearanceTitleMedium"
@@ -34,13 +33,15 @@
                 android:layout_marginTop="8dp"
                 android:gravity="left"
                 android:text="Turno # "
-                android:textStyle="bold" /> <!-- Grid de Saldos Material 3 -->
+                android:textStyle="bold" />
+            <!-- Grid de Saldos Material 3 -->
             <GridLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:columnCount="2"
-                android:rowCount="1"> <!-- Saldo Inicial -->
+                android:rowCount="1">
+                <!-- Saldo Inicial -->
                 <com.google.android.material.card.MaterialCardView
                     style="?attr/materialCardViewElevatedStyle"
                     android:layout_width="0dp"
@@ -78,7 +79,8 @@
                             android:textColor="?attr/colorOnTertiaryContainer"
                             android:textStyle="bold" />
                     </RelativeLayout>
-                </com.google.android.material.card.MaterialCardView> <!-- Saldo Final -->
+                </com.google.android.material.card.MaterialCardView>
+                <!-- Saldo Final -->
                 <com.google.android.material.card.MaterialCardView
                     style="?attr/materialCardViewElevatedStyle"
                     android:layout_width="0dp"
@@ -153,7 +155,6 @@
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
                 tools:listitem="@layout/item_header_pago" />
-
             <!-- Historial de Cierre -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardHistorialCierre"
@@ -183,12 +184,14 @@
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:text="@string/historial_de_turnos" />
+
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/ic_chevron_right" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView> <!-- Acciones Rápidas Inferiores -->
+            </com.google.android.material.card.MaterialCardView>
+            <!-- Acciones Rápidas Inferiores -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -208,22 +211,23 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        app:icon="@drawable/ic_reporte"
-                        android:text="Reporte" />
+                        android:text="Reporte"
+                        app:icon="@drawable/ic_reporte" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCerrarTurno"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        app:icon="@drawable/ic_cierre"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:text="Cerrar Turno" />
+                        android:text="Cerrar Turno"
+                        app:icon="@drawable/ic_cierre" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAddOperacion"
         android:layout_width="wrap_content"

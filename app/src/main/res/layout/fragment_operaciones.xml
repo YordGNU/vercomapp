@@ -236,6 +236,7 @@
                     android:textColor="#79747E" />
 
                 <TextView
+                    android:id="@+id/tabVerTodos"
                     style="?attr/textAppearanceLabelLarge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

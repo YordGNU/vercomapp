@@ -41,7 +41,22 @@ class OperacionFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        configurarRecycler()
+        accionTarjetas()
+        configurarBotones()
+    }
 
+    private fun animarCard(card: View) {
+        card.animate()
+            .scaleX(0.95f)
+            .scaleY(0.95f)
+            .setDuration(100)
+            .withEndAction {
+                card.animate().scaleX(1f).scaleY(1f).duration = 100
+            }
+    }
+
+    private fun configurarRecycler(){
         // ✅ Inicializar Adapter solo una vez
         adapter = OperacionAdapter(
             onItemClick = { operacion ->
@@ -61,8 +76,8 @@ class OperacionFragment : Fragment() {
         viewModel.operacionesLast.observe(viewLifecycleOwner) { lista ->
             adapter.submitList(lista)
         }
-
-
+    }
+    private fun accionTarjetas(){
         // ✅ Acciones de las tarjetas
         binding.cardEntrada.setOnClickListener {
             animarCard(it)
@@ -90,14 +105,10 @@ class OperacionFragment : Fragment() {
         }
     }
 
-    private fun animarCard(card: View) {
-        card.animate()
-            .scaleX(0.95f)
-            .scaleY(0.95f)
-            .setDuration(100)
-            .withEndAction {
-                card.animate().scaleX(1f).scaleY(1f).duration = 100
-            }
+    private fun configurarBotones(){
+        binding.tabVerTodos.setOnClickListener {
+           // findNavController().navigate(R.id.action_nav_operaciones_to_itemListFragment)
+        }
     }
 
     private fun navegarAgregarOperacion(tipo: Int) {

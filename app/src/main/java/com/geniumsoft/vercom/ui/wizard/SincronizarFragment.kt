@@ -85,7 +85,7 @@ class SincronizarFragment : Fragment() {
                 },
                 onFinish = {
                     binding.progressBar.visibility = View.GONE
-                    binding.iconCheck.visibility = View.VISIBLE
+                    binding.iconCheckOperadores.visibility = View.VISIBLE
                     binding.txtInfo.text = "✅ Sincronización completada"
 
                     Toast.makeText(requireContext(), "Datos sincronizados correctamente", Toast.LENGTH_LONG).show()

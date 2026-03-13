@@ -48,10 +48,12 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
     private var fotoUri: Uri? = null
     private var imagenSeleccionada: String? = null
 
+    private lateinit var producto: Producto
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val producto = arguments?.getSerializable("producto") as? Producto ?: return
+        producto = arguments?.getSerializable("producto") as? Producto ?: return
 
         // Cámara
         tomarFoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
@@ -84,7 +86,7 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val producto = arguments?.getSerializable("producto") as? Producto ?: return
+        producto = arguments?.getSerializable("producto") as? Producto ?: return
 
         val recyclerLogs = view.findViewById<RecyclerView>(R.id.rvSyncHistory)
         val imgProducto: ShapeableImageView = view.findViewById(R.id.ivProduct)

@@ -4,12 +4,14 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
 import com.geniumsoft.vercom.domain.models.IPVReporte
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -25,8 +27,20 @@ class ReporteViewModel @Inject constructor(
     private val _ipv = MutableLiveData<IPVReporte>()
     val ipv: LiveData<IPVReporte> = _ipv
 
-    private val _categorias = MutableLiveData<List<Int>>()
-    val categorias: LiveData<List<Int>> = _categorias
+    private val _categorias = MutableLiveData<List<Categoria>>()
+    val categorias: LiveData<List<Categoria>> = _categorias
+
+    private val _categoriaSeleccionadaId = MutableStateFlow<Int?>(null)
+    val categoriaSeleccionadaId: Int = _categoriaSeleccionadaId.value ?: 0
+
+    private val _categoriaSeleccionadaNombre = MutableLiveData<String>()
+    val categoriaSeleccionadaNombre: LiveData<String> = _categoriaSeleccionadaNombre
+
+    fun setCategoriaSeleccionada(id: Int?, nombre: String? = null) {
+        _categoriaSeleccionadaId.value = id
+        _categoriaSeleccionadaNombre.value = nombre ?: "Todas"
+    }
+
 
     init {
         viewModelScope.launch {
@@ -41,21 +55,18 @@ class ReporteViewModel @Inject constructor(
         categoria: Int?
     ) {
         viewModelScope.launch {
-            val saldoInicial = repoTurno.obtenerUltimoTurnoCerrado()?.saldoFinal ?: 0.0
-
             val resultado = repo.filtrarConDetalles(
                 fechaInicio,
                 fechaFin,
                 tipo,
                 categoria
             )
-
             _reporte.value = resultado
-            _ipv.value = generarIPV(resultado, saldoInicial)
+            _ipv.value = generarIPV(resultado)
         }
     }
 
-    private fun generarIPV(lista: List<OperacionConDetalles>, saldoInicial: Double): IPVReporte {
+    private fun generarIPV(lista: List<OperacionConDetalles>): IPVReporte {
         var totalVentas = 0.0
         var totalEntradas = 0.0
         var totalDevoluciones = 0.0
@@ -88,7 +99,7 @@ class ReporteViewModel @Inject constructor(
         val totalPerdidas = totalDevoluciones + totalMermas
         val gananciaBruta = totalVentas - totalCostos - totalPerdidas
         val margen = if (totalVentas > 0) (gananciaBruta / totalVentas) * 100 else 0.0
-        val saldoFinal = saldoInicial + gananciaBruta
+
 
         return IPVReporte(
             totalVentas = totalVentas,
@@ -101,8 +112,8 @@ class ReporteViewModel @Inject constructor(
             margen = margen,
             cantidadOperaciones = lista.size,
             cantidadProductos = cantidadProductos,
-            saldoInicial = saldoInicial,
-            saldoFinal = saldoFinal
+            saldoInicial = 0.0,
+            saldoFinal = 0.0
         )
     }
 }

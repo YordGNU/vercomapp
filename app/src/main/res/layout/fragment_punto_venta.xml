@@ -7,18 +7,20 @@
     android:orientation="vertical"
     android:padding="24dp">
 
-    <ImageView
-        android:layout_width="125dp"
-        android:layout_height="125dp"
-        android:contentDescription="SHOP config"
-        android:src="@drawable/ic_wizard_shp" />
-
+    <!-- Encabezado con Icono -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:layout_width="128dp"
+        android:layout_height="128dp"
+        android:background="#E8F5E9"
+        android:padding="20dp"
+        android:src="@drawable/ic_store"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+        app:tint="#1AB394" />
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
         android:text="Punto de venta"
-        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+        android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
         android:textStyle="bold" />
 
     <com.google.android.material.textfield.TextInputLayout
@@ -81,11 +83,13 @@
 
         <Button
             android:id="@+id/btnAtras"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Regresar"
+            android:text="Atras"
             app:icon="@drawable/ic_arrow_back"
             app:iconGravity="textStart"
+            app:layout_constraintEnd_toStartOf="@+id/btnSiguiente"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -93,10 +97,12 @@
             android:id="@+id/btnSiguiente"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
             android:text="Siguiente"
             app:icon="@drawable/ic_startwizard"
             app:iconGravity="textEnd"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/btnAtras"
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 

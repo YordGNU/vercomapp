@@ -83,6 +83,9 @@
         <action
             android:id="@+id/action_agregarOperacion_to_zxing_barcode_scanner"
             app:destination="@id/zxing_barcode_scanner" />
+        <action
+            android:id="@+id/action_agregarOperacion_to_scannerListQRFragment"
+            app:destination="@id/scannerListQRFragment" />
     </fragment>
     <fragment
         android:id="@+id/detallesOperacion"
@@ -176,4 +179,13 @@
         android:name="com.geniumsoft.vercom.ui.features.login.LoginFragment"
         android:label="fragment_login"
         tools:layout="@layout/fragment_login" />
+    <fragment
+        android:id="@+id/scannerListQRFragment"
+        android:name="com.geniumsoft.vercom.ui.features.scanner.ScannnerListQRFragment"
+        android:label="ScannerListQRFragment"
+        tools:layout="@layout/fragment_scannner_list">
+        <action
+            android:id="@+id/action_scannerListQRFragment_to_agregarOperacion"
+            app:destination="@id/agregarOperacion" />
+    </fragment>
 </navigation>

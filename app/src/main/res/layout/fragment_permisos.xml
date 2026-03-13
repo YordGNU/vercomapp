@@ -1,163 +1,298 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-xmlns:tools="http://schemas.android.com/tools"
-android:layout_width="match_parent"
-android:layout_height="match_parent"
-xmlns:app="http://schemas.android.com/apk/res-auto"
-android:orientation="vertical"
-android:gravity="center"
-android:padding="24dp">
-
-    <TextView
-        style="@style/TextAppearance.Material3.TitleMedium"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:text="Permisos" />
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/linearLayout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <!-- Cámara -->
-
-
-        <!-- Lectura almacenamiento -->
-
-
-        <!-- Escritura almacenamiento -->
-
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/iconCamera"
-            android:layout_width="0dp"
-            android:layout_height="100dp"
-            android:background="@color/vercom_surface_dark"
-            android:src="@drawable/ic_camara_128"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@+id/btnRead"
-            app:layout_constraintHorizontal_bias="1.0"
-            app:layout_constraintStart_toStartOf="@+id/btnRead"
-            app:layout_constraintTop_toBottomOf="@+id/btnRead"
-            app:layout_constraintVertical_bias="0.0"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.ExtraLarge" />
-
-        <TextView
-            android:id="@+id/statusCamera"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Pendiente"
-            app:layout_constraintEnd_toEndOf="@+id/iconCamera"
-            app:layout_constraintStart_toStartOf="@+id/iconCamera"
-            app:layout_constraintTop_toBottomOf="@+id/iconCamera" />
-
-        <Button
-            android:id="@+id/btnCamera"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Conceder"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/iconRead"
-            android:layout_width="0dp"
-            android:layout_height="100dp"
-            android:background="@color/vercom_surface_dark"
-            android:src="@drawable/ic_ext_storage_128"
-            app:layout_constraintEnd_toEndOf="@+id/btnCamera"
-            app:layout_constraintStart_toStartOf="@+id/btnCamera"
-            app:layout_constraintTop_toBottomOf="@+id/btnCamera"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.ExtraLarge" />
-
-        <TextView
-            android:id="@+id/statusRead"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Pendiente"
-            app:layout_constraintBottom_toBottomOf="@+id/statusCamera"
-            app:layout_constraintEnd_toEndOf="@+id/iconRead"
-            app:layout_constraintStart_toStartOf="@+id/iconRead"
-            app:layout_constraintTop_toBottomOf="@+id/iconRead" />
-
-        <!-- Botón siguiente -->
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/iconWrite"
-            android:layout_width="0dp"
-            android:layout_height="100dp"
-            android:background="@color/vercom_surface_dark"
-            android:src="@drawable/ic_folder_edit_128"
-            app:layout_constraintBottom_toTopOf="@+id/statusWrite"
-            app:layout_constraintEnd_toEndOf="@+id/btnWrite"
-            app:layout_constraintStart_toStartOf="@+id/btnWrite"
-            app:layout_constraintTop_toBottomOf="@+id/btnWrite"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.ExtraLarge" />
-
-        <TextView
-            android:id="@+id/statusWrite"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:paddingStart="8dp"
-            android:text="Pendiente"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@+id/iconWrite"
-            app:layout_constraintHorizontal_bias="0.543"
-            app:layout_constraintStart_toStartOf="@+id/iconWrite"
-            app:layout_constraintTop_toBottomOf="@+id/iconWrite" />
-
-        <Button
-            android:id="@+id/btnWrite"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Conceder"
-            app:layout_constraintEnd_toStartOf="@+id/statusRead"
-            app:layout_constraintStart_toEndOf="@+id/statusCamera"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <Button
-            android:id="@+id/btnRead"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="24dp"
-            android:text="Conceder"
-            app:layout_constraintEnd_toStartOf="@+id/btnCamera"
-            app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginTop="24dp">
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
 
-    <Button
-        android:id="@+id/btnAtras"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:text="Atras"
-        app:icon="@drawable/ic_arrow_back"
-        app:iconGravity="textStart"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-    <Button
-        android:id="@+id/btnSiguiente"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="16dp"
-        android:text="Siguiente"
-        app:icon="@drawable/ic_startwizard"
-        app:iconGravity="textEnd"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toEndOf="@+id/btnAtras"
-        app:layout_constraintTop_toTopOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp">
+            <!-- Encabezado con Icono -->
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="128dp"
+                android:layout_height="128dp"
+                android:background="#E8F5E9"
+                android:padding="20dp"
+                android:src="@drawable/ic_permisos"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+                app:tint="#1AB394" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Configura tu experiencia"
+                android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:alpha="0.7"
+                android:gravity="center"
+                android:text="Para brindarte todas las funciones, necesitamos acceso a algunos servicios de tu dispositivo."
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
+            <!-- Lista de Permisos -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical">
 
-</LinearLayout>
+                <!-- Permiso Cámara -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Material3.CardView.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardCornerRadius="16dp">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="8dp">
+
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/iconCamera"
+                            android:layout_width="100dp"
+                            android:layout_height="0dp"
+                            android:background="#E0F2F1"
+                            android:src="@drawable/ic_camara"
+                            app:layout_constraintBottom_toBottomOf="@+id/btnCamera"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
+                            app:tint="#1AB394" />
+
+                        <TextView
+                            android:id="@+id/titleCamera"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Cámara"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@id/iconCamera"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <TextView
+                            android:id="@+id/descCamera"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:text="Necesario para capturar fotos de perfil y escanear códigos QR."
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="@id/titleCamera"
+                            app:layout_constraintTop_toBottomOf="@id/titleCamera" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCamera"
+                            style="@style/Widget.Material3.Button"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Conceder acceso"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="@+id/descCamera"
+                            app:layout_constraintStart_toStartOf="@+id/descCamera"
+                            app:layout_constraintTop_toBottomOf="@+id/descCamera" />
+
+                        <TextView
+                            android:id="@+id/statusCamara"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="4dp"
+                            android:drawablePadding="8dp"
+                            android:text="Acceso concedido"
+                            android:textColor="#1AB394"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toTopOf="@+id/descCamera"
+                            app:layout_constraintEnd_toEndOf="@+id/descCamera" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Permiso Almacenamiento (Concedido) -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Material3.CardView.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardCornerRadius="16dp">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="8dp">
+
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/iconStorage"
+                            android:layout_width="100dp"
+                            android:layout_height="0dp"
+                            android:background="#E0F2F1"
+                            android:src="@drawable/ic_folder_edit_128"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
+                            app:tint="#1AB394" />
+
+                        <TextView
+                            android:id="@+id/titleStorage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Lectura"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@+id/iconStorage"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <TextView
+                            android:id="@+id/descStorage"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:text="Permite acceso a lectura de ficheros de la app, imagenes, documentos."
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="@id/titleStorage"
+                            app:layout_constraintTop_toBottomOf="@id/titleStorage" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnStorage"
+                            style="@style/Widget.Material3.Button"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Conceder acceso"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="@+id/descStorage"
+                            app:layout_constraintStart_toStartOf="@+id/descStorage"
+                            app:layout_constraintTop_toBottomOf="@id/descStorage" />
+
+                        <TextView
+                            android:id="@+id/statusRead"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="4dp"
+                            android:drawablePadding="8dp"
+                            android:text="Acceso concedido"
+                            android:textColor="#1AB394"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toTopOf="@+id/descStorage"
+                            app:layout_constraintEnd_toEndOf="@+id/descStorage" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardStoreWrite"
+                    style="@style/Widget.Material3.CardView.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardCornerRadius="16dp">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="8dp">
+
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/iconStorageWrite"
+                            android:layout_width="100dp"
+                            android:layout_height="0dp"
+                            android:background="#E0F2F1"
+                            android:src="@drawable/ic_folder_edit_128"
+                            app:layout_constraintBottom_toBottomOf="@+id/btnStorageWrite"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
+                            app:tint="#1AB394" />
+
+                        <TextView
+                            android:id="@+id/titleStorageWrite"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Escritura"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@+id/iconStorageWrite"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <TextView
+                            android:id="@+id/descStorageWrite"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:text="Permite seleccionar imágenes y documentos para subirlos."
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="@id/titleStorageWrite"
+                            app:layout_constraintTop_toBottomOf="@id/titleStorageWrite" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnStorageWrite"
+                            style="@style/Widget.Material3.Button"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Conceder acceso"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="@+id/descStorageWrite"
+                            app:layout_constraintStart_toStartOf="@+id/descStorageWrite"
+                            app:layout_constraintTop_toBottomOf="@id/descStorageWrite" />
+
+                        <TextView
+                            android:id="@+id/statusWrite"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="4dp"
+                            android:drawablePadding="8dp"
+                            android:text="Acceso concedido"
+                            android:textColor="#1AB394"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toTopOf="@+id/descStorageWrite"
+                            app:layout_constraintEnd_toEndOf="@+id/descStorageWrite" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnAtras"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="Atras"
+                    app:icon="@drawable/ic_arrow_back"
+                    app:iconGravity="textStart" />
+
+                <Button
+                    android:id="@+id/btnSiguiente"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="Siguiente"
+                    app:icon="@drawable/ic_startwizard" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <!-- Botones de Navegación Inferiores -->
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

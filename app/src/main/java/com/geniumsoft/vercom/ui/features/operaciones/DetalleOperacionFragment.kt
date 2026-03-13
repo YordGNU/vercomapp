@@ -8,10 +8,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.ArrayAdapter
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.view.children
+import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,11 +25,13 @@ import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.NotificacionHelper
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.data.local.entities.OperacionDetalle
+import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.databinding.FragmentDetalleOperacionBinding
 import com.geniumsoft.vercom.databinding.ItemDetalleOperacionBinding
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import com.google.android.material.button.MaterialButton
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class DetalleOperacionFragment : Fragment() {
@@ -35,6 +41,7 @@ class DetalleOperacionFragment : Fragment() {
 
     private val viewModel: OperacionViewModel by viewModels()
     private lateinit var adapter: DetalleOperacionAdapter
+    private var productoSeleccionado: Producto? = null
 
     object Notification {
 
@@ -72,7 +79,7 @@ class DetalleOperacionFragment : Fragment() {
 
             // Botón confirmar
             dialogView.findViewById<MaterialButton>(R.id.btnConfDone).setOnClickListener {
-                viewModel.eliminarProducto(detalle)
+                viewModel.eliminarProducto(detalle.productoId, detalle.metodoPago)
                 dialog.dismiss()
             }
 
@@ -102,6 +109,8 @@ class DetalleOperacionFragment : Fragment() {
         }
 
         observarViewModel()
+        configurarBuscador()
+        configurarBotones()
 
         binding.btnSync.setOnClickListener {
             if (operacionId != -1) {
@@ -114,7 +123,6 @@ class DetalleOperacionFragment : Fragment() {
                 mostrarDialogoEliminarOperacion()
             }
         }
-
 
         binding.btnGuardarOperacion.setOnClickListener {
             viewModel.confirmarActualizacion()
@@ -158,6 +166,7 @@ class DetalleOperacionFragment : Fragment() {
         // Notificaciones (SweetAlert o tu NotificationHelper)
         configurarNotificaciones()
     }
+
     private fun configurarUI(turnoCerrado: Boolean) {
         if (!turnoCerrado) {
             binding.btnGuardarOperacion.isEnabled = true
@@ -165,6 +174,73 @@ class DetalleOperacionFragment : Fragment() {
             binding.rvProductsDetail.isEnabled = true
         }
     }
+
+    private fun configurarBuscador() {
+        val adapterDropdown = ArrayAdapter<Producto>(
+            requireContext(),
+            R.layout.simple_producto_list,
+            mutableListOf()
+        )
+
+        binding.autoBuscarProducto.setAdapter(adapterDropdown)
+
+        binding.autoBuscarProducto.setOnItemClickListener { _, _, position, _ ->
+            productoSeleccionado = adapterDropdown.getItem(position)
+            binding.autoBuscarProducto.setText(productoSeleccionado.toString(), false)
+        }
+
+
+        binding.autoBuscarProducto.addTextChangedListener { texto ->
+            val query = texto?.toString()?.trim().orEmpty()
+            lifecycleScope.launch {
+                viewModel.buscarProducto(query).collect { productos ->
+                    adapterDropdown.clear()
+                    adapterDropdown.addAll(productos)
+                    adapterDropdown.notifyDataSetChanged()
+
+                    if (productos.isNotEmpty()) {
+                        binding.autoBuscarProducto.post {
+                            binding.autoBuscarProducto.showDropDown()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun configurarBotones(){
+        binding.btnAgregarProducto.setOnClickListener {
+            val producto = productoSeleccionado
+            val cantidadTexto = binding.editCantidad.text?.toString()?.trim()
+            val cantidad = cantidadTexto?.toDoubleOrNull()
+
+            if (producto == null) {
+                Toast.makeText(
+                    requireContext(),
+                    "Debe seleccionar un producto válido de la lista",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+            if (cantidad == null || cantidad <= 0) {
+                Toast.makeText(requireContext(), "Ingrese una cantidad válida", Toast.LENGTH_SHORT)
+                    .show()
+                return@setOnClickListener
+            }
+
+            // 🔹 Usar el ViewModel en vez del Adapter directamente
+            viewModel.agregarProducto(
+                productoId = producto.idLocal,
+                cantidad = cantidad,
+            )
+
+            // 🔹 Limpiar campos
+            binding.autoBuscarProducto.setText("")
+            binding.editCantidad.setText("")
+            productoSeleccionado = null
+        }
+    }
+
 
     private fun configurarNotificaciones() {
         viewModel.notificationManager.notificacion.observe(viewLifecycleOwner) { notif ->
@@ -220,47 +296,39 @@ class DetalleOperacionFragment : Fragment() {
             RecyclerView.ViewHolder(binding.root) {
 
             init {
-                // Listener de foco (solo una vez)
+
+                // Botón +
+                binding.btnMas.setOnClickListener {
+                    val detalle = getItem(bindingAdapterPosition)
+                    viewModel.incrementarCantidad(detalle.productoId, detalle.metodoPago)
+                }
+                // Botón -
+                binding.btnMenos.setOnClickListener {
+                    val detalle = getItem(bindingAdapterPosition)
+                    viewModel.decrementarCantidad(detalle.productoId, detalle.metodoPago)
+                }
+                // Listener de foco
                 binding.txtCantidad.setOnFocusChangeListener { _, hasFocus ->
                     val detalle = getItem(bindingAdapterPosition)
                     if (hasFocus) {
                         viewModel.onEditarCantidadStart(detalle.productoId)
                     } else {
                         val cantidad = binding.txtCantidad.text.toString().toDoubleOrNull() ?: 1.0
-                        viewModel.actualizarCantidad(detalle.productoId, cantidad)
+                        viewModel.actualizarCantidad(detalle.productoId, detalle.metodoPago, cantidad)
                         viewModel.onEditarCantidadEnd(detalle.productoId)
                     }
                 }
-
-                // Listener IME (solo una vez)
+                // Listener IME
                 binding.txtCantidad.setOnEditorActionListener { _, actionId, _ ->
                     if (actionId == EditorInfo.IME_ACTION_DONE) {
                         val detalle = getItem(bindingAdapterPosition)
                         val cantidad = binding.txtCantidad.text.toString().toDoubleOrNull() ?: 1.0
-                        viewModel.actualizarCantidad(detalle.productoId, cantidad)
+                        viewModel.actualizarCantidad(detalle.productoId, detalle.metodoPago, cantidad)
                         binding.txtCantidad.clearFocus()
                         val imm = binding.root.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                         imm.hideSoftInputFromWindow(binding.txtCantidad.windowToken, 0)
                         true
                     } else false
-                }
-
-                // Botón +
-                binding.btnMas.setOnClickListener {
-                    val detalle = getItem(bindingAdapterPosition)
-                    viewModel.incrementarCantidad(detalle.productoId)
-                }
-
-                // Botón -
-                binding.btnMenos.setOnClickListener {
-                    val detalle = getItem(bindingAdapterPosition)
-                    viewModel.decrementarCantidad(detalle.productoId)
-                }
-
-                binding.swTanfer.setOnClickListener {
-                    var isTranfer = binding.swTanfer.isChecked
-                    var detalle = getItem(bindingAdapterPosition)
-                    detalle.metodoPago = isTranfer
                 }
 
                 binding.btnEliminar.setOnClickListener {
@@ -276,19 +344,24 @@ class DetalleOperacionFragment : Fragment() {
                 binding.txtCantidad.setText(detalle.cantidad.toInt().toString())
                 binding.txtImporte.text = "IMP: ${Utils.formatCurrency(detalle.importe)}"
                 if(viewModel.operacion.value?.tipoOperacionId == 2){
-                    binding.swTanfer.isEnabled = true
+                    binding.swTransfer.isEnabled = true
                 }
                 if(viewModel.estaCerrada.value == true){
                     binding.btnMas.isEnabled = false
                     binding.btnMenos.isEnabled = false
                     binding.btnEliminar.isEnabled = false
-                    binding.swTanfer.isEnabled = false
+                    binding.swTransfer.isEnabled = false
                     binding.txtCantidad.isEnabled = false
                 }
-
                 if(detalle.metodoPago == true){
-                    binding.swTanfer.isChecked = true
+                    binding.swTransfer.isChecked = true
                 }
+                binding.swTransfer.setOnCheckedChangeListener(null)
+
+                binding.swTransfer.setOnClickListener {
+                    viewModel.actualizarMetodoPago(detalle.productoId, binding.swTransfer.isChecked)
+                }
+
                 // Imagen si existe
                 if (!detalle.productoImg.isNullOrEmpty()) {
                     val bitmap = Utils.decodeBitmapCorrigiendoOrientacion(detalle.productoImg, 200)

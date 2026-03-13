@@ -76,9 +76,16 @@ class OperacionViewModel @Inject constructor(
         }
     }
 
-    fun agregarProducto(productoId: Int, cantidad: Double, tipoOperacionId: Int?) {
+    fun agregarProductos(lista: List<OperacionDetalle>) {
+        lista.forEach { item ->
+            agregarProducto(item.productoId, item.cantidad)
+        }
+    }
+
+    fun agregarProducto(productoId: Int, cantidad: Double) {
         viewModelScope.launch {
 
+            val tipoOperacionId = _tipoOperacionId.value ?: 2 // Entrada por defecto
             val turnoActual = repoTurno.obtenerTurnoActual()
             if (turnoActual == null) {
                 notificationManager.mostrar("No existe un turno abierto", TipoNotificacion.ERROR)
@@ -204,11 +211,24 @@ class OperacionViewModel @Inject constructor(
         }
     }
 
-    fun eliminarProducto(detalle: OperacionDetalle) {
+    fun eliminarProducto(productoId: Int, metodoPago: Boolean? = null) {
         val lista = _productos.value?.toMutableList() ?: mutableListOf()
-        lista.remove(detalle)
-        _productos.value = lista.toList()
-        actualizarResumen()
+        val tipoOperacionId = _tipoOperacionId.value ?: 1
+
+        val index = if (tipoOperacionId == 2) {
+            // Venta: distinguir por productoId + metodoPago
+            lista.indexOfFirst { it.productoId == productoId && it.metodoPago == metodoPago }
+        } else {
+            // Otras operaciones: solo productoId
+            lista.indexOfFirst { it.productoId == productoId }
+        }
+        if (index != -1) {
+            lista.removeAt(index)
+            _productos.value = lista.toList()
+            actualizarResumen()
+        } else {
+            notificationManager.mostrar("Producto no encontrado en la lista", TipoNotificacion.ERROR)
+        }
     }
 
     fun confirmarActualizacion() {
@@ -253,20 +273,22 @@ class OperacionViewModel @Inject constructor(
         operacion: Operacion
     ): Boolean {
         try {
-            // Mapear originales y nuevos por productoId
-            val mapaOriginales = originales.associateBy { it.productoId }
-            val mapaNuevos = nuevos.associateBy { it.productoId }
+            // Mapear originales y nuevos por clave única
+            val clave: (OperacionDetalle) -> Pair<Int, Boolean?> = { it.productoId to it.metodoPago }
+            val mapaOriginales = originales.associateBy(clave)
+            val mapaNuevos = nuevos.associateBy(clave)
 
-            for ((productoId, nuevoDetalle) in mapaNuevos) {
-                val originalDetalle = detallesOriginales.find { it.productoId == nuevoDetalle.productoId }
-                val cantidadOriginal = originalDetalle?.cantidad ?: nuevoDetalle.cantidad
+            // --- Productos presentes o nuevos ---
+            for ((key, nuevoDetalle) in mapaNuevos) {
+                val originalDetalle = mapaOriginales[key]
+                val cantidadOriginal = originalDetalle?.cantidad ?: 0.0   // 🔹 corregido
                 val cantidadNueva = nuevoDetalle.cantidad
                 val delta = cantidadNueva - cantidadOriginal
 
                 if (delta == 0.0) continue
 
-                val producto = repository.obtenerProductoPorId(productoId) ?: continue
-                var stockNuevo = producto.stock.toDouble()
+                val producto = repository.obtenerProductoPorId(nuevoDetalle.productoId) ?: continue
+                var stockNuevo = producto.stock
 
                 when (operacion.tipoOperacionId) {
                     1 -> stockNuevo += delta   // Entrada
@@ -277,23 +299,24 @@ class OperacionViewModel @Inject constructor(
 
                 if (stockNuevo < 0) return false
 
-                repository.actualizarStockProducto(productoId, stockNuevo)
+                repository.actualizarStockProducto(nuevoDetalle.productoId, stockNuevo)
                 repository.insertarLogAuditoria(
                     Auditoria(
-                        productoId = productoId,
+                        productoId = nuevoDetalle.productoId,
                         operacionId = operacion.id,
                         cambio = delta,
-                        stockAnterior = producto.stock.toDouble(),
+                        stockAnterior = producto.stock,
                         stockNuevo = stockNuevo,
                         fecha = System.currentTimeMillis()
                     )
                 )
             }
+
             // --- Productos eliminados ---
-            for ((productoId, originalDetalle) in mapaOriginales) {
-                if (!mapaNuevos.containsKey(productoId)) {
-                    val producto = repository.obtenerProductoPorId(productoId) ?: continue
-                    var stockNuevo = producto.stock.toDouble()
+            for ((key, originalDetalle) in mapaOriginales) {
+                if (!mapaNuevos.containsKey(key)) {
+                    val producto = repository.obtenerProductoPorId(originalDetalle.productoId) ?: continue
+                    var stockNuevo = producto.stock
 
                     when (operacion.tipoOperacionId) {
                         1 -> stockNuevo -= originalDetalle.cantidad   // revertir Entrada
@@ -304,14 +327,13 @@ class OperacionViewModel @Inject constructor(
 
                     if (stockNuevo < 0) return false
 
-                    repository.actualizarStockProducto(productoId, stockNuevo)
-
+                    repository.actualizarStockProducto(originalDetalle.productoId, stockNuevo)
                     repository.insertarLogAuditoria(
                         Auditoria(
-                            productoId = productoId,
+                            productoId = originalDetalle.productoId,
                             operacionId = operacion.id,
                             cambio = -originalDetalle.cantidad,
-                            stockAnterior = producto.stock.toDouble(),
+                            stockAnterior = producto.stock,
                             stockNuevo = stockNuevo,
                             fecha = System.currentTimeMillis()
                         )
@@ -385,21 +407,27 @@ class OperacionViewModel @Inject constructor(
         }
     }
 
-    fun incrementarCantidad(productoId: Int) {
+    fun incrementarCantidad(productoId: Int, metodoPago: Boolean? = null) {
         viewModelScope.launch {
             val lista = _productos.value?.toMutableList() ?: mutableListOf()
-            val index = lista.indexOfFirst { it.productoId == productoId }
             val tipoOperacionId = _tipoOperacionId.value ?: 1
+
+            // 🔹 Buscar índice según tipo de operación
+            val index = if (tipoOperacionId == 2) {
+                // Venta: distinguir por productoId + metodoPago
+                lista.indexOfFirst { it.productoId == productoId && it.metodoPago == metodoPago }
+            } else {
+                // Otras operaciones: solo productoId
+                lista.indexOfFirst { it.productoId == productoId }
+            }
+
             if (index != -1) {
                 val existente = lista[index]
 
                 // 🔹 Obtener producto desde BD para validar stock
                 val producto = repository.obtenerProductoPorId(productoId)
                 if (producto == null) {
-                    notificationManager.mostrar(
-                        "Producto no encontrado",
-                        TipoNotificacion.INFO
-                    )
+                    notificationManager.mostrar("Producto no encontrado", TipoNotificacion.INFO)
                     return@launch
                 }
 
@@ -408,7 +436,10 @@ class OperacionViewModel @Inject constructor(
                 // 🔹 Validar stock según tipo de operación
                 if (tipoOperacionId in listOf(2, 3, 4)) { // Venta, Devolución, Merma
                     if (producto.stock < nuevaCantidad) {
-                        notificationManager.mostrar("Stock insuficiente para ${producto.nombre}", TipoNotificacion.INFO)
+                        notificationManager.mostrar(
+                            "Stock insuficiente para ${producto.nombre}",
+                            TipoNotificacion.INFO
+                        )
                         return@launch
                     }
                 }
@@ -419,17 +450,28 @@ class OperacionViewModel @Inject constructor(
                     cantidad = nuevaCantidad,
                     importe = nuevaCantidad * existente.precioUnitario
                 )
+
+                // 🔹 Emitir nueva lista
                 _productos.value = lista.toList()
                 actualizarResumen()
             }
         }
     }
 
-    fun decrementarCantidad(productoId: Int) {
+    fun decrementarCantidad(productoId: Int, metodoPago: Boolean? = null) {
         viewModelScope.launch {
             val lista = _productos.value?.toMutableList() ?: mutableListOf()
-            val index = lista.indexOfFirst { it.productoId == productoId }
             val tipoOperacionId = _tipoOperacionId.value ?: 1
+
+            // 🔹 Buscar índice según tipo de operación
+            val index = if (tipoOperacionId == 2) {
+                // Venta: distinguir por productoId + metodoPago
+                lista.indexOfFirst { it.productoId == productoId && it.metodoPago == metodoPago }
+            } else {
+                // Otras operaciones: solo productoId
+                lista.indexOfFirst { it.productoId == productoId }
+            }
+
             if (index != -1) {
                 val existente = lista[index]
                 val nuevaCantidad = existente.cantidad - 1
@@ -443,6 +485,8 @@ class OperacionViewModel @Inject constructor(
                     // 🔹 Si llega a 0, lo eliminamos de la lista
                     lista.removeAt(index)
                 }
+
+                // 🔹 Emitir nueva lista
                 _productos.value = lista.toList()
                 actualizarResumen()
             } else {
@@ -454,14 +498,23 @@ class OperacionViewModel @Inject constructor(
         }
     }
 
-    fun actualizarCantidad(productoId: Int, nuevaCantidad: Double) {
+    fun actualizarCantidad(productoId: Int, metodoPago: Boolean?, nuevaCantidad: Double) {
         viewModelScope.launch(Dispatchers.IO) {
-
             val listaActual = _productos.value ?: return@launch
             val lista = listaActual.toMutableList()
-            val index = lista.indexOfFirst { it.productoId == productoId }
-            if (index == -1) return@launch
 
+            val tipoOperacionId = _tipoOperacionId.value ?: 1
+
+            // 🔹 Buscar índice según tipo de operación
+            val index = if (tipoOperacionId == 2) {
+                // Ventas: distinguir por productoId + metodoPago
+                lista.indexOfFirst { it.productoId == productoId && it.metodoPago == metodoPago }
+            } else {
+                // Otras operaciones: solo productoId
+                lista.indexOfFirst { it.productoId == productoId }
+            }
+
+            if (index == -1) return@launch
             val existente = lista[index]
 
             // Obtener producto desde BD
@@ -471,7 +524,7 @@ class OperacionViewModel @Inject constructor(
                 return@launch
             }
 
-            // Cantidad inválida
+            // Validación de cantidad
             if (nuevaCantidad <= 0) {
                 notificationManager.mostrar(
                     "Cantidad inválida. Se mantiene ${existente.cantidad}",
@@ -480,10 +533,9 @@ class OperacionViewModel @Inject constructor(
                 return@launch
             }
 
-            val tipoOperacionId = _tipoOperacionId.value ?: 1
             var cantidadFinal = nuevaCantidad
 
-            // Validación de stock
+            // Validación de stock (solo ventas, devoluciones, etc.)
             if (tipoOperacionId in listOf(2, 3, 4) && nuevaCantidad > producto.stock) {
                 cantidadFinal = producto.stock
                 notificationManager.mostrar(
@@ -501,7 +553,7 @@ class OperacionViewModel @Inject constructor(
             // Reemplazar en la lista
             lista[index] = actualizado
 
-            // Emitir nueva lista (muy importante: NUEVA instancia)
+            // Emitir nueva lista
             _productos.postValue(lista.toList())
 
             // Actualizar resumen en el hilo principal
@@ -540,5 +592,29 @@ class OperacionViewModel @Inject constructor(
             else -> "Desconocido"
         }
     }
+    fun actualizarMetodoPago(productoId: Int, nuevoMetodoPago: Boolean) {
+        val listaOriginal = _productos.value ?: return
 
+        // 🔹 Actualizar el método de pago del producto
+        val listaActualizada = listaOriginal.map {
+            if (it.productoId == productoId) it.copy(metodoPago = nuevoMetodoPago)
+            else it
+        }
+
+        // 🔹 Consolidar toda la lista en un solo paso
+        val listaFusionada = listaActualizada
+            .groupBy { Pair(it.productoId, it.metodoPago) }
+            .map { (_, detalles) ->
+                val base = detalles.first()
+                val cantidadTotal = detalles.sumOf { it.cantidad }
+                base.copy(
+                    cantidad = cantidadTotal,
+                    importe = cantidadTotal * base.precioUnitario
+                )
+            }
+
+        // 🔹 Publicar nueva referencia para forzar repintado inmediato
+        _productos.value = listaFusionada
+        actualizarResumen()
+    }
 }

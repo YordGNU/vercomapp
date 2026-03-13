@@ -118,13 +118,14 @@
                     app:iconSize="24dp" />
 
                 <Switch
-                    android:id="@+id/swTanfer"
+                    android:id="@+id/swTransfer"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_marginEnd="0dp"
                     android:drawableStart="@drawable/ic_transferencia"
                     android:enabled="false"
-                    android:gravity="right" />
+                    android:gravity="right"
+                    tools:ignore="UseSwitchCompatOrMaterialXml" />
 
             </LinearLayout>
 
