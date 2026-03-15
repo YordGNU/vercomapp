@@ -57,20 +57,19 @@
 
         <TextView
             android:id="@+id/txtEstadoCarga"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:layout_weight="3"
             android:padding="8dp"
             android:text="Estado de carga"
-            android:textColor="@color/vercom_on_surface_dark"
-            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"/>
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+            android:textColor="@color/vercom_on_surface_dark" />
+
         <ProgressBar
             android:id="@+id/progressPuntosVenta"
             style="?android:attr/progressBarStyleSmallInverse"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_weight="1"
             android:padding="8dp"
             android:visibility="gone"
             tools:layout_gravity="right" />

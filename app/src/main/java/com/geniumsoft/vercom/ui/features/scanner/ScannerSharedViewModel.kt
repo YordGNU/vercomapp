@@ -24,6 +24,13 @@ class ScannerSharedViewModel @Inject constructor(
     private val _detallesEscaneados = MutableLiveData<List<OperacionDetalle>>()
     val detallesEscaneados: LiveData<List<OperacionDetalle>> = _detallesEscaneados
 
+    private val _mensaje = MutableLiveData<String>()
+    val mensaje: LiveData<String> = _mensaje
+
+    // Evento para sonido
+    private val _sonidoEvento = MutableLiveData<Boolean>()
+    val sonidoEvento: LiveData<Boolean> = _sonidoEvento
+
 
     private val _codigoQR = MutableLiveData<String?>()
     val codigoQR: LiveData<String?> get() = _codigoQR
@@ -63,6 +70,7 @@ class ScannerSharedViewModel @Inject constructor(
             val lista = _detallesEscaneados.value?.toMutableList() ?: mutableListOf()
             val existente = lista.find { d -> d.productoId == producto.idLocal }
             if (existente != null) {
+                _mensaje.value = "EXISTE"
                 return
             } else {
                 val metodo = if(tipoOperacionId == 2){ false } else { null }
@@ -81,10 +89,14 @@ class ScannerSharedViewModel @Inject constructor(
                         productoImg = producto.imagenUri,
                         permiteDecimales = producto.permiteDecimales
                     )
+                _mensaje.value = "Producto agregado"
+                // 🔊 Dispara evento de sonido
+                _sonidoEvento.value = true
                 lista.add(detalle)
             }
             _detallesEscaneados.value = lista.toList()
             _listacount.value = lista.size
+
         }
     }
 

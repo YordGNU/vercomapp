@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.geniumsoft.vercom.MainActivity
+import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.WizardActivity
 import com.geniumsoft.vercom.databinding.FragmentSincronizarBinding
 
@@ -33,7 +34,7 @@ class SincronizarFragment : Fragment() {
         // Productos
         viewModel.productosApi.observe(viewLifecycleOwner) { lista ->
             if (lista.isNotEmpty()) {
-                binding.txtInfoProductos.text = "Productos: ${lista.size}"
+                binding.txtInfoProductos.text = "Pendientes a sincronizar: ${lista.size}"
                 binding.iconCheckProductos.visibility = View.VISIBLE
             } else {
                 binding.txtInfoProductos.text = "Modo offline: no se descargaron productos"
@@ -44,7 +45,7 @@ class SincronizarFragment : Fragment() {
         // Categorías
         viewModel.categoriasApi.observe(viewLifecycleOwner) { lista ->
             if (lista.isNotEmpty()) {
-                binding.txtInfoCategorias.text = "Categorías: ${lista.size}"
+                binding.txtInfoCategorias.text = "Pendientes a sincronizar: ${lista.size}"
                 binding.iconCheckCategorias.visibility = View.VISIBLE
             } else {
                 binding.txtInfoCategorias.text = "Modo offline: no se descargaron categorías"
@@ -55,7 +56,7 @@ class SincronizarFragment : Fragment() {
         // Categorías
         viewModel.unidadApi.observe(viewLifecycleOwner) { lista ->
             if (lista.isNotEmpty()) {
-                binding.txtInfoUnidades.text = "Unidades: ${lista.size}"
+                binding.txtInfoUnidades.text = "Pendientes a sincronizar: ${lista.size}"
                 binding.iconCheckUnidades.visibility = View.VISIBLE
             } else {
                 binding.txtInfoUnidades.text = "Modo offline: no se descargaron unidades"
@@ -65,11 +66,11 @@ class SincronizarFragment : Fragment() {
 
         viewModel.operadores.observe(viewLifecycleOwner) { lista ->
             if (lista.isNotEmpty()) {
-                binding.txtInfoOperadores.text = "Operadores: ${lista.size}"
+                binding.txtInfoOperadores.text = "Pendientes a sincronizar: ${lista.size}"
                 binding.iconCheckOperadores.visibility = View.VISIBLE
             } else {
-                binding.txtInfoCategorias.text = "Modo offline: no se descargaron operadores"
-                binding.iconCheckCategorias.visibility = View.GONE
+                binding.txtInfoOperadores.text = "Modo offline: no se descargaron operadores"
+                binding.iconCheckOperadores.visibility = View.GONE
             }
         }
 
@@ -84,8 +85,21 @@ class SincronizarFragment : Fragment() {
                     binding.progressBar.progress = progreso
                 },
                 onFinish = {
-                    binding.progressBar.visibility = View.GONE
-                    binding.iconCheckOperadores.visibility = View.VISIBLE
+                    binding.iconCheckProductos.setImageResource(R.drawable.ic_check_circle)
+                    binding.iconCheckCategorias.setImageResource(R.drawable.ic_check_circle)
+                    binding.iconCheckUnidades.setImageResource(R.drawable.ic_check_circle)
+                    binding.iconCheckOperadores.setImageResource(R.drawable.ic_check_circle)
+
+                    binding.imgProducto.setColorFilter(R.color.vercom_success_light)
+                    binding.imgCategoria.setColorFilter(R.color.vercom_success_light)
+                    binding.imgUnidades.setColorFilter(R.color.vercom_success_light)
+                    binding.imgOperador.setColorFilter(R.color.vercom_success_light)
+
+                    binding.txtInfoProductos.text = "Sincronizado correctamente"
+                    binding.txtInfoCategorias.text = "Sincronizado correctamente"
+                    binding.txtInfoUnidades.text = "Sincronizado correctamente"
+                    binding.txtInfoOperadores.text = "Sincronizado correctamente"
+
                     binding.txtInfo.text = "✅ Sincronización completada"
 
                     Toast.makeText(requireContext(), "Datos sincronizados correctamente", Toast.LENGTH_LONG).show()

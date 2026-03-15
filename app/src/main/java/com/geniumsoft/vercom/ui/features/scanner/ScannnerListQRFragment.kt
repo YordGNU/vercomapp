@@ -1,9 +1,9 @@
 package com.geniumsoft.vercom.ui.features.scanner
 
 import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Dialog
+import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -11,53 +11,41 @@ import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
+import android.media.RingtoneManager
+import android.media.SoundPool
+import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.LinearInterpolator
-import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.TorchState
 import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.ui.graphics.findFirstRoot
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.findNavController
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navOptions
-import androidx.navigation.ui.AppBarConfiguration
-import androidx.navigation.ui.NavigationUI.setupActionBarWithNavController
-import androidx.navigation.ui.setupActionBarWithNavController
-import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.geniumsoft.vercom.MainActivity
 import com.geniumsoft.vercom.R
-import com.geniumsoft.vercom.WizardActivity.WizardAdapter
 import com.geniumsoft.vercom.data.local.entities.OperacionDetalle
-import com.geniumsoft.vercom.data.local.entities.Producto
-import com.geniumsoft.vercom.databinding.ActivityWizardBinding
-import com.geniumsoft.vercom.databinding.FragmentProductosBinding
 import com.geniumsoft.vercom.databinding.FragmentScannnerListBinding
 import com.geniumsoft.vercom.databinding.ItemProductoEscaneadoBinding
 import com.geniumsoft.vercom.ui.features.operaciones.OperacionViewModel
@@ -67,7 +55,6 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
-import kotlin.toString
 
 class ScannnerListQRFragment : Fragment() {
 
@@ -76,11 +63,15 @@ class ScannnerListQRFragment : Fragment() {
     private var _binding: FragmentScannnerListBinding? = null
     private val binding get() = _binding!!
     private var cameraProvider: ProcessCameraProvider? = null
+    private var camera: Camera? = null
+
     private val barcodeScanner = BarcodeScanning.getClient()
     private var procesando = false
     private val sharedViewModel: ScannerSharedViewModel by activityViewModels()
     private val operacionViewModel: OperacionViewModel by activityViewModels()
     private lateinit var productoAdapter: ProductoAdapter
+    private lateinit var soundPool: SoundPool
+    private var beepSoundId: Int = 0
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -88,6 +79,12 @@ class ScannnerListQRFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentScannnerListBinding.inflate(inflater, container, false)
+        soundPool = SoundPool.Builder()
+            .setMaxStreams(1)
+            .build()
+
+        // Cargar el sonido
+        beepSoundId = soundPool.load(requireContext(), R.raw.beep, 1)
         return binding.root
 
     }
@@ -159,6 +156,17 @@ class ScannnerListQRFragment : Fragment() {
             } ?: "0 elementos detectados"
             binding.tvCount.text = text
         }
+        sharedViewModel.mensaje.observe(viewLifecycleOwner) { msg ->
+            if (msg == "Producto agregado") {
+                reproducirSonidoPropio(requireContext())
+            }
+        }
+    }
+
+    private fun reproducirSonidoPropio(context: Context) {
+        val uri = Uri.parse("android.resource://${context.packageName}/${R.raw.beep}")
+        val ringtone = RingtoneManager.getRingtone(context, uri)
+        ringtone.play()   // 🔊 depende del volumen de notificación
     }
 
     private fun configurarBotones() {
@@ -193,9 +201,11 @@ class ScannnerListQRFragment : Fragment() {
         if(!flash){
             flash = true
             binding.overlay.btnFlash.setIconResource(R.drawable.ic_flash_on)
+            camera?.cameraControl?.enableTorch(flash)
         }else{
             flash = false
             binding.overlay.btnFlash.setIconResource(R.drawable.ic_flash_off)
+            camera?.cameraControl?.enableTorch(flash)
         }
     }
 
@@ -364,9 +374,9 @@ class ScannnerListQRFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        soundPool.release()
         _binding = null
     }
-
     class ProductoAdapter(
         private val viewModel: ScannerSharedViewModel
     ) : ListAdapter<OperacionDetalle, ProductoAdapter.ViewHolder>(DiffPOperacionCallback()) {
@@ -453,6 +463,7 @@ class ScannnerListQRFragment : Fragment() {
             if (oldItem.importe != newItem.importe) {
                 diff.putDouble("IMP:", newItem.importe)
             }
+
             return if (diff.isEmpty) null else diff
         }
     }
