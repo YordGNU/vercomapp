@@ -194,7 +194,7 @@ class WizardViewModel @Inject constructor(
                         costo = it.costo,
                         stock = it.stock,
                         imagenUri = null,
-                        categoria = it.categoria, // ahora es Int
+                        categoria = it.categoria,
                         pendienteSync = false,
                         creadoEn = Date(),
                         unidad = it.unidad,

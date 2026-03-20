@@ -196,18 +196,18 @@ class ScannnerListQRFragment : Fragment() {
             toggleFlash()
         }
     }
-
-    private fun toggleFlash(){
-        if(!flash){
+    private fun toggleFlash() {
+        if (!flash) {
             flash = true
             binding.overlay.btnFlash.setIconResource(R.drawable.ic_flash_on)
-            camera?.cameraControl?.enableTorch(flash)
-        }else{
+            camera?.cameraControl?.enableTorch(true)
+        } else {
             flash = false
             binding.overlay.btnFlash.setIconResource(R.drawable.ic_flash_off)
-            camera?.cameraControl?.enableTorch(flash)
+            camera?.cameraControl?.enableTorch(false)
         }
     }
+
 
     private fun mostrarDialogoLimpiarLista() {
         val dialogView = LayoutInflater.from(requireContext())
@@ -230,6 +230,7 @@ class ScannnerListQRFragment : Fragment() {
         dialog.show()
     }
 
+
     private fun iniciarCamara() {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(requireContext())
 
@@ -247,11 +248,9 @@ class ScannnerListQRFragment : Fragment() {
             analyzer.setAnalyzer(Executors.newSingleThreadExecutor()) { imageProxy ->
                 procesarImagen(imageProxy)
             }
-
             val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
-
             cameraProvider?.unbindAll()
-            cameraProvider?.bindToLifecycle(
+            camera = cameraProvider?.bindToLifecycle(
                 viewLifecycleOwner,
                 cameraSelector,
                 preview,

@@ -139,7 +139,7 @@ class CerrarTurnoViewModel @Inject constructor(
                         val precio = items.firstOrNull()?.precioUnitario ?: 0.0
                         val cantidad = items.sumOf { it.cantidad }
                         val importe = items.sumOf { it.importe }
-                        DetalleProductoResumen(nombre, sku, cantidad, precio, importe)
+                        DetalleProductoResumen(nombre, sku, cantidad, precio, importe,)
                     }
                     .sortedByDescending { it.importe } // 🔑 ordenado por importe
                 ResumenOperacion(
@@ -173,10 +173,10 @@ class CerrarTurnoViewModel @Inject constructor(
                     .map { (sku, items) ->
                         DetalleProductoResumen(
                             productoNombre = items[0].nombreProducto,
-                            precio = items[0].precioUnitario,
                             productoSKU = sku,
                             cantidad = items.sumOf { it.cantidad },
-                            importe = items.sumOf { it.importe }
+                            precio = items[0].precioUnitario,
+                            importe = items.sumOf { it.importe },
                         )
                     }
                 ResumenPago(

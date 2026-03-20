@@ -1,5 +1,6 @@
 package com.geniumsoft.vercom
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
@@ -12,60 +13,79 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
-import com.geniumsoft.vercom.core.utils.PreferencesHelper
 import com.geniumsoft.vercom.core.utils.ThemePreferences
 import com.geniumsoft.vercom.data.local.AppDatabase
 import com.geniumsoft.vercom.databinding.ActivityMainBinding
 import com.geniumsoft.vercom.ui.features.login.LoginActivity
 import com.google.android.material.navigation.NavigationView
-import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivityMainBinding
-    private lateinit var prefsHelper: PreferencesHelper
     private lateinit var appBarConfiguration: AppBarConfiguration
+    private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ThemePreferences.applyTheme(this)
-
+        ThemePreferences.applyTheme(this) // aplica el tema guardado
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.appBarMain.toolbar)
 
-        prefsHelper = PreferencesHelper(this)
+        val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val firstRun = prefs.getBoolean("firstRun", true)
+        val darkMode = prefs.getBoolean("darkMode", false)
 
-        // 🚨 Primera ejecución → lanzar Wizard
-        if (prefsHelper.firstRun) {
+
+        // Caso 1: primera ejecución → lanzar Wizard
+        if (firstRun) {
             startActivity(Intent(this, WizardActivity::class.java))
             finish()
             return
         }
 
-        // 🚨 Validar configuración mínima
-        if (!prefsHelper.validarPuntoVenta() || prefsHelper.apiUrl.isBlank()) {
-            Snackbar.make(binding.root,
-                "Debe configurar API y punto de venta antes de continuar",
-                Snackbar.LENGTH_LONG
-            ).show()
-            startActivity(Intent(this, WizardActivity::class.java))
-            finish()
-            return
-        }
-
-        // 🚨 Validar sesión
         val sesionDao = AppDatabase.getInstance(this).sesionDao()
         lifecycleScope.launch {
             val sesion = sesionDao.getSesionActiva()
             if (sesion == null) {
-                startActivity(Intent(this@MainActivity, LoginActivity::class.java))
+                // Caso 2: no hay sesión → lanzar LoginActivity
+                val intent = Intent(this@MainActivity, LoginActivity::class.java)
+                startActivity(intent)
                 finish()
             } else {
-                configurarNavegacion()
+                // Caso 3: sesión activa → configurar navegación normal
+                val navHostFragment = supportFragmentManager
+                    .findFragmentById(R.id.nav_host_fragment_content_main) as NavHostFragment
+                val navController = navHostFragment.navController
+
+                navController.navigate(R.id.nav_home)
+
+                binding.navView?.let {
+                    appBarConfiguration = AppBarConfiguration(
+                        setOf(
+                            R.id.nav_home, R.id.nav_productos, R.id.nav_operaciones,
+                            R.id.nav_reportes, R.id.nav_ajustes
+                        ),
+                        binding.drawerLayout
+                    )
+                    setupActionBarWithNavController(navController, appBarConfiguration)
+                    it.setupWithNavController(navController)
+                }
+
+
+
+                binding.appBarMain.contentMain.bottomNavView?.let {
+                    appBarConfiguration = AppBarConfiguration(
+                        setOf(
+                            R.id.nav_home, R.id.nav_productos, R.id.nav_operaciones,
+                            R.id.nav_reportes, R.id.nav_ajustes
+                        )
+                    )
+                    setupActionBarWithNavController(navController, appBarConfiguration)
+                    it.setupWithNavController(navController)
+                }
             }
         }
     }
@@ -102,33 +122,5 @@ class MainActivity : AppCompatActivity() {
     override fun onSupportNavigateUp(): Boolean {
         val navController = findNavController(R.id.nav_host_fragment_content_main)
         return navController.navigateUp(appBarConfiguration) || super.onSupportNavigateUp()
-    }
-
-    private fun configurarNavegacion() {
-        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_content_main) as NavHostFragment
-        val navController = navHostFragment.navController
-
-        binding.navView?.let {
-            appBarConfiguration = AppBarConfiguration(
-                setOf(
-                    R.id.nav_home, R.id.nav_productos, R.id.nav_operaciones,
-                    R.id.nav_reportes, R.id.nav_ajustes
-                ),
-                binding.drawerLayout
-            )
-            setupActionBarWithNavController(navController, appBarConfiguration)
-            it.setupWithNavController(navController)
-        }
-
-        binding.appBarMain.contentMain.bottomNavView?.let {
-            appBarConfiguration = AppBarConfiguration(
-                setOf(
-                    R.id.nav_home, R.id.nav_productos, R.id.nav_operaciones,
-                    R.id.nav_reportes, R.id.nav_ajustes
-                )
-            )
-            setupActionBarWithNavController(navController, appBarConfiguration)
-            it.setupWithNavController(navController)
-        }
     }
 }

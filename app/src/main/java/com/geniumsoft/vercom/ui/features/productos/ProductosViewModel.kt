@@ -83,9 +83,20 @@ class ProductosViewModel @Inject constructor(
         }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     // Categorías locales
-    val categoriasLocal: LiveData<List<Categoria>> = repoCategoria.obtenerCategoriasLive()
+    val categoriasLocal: LiveData<List<Categoria>>
+        get() = repoCategoria.obtenerCategoriasLive()
 
-    val unidadesLocal: LiveData<List<Unidad>> = repoUnidad.obtenerUnidadesLive()
+
+    val categoriasLocalFlow: StateFlow<List<Categoria>> =
+        repoCategoria.obtenerCategoriasFlow()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val unidadesLocalFlow: StateFlow<List<Unidad>> =
+        repoUnidad.obtenerUnidadesFlow()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+
+    val unidadesLocal: LiveData<List<Unidad>> get() = repoUnidad.obtenerUnidadesLive()
 
     private val _notificacion = MutableLiveData<Notificacion?>()
     val notificacion: LiveData<Notificacion?> get() = _notificacion
@@ -94,7 +105,12 @@ class ProductosViewModel @Inject constructor(
     val producto: LiveData<Producto?> get() = _producto
 
     // 🔹 función centralizada
-    fun emitirNotificacion(tipo: TipoNotificacion, mensaje: String, accionTexto: String? = null, producto: Producto?) {
+    fun emitirNotificacion(
+        tipo: TipoNotificacion,
+        mensaje: String,
+        accionTexto: String? = null,
+        producto: Producto?
+    ) {
         _notificacion.value = Notificacion(mensaje, tipo, accionTexto, producto)
     }
 

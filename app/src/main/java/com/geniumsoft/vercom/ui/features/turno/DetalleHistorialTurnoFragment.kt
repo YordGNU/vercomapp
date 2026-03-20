@@ -11,22 +11,23 @@ import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.geniumsoft.vercom.data.local.dao.UnidadDao
+import com.geniumsoft.vercom.core.utils.MapperUtil
+import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaString
 import com.geniumsoft.vercom.data.remote.dto.IPVDto
+import com.geniumsoft.vercom.data.remote.dto.IPVJsonDto
+import com.geniumsoft.vercom.data.remote.dto.IPVJsonProductoDto
 import com.geniumsoft.vercom.data.remote.dto.IPVProductoDto
 import com.geniumsoft.vercom.data.remote.dto.IPVTotalesDto
 import com.geniumsoft.vercom.data.remote.dto.MovimientoDto
 import com.geniumsoft.vercom.data.remote.dto.VentaDto
-import com.geniumsoft.vercom.data.repository.interfaces.UnidadRepository
 import com.geniumsoft.vercom.databinding.FragmentDetalleHistorialCierreBinding
 import com.geniumsoft.vercom.domain.models.ResumenPago
 import com.geniumsoft.vercom.ui.features.productos.ProductosViewModel
 import com.geniumsoft.vercom.ui.features.turno.adapter.MovimientosInventarioAdapter
 import com.geniumsoft.vercom.ui.features.turno.adapter.ResumenPagoAdapter
 import com.geniumsoft.vercom.ui.features.turno.adapter.ResumenTOperacionAdapter
-import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import jxl.Workbook
 import jxl.format.Alignment
@@ -48,14 +49,13 @@ class DetalleHistorialTurnoFragment : Fragment() {
 
     private var _binding: FragmentDetalleHistorialCierreBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: DetalleHistorialTurnoViewModel by viewModels()
+    private val viewModel: DetalleHistorialTurnoViewModel by activityViewModels()
     private val productoviewModel: ProductosViewModel by activityViewModels()
+    private var archivoGenerado: File? = null
 
     private lateinit var inventarioAdapter: MovimientosInventarioAdapter
     private lateinit var resumenTOperacionAdapter: ResumenTOperacionAdapter
     private lateinit var resumenMPagoAdapter: ResumenPagoAdapter
-
-    private var archivoGenerado: File? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -75,15 +75,14 @@ class DetalleHistorialTurnoFragment : Fragment() {
         configurarRecyclerViews()
         configurarObservers()
 
-        // Botones de exportación
         binding.btnExpJson.setOnClickListener {
-            val cierre = construirIPVDesdeTurno()
-            viewModel.exportCierre(cierre)
+            val ipvJson = generarIPVJson()   // 🔥 IPV JSON solo con IDs
+            val file = exportarIPVJson(requireContext(), ipvJson)
+            exportarYCompartirJson(requireContext(), file)
 
-            val archivo = guardarJsonEnDescargas(requireContext(), cierre)
             Toast.makeText(
                 requireContext(),
-                "Archivo guardado en Descargas: ${archivo.name}",
+                "JSON generado y listo para compartir: ${file.name}",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -91,8 +90,44 @@ class DetalleHistorialTurnoFragment : Fragment() {
         binding.btnExpExcel.setOnClickListener {
             val ipv = construirIPVDesdeTurno()
             val file = exportarIPVExcel(requireContext(), ipv, viewModel.resumen_metodopago.value)
-            compartirExcel(requireContext(), file)
+            exportarYCompartirExcel(requireContext(), file)
         }
+    }
+
+    private fun exportarYCompartirJson(context: Context, file: File) {
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.provider",
+            file
+        )
+
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/json"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+        context.startActivity(
+            Intent.createChooser(intent, "Compartir archivo JSON")
+        )
+    }
+
+    private fun exportarYCompartirExcel(context: Context, file: File) {
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.provider",
+            file
+        )
+
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+        context.startActivity(
+            Intent.createChooser(intent, "Compartir archivo Excel")
+        )
     }
 
     private fun configurarRecyclerViews() {
@@ -124,7 +159,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
             val fin = turno.saldoFinalFecha?.let { formato.format(it) } ?: "-"
 
             binding.tvSaldoInicial.text = "S.INICIAL: ${turno.saldoInicial}"
-            binding.tvSaldoFinal.text = "S.FINAL: ${turno.saldoFinal?: "-"}"
+            binding.tvSaldoFinal.text = "S.FINAL: ${turno.saldoFinal ?: "-"}"
             binding.tvObservaciones.text = turno.observaciones ?: "-"
             binding.tvFechaInicio.text = "INICIO: $inicio"
             binding.tvFechaFin.text = "FIN: $fin"
@@ -144,38 +179,19 @@ class DetalleHistorialTurnoFragment : Fragment() {
 
     }
 
-    fun guardarJsonEnDescargas(context: Context, ipv: IPVDto): File {
-        val json = Gson().toJson(ipv)
+    fun exportarIPVJson(context: Context, ipv: IPVJsonDto): File {
+        val gson = GsonBuilder().setPrettyPrinting().create()
+        val json = gson.toJson(ipv)
 
-        // Carpeta Descargas del dispositivo
         val directorio =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         if (!directorio.exists()) directorio.mkdirs()
 
-        // Nombre del archivo con fecha
-        val nombreArchivo = "ipv_${ipv.fecha.replace(":", "-")}.json"
+        val nombreArchivo = "ipv_${System.currentTimeMillis()}.json"
         val archivo = File(directorio, nombreArchivo)
 
         archivo.writeText(json, Charsets.UTF_8)
         return archivo
-    }
-
-    fun compartirExcel(context: Context, file: File) {
-        val uri = FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.provider",
-            file
-        )
-
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-
-        context.startActivity(
-            Intent.createChooser(intent, "Compartir archivo Excel")
-        )
     }
 
     fun exportarIPVExcel(
@@ -445,6 +461,72 @@ class DetalleHistorialTurnoFragment : Fragment() {
 
         }
 
+        // ============================
+        // HOJAS POR CATEGORÍA
+        // ============================
+
+        val productosPorCategoria = ipv.productos.groupBy { it.categoria }
+
+        productosPorCategoria.forEach { (categoria, listaProductos) ->
+            val sheetCat = workbook.createSheet("Cat_${categoria}", workbook.numberOfSheets)
+            var r = 0
+
+            // Encabezado
+            sheetCat.addCell(Label(0, r++, "Categoría: $categoria"))
+
+            val headersCat = listOf(
+                "CÓDIGO", "NOMBRE", "U/M",
+                "SI CANT", "SI IMP",
+                "ENT CANT", "ENT IMP",
+                "VEN CANT", "PRECIO", "VEN IMP",
+                "DEV CANT", "DEV IMP",
+                "MER CANT", "SF CANT", "SF IMP"
+            )
+
+            headersCat.forEachIndexed { col, title ->
+                sheetCat.addCell(Label(col, r, title, headerFormat))
+            }
+            r++
+
+            // Filas de productos de esa categoría
+            listaProductos.forEach { p ->
+                val values = listOf(
+                    p.codigo,
+                    p.nombre ?: "",
+                    p.unidad,
+                    p.saldoInicial.cant,
+                    p.saldoInicial.imp,
+                    p.entradas.cant,
+                    p.entradas.imp,
+                    p.ventas.cant,
+                    p.ventas.precio,
+                    p.ventas.imp,
+                    p.devoluciones.cant,
+                    p.devoluciones.imp,
+                    p.mermas.cant,
+                    p.saldoFinal.cant,
+                    p.saldoFinal.imp
+                )
+
+                values.forEachIndexed { col, v ->
+                    when (v) {
+                        is Int, is Double, is Float, is Long -> sheetCat.addCell(
+                            Number(col, r, v.toString().toDouble(), moneyFormat)
+                        )
+
+                        else -> sheetCat.addCell(Label(col, r, v.toString(), cellFormat))
+                    }
+                }
+                r++
+            }
+
+            // Subtotal por categoría
+            val totalImp = listaProductos.sumOf { it.saldoFinal.imp }
+            sheetCat.addCell(Label(0, r, "Subtotal $categoria", subtotalPagoFormat))
+            sheetCat.addCell(Number(14, r, totalImp, subtotalPagoFormat))
+        }
+
+
         workbook.write()
         workbook.close()
 
@@ -469,26 +551,38 @@ class DetalleHistorialTurnoFragment : Fragment() {
         // Mapear productos a IPVProductoDto
         val productos = movimientos.map { saldo ->
 
-            // Ventas
-            val ventasOps = resumenOps.filter { it.tipoOperacion == 2 } // ejemplo: 2 = ventas
+            val ventasOps = resumenOps.filter { it.tipoOperacion == 2 }
                 .flatMap { it.detalles }
                 .filter { it.productoSKU == saldo.codigo }
 
-            val devolOps = resumenOps.filter { it.tipoOperacion == 3 } // ejemplo: 3 = devoluciones
+            val devolOps = resumenOps.filter { it.tipoOperacion == 3 }
                 .flatMap { it.detalles }
                 .filter { it.productoSKU == saldo.codigo }
 
-            val entradasOps = resumenOps.filter { it.tipoOperacion == 1 } // ejemplo: 1 = entradas
+            val entradasOps = resumenOps.filter { it.tipoOperacion == 1 }
                 .flatMap { it.detalles }
                 .filter { it.productoSKU == saldo.codigo }
 
-            val mermasOps = resumenOps.filter { it.tipoOperacion == 4 } // ejemplo: 4 = mermas
+            val mermasOps = resumenOps.filter { it.tipoOperacion == 4 }
                 .flatMap { it.detalles }
                 .filter { it.productoSKU == saldo.codigo }
 
-            val unidad = productoviewModel.unidadesLocal.value?.single{it.idExterno == saldo.unidad}?.nombre?: "U"
+            val unidad = MapperUtil.obtenerNombreUnidad(
+                saldo.unidad,
+                viewModel.unidadesLocal.value
+            )
+
+            val categoria = MapperUtil.obtenerNombreCategoria(
+                saldo.categoria,
+                viewModel.categoriasLocal.value
+            )
+
             IPVProductoDto(
                 idExterno = saldo.productoId,
+                nombre = saldo.nombre,
+                codigo = saldo.codigo,
+                unidad = unidad,
+                categoria = categoria,
                 saldoInicial = MovimientoDto(saldo.cantidadInicial, saldo.saldoInicial),
                 entradas = MovimientoDto(
                     entradasOps.sumOf { it.cantidad },
@@ -497,7 +591,8 @@ class DetalleHistorialTurnoFragment : Fragment() {
                 ventas = VentaDto(
                     cant = ventasOps.sumOf { it.cantidad },
                     precio = saldo.precio,
-                    imp = ventasOps.sumOf { it.importe }
+                    imp = ventasOps.sumOf { it.importe },
+                    tipoPagoId = null,
                 ),
                 devoluciones = MovimientoDto(
                     devolOps.sumOf { it.cantidad },
@@ -507,12 +602,10 @@ class DetalleHistorialTurnoFragment : Fragment() {
                     mermasOps.sumOf { it.cantidad },
                     mermasOps.sumOf { it.importe }
                 ),
-                saldoFinal = MovimientoDto(saldo.cantidadFinal, saldo.saldoFinal),
-                nombre = saldo.nombre,
-                codigo = saldo.codigo,
-                unidad = unidad,
+                saldoFinal = MovimientoDto(saldo.cantidadFinal, saldo.saldoFinal)
             )
         }
+
         // Calcular totales globales
         val totales = IPVTotalesDto(
             saldoInicialImp = movimientos.sumOf { it.saldoInicial },
@@ -522,9 +615,92 @@ class DetalleHistorialTurnoFragment : Fragment() {
             mermasImp = resumenOps.filter { it.tipoOperacion == 4 }.sumOf { it.totalImporte },
             saldoFinalImp = movimientos.sumOf { it.saldoFinal }
         )
+
         return IPVDto(
             puntoVenta = puntoVenta,
             fecha = turnoActual.saldoFinalFecha.toString(),
+            productos = productos,
+            totales = totales
+        )
+    }
+
+    private fun generarIPVJson(): IPVJsonDto {
+        val turnoActual = viewModel.turno.value ?: return IPVJsonDto(
+            puntoVenta = 0,
+            fecha = "",
+            productos = emptyList(),
+            totales = IPVTotalesDto(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        )
+
+        val movimientos = viewModel.movimientosInventario.value ?: emptyList()
+        val resumenOps = viewModel.resumenOperaciones.value ?: emptyList()
+
+        val prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val puntoVentaId = prefs.getInt("puntoVentaId", -1)
+
+        val productos = movimientos.map { saldo ->
+
+            val entradasOps = resumenOps.filter { it.tipoOperacion == 1 }
+                .flatMap { it.detalles }
+                .filter { it.productoSKU == saldo.codigo }
+
+            val ventasOps = resumenOps.filter { it.tipoOperacion == 2 }
+                .flatMap { it.detalles }
+                .filter { it.productoSKU == saldo.codigo }
+
+            val devolOps = resumenOps.filter { it.tipoOperacion == 3 }
+                .flatMap { it.detalles }
+                .filter { it.productoSKU == saldo.codigo }
+
+            val mermasOps = resumenOps.filter { it.tipoOperacion == 4 }
+                .flatMap { it.detalles }
+                .filter { it.productoSKU == saldo.codigo }
+
+            // 🔑 Agrupar ventas por tipoPagoId
+            val ventasList = ventasOps.groupBy { it.tipoPagoId }.map { (tipoPagoId, ops) ->
+                VentaDto(
+                    cant = ops.sumOf { it.cantidad },
+                    precio = saldo.precio,
+                    imp = ops.sumOf { it.importe },
+                    tipoPagoId = tipoPagoId ?: 1 // fallback a efectivo si viene null
+                )
+            }
+
+            IPVJsonProductoDto(
+                idExterno = saldo.productoId,
+                codigo = saldo.codigo,
+                unidadId = saldo.unidad,
+                categoriaId = saldo.categoria,
+                saldoInicial = MovimientoDto(saldo.cantidadInicial, saldo.saldoInicial),
+                entradas = MovimientoDto(
+                    entradasOps.sumOf { it.cantidad },
+                    entradasOps.sumOf { it.importe }
+                ),
+                ventas = ventasList, // 🔑 lista de ventas por tipoPagoId
+                devoluciones = MovimientoDto(
+                    devolOps.sumOf { it.cantidad },
+                    devolOps.sumOf { it.importe }
+                ),
+                mermas = MovimientoDto(
+                    mermasOps.sumOf { it.cantidad },
+                    mermasOps.sumOf { it.importe }
+                ),
+                saldoFinal = MovimientoDto(saldo.cantidadFinal, saldo.saldoFinal)
+            )
+        }
+
+        val totales = IPVTotalesDto(
+            saldoInicialImp = movimientos.sumOf { it.saldoInicial },
+            entradasImp = resumenOps.filter { it.tipoOperacion == 1 }.sumOf { it.totalImporte },
+            ventasImp = resumenOps.filter { it.tipoOperacion == 2 }.sumOf { it.totalImporte },
+            devolucionesImp = resumenOps.filter { it.tipoOperacion == 3 }.sumOf { it.totalImporte },
+            mermasImp = resumenOps.filter { it.tipoOperacion == 4 }.sumOf { it.totalImporte },
+            saldoFinalImp = movimientos.sumOf { it.saldoFinal }
+        )
+
+        return IPVJsonDto(
+            puntoVenta = puntoVentaId,
+            fecha = turnoActual.saldoFinalFecha?.toFechaString() ?: "",
             productos = productos,
             totales = totales
         )

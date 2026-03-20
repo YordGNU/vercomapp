@@ -1,11 +1,13 @@
 package com.geniumsoft.vercom.ui.wizard
 
 import android.content.Intent
+import android.graphics.PorterDuff
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.geniumsoft.vercom.MainActivity
@@ -90,10 +92,22 @@ class SincronizarFragment : Fragment() {
                     binding.iconCheckUnidades.setImageResource(R.drawable.ic_check_circle)
                     binding.iconCheckOperadores.setImageResource(R.drawable.ic_check_circle)
 
-                    binding.imgProducto.setColorFilter(R.color.vercom_success_light)
-                    binding.imgCategoria.setColorFilter(R.color.vercom_success_light)
-                    binding.imgUnidades.setColorFilter(R.color.vercom_success_light)
-                    binding.imgOperador.setColorFilter(R.color.vercom_success_light)
+                    binding.imgProducto.setColorFilter(
+                        ContextCompat.getColor(requireContext(), R.color.vercom_success_light),
+                        PorterDuff.Mode.SRC_IN
+                    )
+                    binding.imgCategoria.setColorFilter(
+                        ContextCompat.getColor(requireContext(), R.color.vercom_success_light),
+                        PorterDuff.Mode.SRC_IN
+                    )
+                    binding.imgUnidades.setColorFilter(
+                        ContextCompat.getColor(requireContext(), R.color.vercom_success_light),
+                        PorterDuff.Mode.SRC_IN
+                    )
+                    binding.imgOperador.setColorFilter(
+                        ContextCompat.getColor(requireContext(), R.color.vercom_success_light),
+                        PorterDuff.Mode.SRC_IN
+                    )
 
                     binding.txtInfoProductos.text = "Sincronizado correctamente"
                     binding.txtInfoCategorias.text = "Sincronizado correctamente"

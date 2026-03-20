@@ -5,7 +5,9 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Unidad
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UnidadDao {
@@ -18,4 +20,8 @@ interface UnidadDao {
 
     @Query("SELECT * FROM unidades")
     fun obtenerUnidadesLive(): LiveData<List<Unidad>>
+
+
+    @Query("SELECT * FROM unidades")
+    fun obtenerUnidadesFlow(): Flow<List<Unidad>>
 }

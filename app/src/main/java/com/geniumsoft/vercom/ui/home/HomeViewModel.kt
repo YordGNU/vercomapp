@@ -64,7 +64,7 @@ class HomeViewModel @Inject constructor(
                         val cantidad = items.sumOf { it.cantidad }
                         val importe = items.sumOf { it.importe }
                         val precio = items[0].precioUnitario
-                        DetalleProductoResumen(nombre, sku, cantidad, precio, importe)
+                        DetalleProductoResumen(nombre, sku, cantidad, precio, importe,)
                     }
                 ResumenOperacion(
                     tipoOperacion = tipo,
@@ -95,11 +95,11 @@ class HomeViewModel @Inject constructor(
                         DetalleProductoResumen(
                             productoNombre = items[0].nombreProducto,
                             productoSKU = sku,
-                            precio = items[0].precioUnitario,
                             cantidad = items.sumOf { it.cantidad },
-                            importe = items.sumOf { it.importe }
+                            precio = items[0].precioUnitario,
+                            importe = items.sumOf { it.importe },
 
-                        )
+                            )
                     }
                 ResumenPago(
                     metodo_pago = metodo,

@@ -5,6 +5,7 @@ import com.geniumsoft.vercom.data.local.dao.CategoriaDao
 import com.geniumsoft.vercom.data.local.dao.UnidadDao
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Unidad
+import kotlinx.coroutines.flow.Flow
 
 class UnidadRepository (
     private val unidadDao: UnidadDao
@@ -20,5 +21,7 @@ class UnidadRepository (
     suspend fun obtenerUnidades(): List<Unidad> {
         return unidadDao.obtnerUnidades()
     }
+
+    fun obtenerUnidadesFlow(): Flow<List<Unidad>> = unidadDao.obtenerUnidadesFlow()
 
 }

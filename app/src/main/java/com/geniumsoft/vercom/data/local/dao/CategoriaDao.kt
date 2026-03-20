@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.geniumsoft.vercom.data.local.entities.Categoria
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CategoriaDao {
@@ -17,5 +18,8 @@ interface CategoriaDao {
 
     @Query("SELECT * FROM categoria")
     fun obtenerCategoriasLive(): LiveData<List<Categoria>>
+
+    @Query("SELECT * FROM categoria")
+    fun obtenerCategoriasFlow(): Flow<List<Categoria>>
 
 }

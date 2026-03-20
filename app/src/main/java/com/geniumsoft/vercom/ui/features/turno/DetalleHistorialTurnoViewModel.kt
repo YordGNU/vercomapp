@@ -4,8 +4,11 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Turno
+import com.geniumsoft.vercom.data.local.entities.Unidad
 import com.geniumsoft.vercom.data.remote.dto.IPVDto
+import com.geniumsoft.vercom.data.repository.interfaces.CategoriaRepository
 import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
@@ -17,6 +20,9 @@ import com.geniumsoft.vercom.domain.models.SaldoProductoUI
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -29,7 +35,8 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
     private val repoTurno: TurnoRepository,
     private val repoOperacion: OperacionRepository,
     private val repoSaldoProducto: SaldoProductoRepository,
-    private val unidadRepository: UnidadRepository,
+    private val repoUnidad: UnidadRepository,
+    private val repoCategoria: CategoriaRepository,
 ) : ViewModel() {
 
     private val _resumenOperaciones = MutableLiveData<List<ResumenOperacion>>()
@@ -38,6 +45,13 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
     private val _resumen_mpago = MutableLiveData<List<ResumenPago>>()
     val resumen_metodopago: LiveData<List<ResumenPago>> get() = _resumen_mpago
 
+    val categoriasLocal: StateFlow<List<Categoria>> =
+        repoCategoria.obtenerCategoriasFlow()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val unidadesLocal: StateFlow<List<Unidad>> =
+        repoUnidad.obtenerUnidadesFlow()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private val _movimientosInventario = MutableLiveData<List<SaldoProductoUI>>()
     val movimientosInventario: LiveData<List<SaldoProductoUI>> = _movimientosInventario
@@ -74,8 +88,10 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
                             val cantidad = items.sumOf { it.cantidad }
                             val importe = items.sumOf { it.importe }
                             val precio = items[0].precioUnitario
+                            val tipopago = items[0].metodoPago
+                            val metodo =  if (tipopago == true) 2 else 1
                             DetalleProductoResumen(
-                                nombre, sku, cantidad, precio, importe,
+                                nombre, sku, cantidad, precio, importe, metodo
                             )
                         }
                     ResumenOperacion(
@@ -90,7 +106,7 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
             val movimientosInventario = saldosProductos.map { saldo ->
                val producto = repoSaldoProducto.obtenerProductoPorId(saldo.productoId)
                 SaldoProductoUI(
-                    productoId = saldo.productoId,
+                    productoId = producto?.idExterno?: saldo.productoId,
                     nombre = producto?.nombre?:"",
                     codigo = producto?.codigo?:"",
                     unidad = producto?.unidad?:0,
@@ -123,8 +139,8 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
                                 productoNombre = items[0].nombreProducto,
                                 productoSKU = sku,
                                 cantidad = items.sumOf { it.cantidad },
+                                precio = items[0].precioUnitario,
                                 importe = items.sumOf { it.importe },
-                                precio = items[0].precioUnitario
                             )
                         }
                     ResumenPago(

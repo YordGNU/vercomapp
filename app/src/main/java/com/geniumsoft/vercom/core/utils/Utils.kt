@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
+import com.geniumsoft.vercom.data.local.entities.Categoria
+import com.geniumsoft.vercom.data.local.entities.Unidad
 import java.text.NumberFormat
 import java.text.NumberFormat.getCurrencyInstance
 import java.text.SimpleDateFormat
@@ -132,5 +134,9 @@ class Utils {
          */
         fun ahora(): Date = Date()
 
+        
+
     }
+
+
 }

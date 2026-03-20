@@ -29,7 +29,9 @@ import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -95,12 +97,15 @@ class AgregarOperacionFragment() : Fragment() {
     }
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
+        inflater: LayoutInflater,
+        container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentAgregarOperacionBinding.inflate(inflater, container, false)
-        return binding.root
+        return _binding!!.root
     }
+
+
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -163,8 +168,12 @@ class AgregarOperacionFragment() : Fragment() {
             isNestedScrollingEnabled = false // 🔑 integra el scroll con el NestedScrollView
         }
 
-        viewmodel.productos.observe(viewLifecycleOwner) { lista ->
-            productoAdapter.submitList(lista.toList())
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewmodel.productos.observe(viewLifecycleOwner) { lista ->
+                    productoAdapter.submitList(lista.toList())
+                }
+            }
         }
 
         // Observer para actualizar resumen
@@ -455,7 +464,6 @@ class AgregarOperacionFragment() : Fragment() {
         })
         itemTouchHelper.attachToRecyclerView(binding.recyclerProductos)
     }
-
 
     private fun ocultarFooter() {
         binding.footer.animate()
