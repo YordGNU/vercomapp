@@ -69,6 +69,7 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
     fun cargarDetallesDeCierre(turnoId: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             val turno = repoTurno.obtenerTurnoPorId(turnoId) ?: return@launch
+
             // 🔹 Actualizar LiveData en el hilo principal
             withContext(Dispatchers.Main) {
                 _turno.value = turno
@@ -79,19 +80,26 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
                 fin = turno.saldoFinalFecha?.time ?: System.currentTimeMillis()
             )
 
+            // 🔹 Resumen por categoría (agrupando por producto + método de pago)
             val resumenPorCategoria = operaciones.groupBy { it.operacion.tipoOperacionId }
                 .map { (tipo, lista) ->
                     val detalles = lista.flatMap { it.detalles }
-                        .groupBy { it.productoSKU }
-                        .map { (sku, items) ->
-                            val nombre = items[0].nombreProducto
-                            val cantidad = items.sumOf { it.cantidad }
-                            val importe = items.sumOf { it.importe }
-                            val precio = items[0].precioUnitario
-                            val tipopago = items[0].metodoPago
-                            val metodo =  if (tipopago == true) 2 else 1
+                        .groupBy { Pair(it.productoSKU, it.metodoPago) } // 🔑 agrupación doble
+                        .map { (key, items) ->
+                            val (sku, metodoPagoId) = key
+
+                            val metodo = when (metodoPagoId) {
+                                true -> 2   // transferencia
+                                false -> 1  // efectivo
+                                null -> null // no aplica (no es venta)
+                            }
                             DetalleProductoResumen(
-                                nombre, sku, cantidad, precio, importe, metodo
+                                productoNombre = items[0].nombreProducto,
+                                productoSKU = sku,
+                                cantidad = items.sumOf { it.cantidad },
+                                precio = items[0].precioUnitario,
+                                importe = items.sumOf { it.importe },
+                                tipoPagoId = metodo // fallback a efectivo
                             )
                         }
                     ResumenOperacion(
@@ -104,14 +112,14 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
 
             val saldosProductos = repoSaldoProducto.obtenerSaldosPorTurno(turno.id)
             val movimientosInventario = saldosProductos.map { saldo ->
-               val producto = repoSaldoProducto.obtenerProductoPorId(saldo.productoId)
+                val producto = repoSaldoProducto.obtenerProductoPorId(saldo.productoId)
                 SaldoProductoUI(
-                    productoId = producto?.idExterno?: saldo.productoId,
-                    nombre = producto?.nombre?:"",
-                    codigo = producto?.codigo?:"",
-                    unidad = producto?.unidad?:0,
-                    categoria = producto?.categoria?:0,
-                    precio = producto?.precio?:0.0,
+                    productoId = producto?.idExterno ?: saldo.productoId,
+                    nombre = producto?.nombre ?: "",
+                    codigo = producto?.codigo ?: "",
+                    unidad = producto?.unidad ?: 0,
+                    categoria = producto?.categoria ?: 0,
+                    precio = producto?.precio ?: 0.0,
                     cantidadInicial = saldo.cantidadInicial,
                     cantidadFinal = saldo.cantidadFinal,
                     saldoInicial = saldo.saldoInicial,
@@ -119,17 +127,17 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
                 )
             }
 
-            // 🔹 Tomar todos los detalles de todas las operaciones
+            // 🔹 Resumen por método de pago
             val data = operaciones
-                .filter { it.operacion.tipoOperacionId == 2 }
+                .filter { it.operacion.tipoOperacionId == 2 } // solo ventas
                 .flatMap { it.detalles }
 
             val resumenPorPago = data.groupBy { it.metodoPago }
                 .map { (tipoPagoId, detalles) ->
-                    val metodo = if(tipoPagoId == true){
-                        "TRANFER."
-                    } else {
-                        "EFECTIVO"
+                    val metodo = when (tipoPagoId) {
+                        true -> 2   // transferencia
+                        false -> 1  // efectivo
+                        null -> null // no aplica (no es venta)
                     }
                     val totalCantidad = detalles.sumOf { it.cantidad }
                     val totalImporte = detalles.sumOf { it.importe }
@@ -141,16 +149,23 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
                                 cantidad = items.sumOf { it.cantidad },
                                 precio = items[0].precioUnitario,
                                 importe = items.sumOf { it.importe },
+                                tipoPagoId = metodo
                             )
                         }
+
+                    val NameMetodo = when (metodo) {
+                        2 -> "Transferencia"   // transferencia
+                        1 -> "Efectivo"  // efectivo
+                        else -> {" - "}
+                    }
+
                     ResumenPago(
-                        metodo_pago = metodo,
+                        metodo_pago = NameMetodo,
                         totalCantidad = totalCantidad,
                         totalImporte = totalImporte,
                         detalles = detallesResumen
                     )
                 }
-
 
             // 🔹 Actualizar LiveData en el hilo principal
             withContext(Dispatchers.Main) {
