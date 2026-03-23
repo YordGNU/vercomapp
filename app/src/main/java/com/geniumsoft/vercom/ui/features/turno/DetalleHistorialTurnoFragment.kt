@@ -13,6 +13,8 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.geniumsoft.vercom.core.utils.MapperUtil
+import com.geniumsoft.vercom.core.utils.Utils.Companion.FormatoFechaDigit
+import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaHoraString
 import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaString
 import com.geniumsoft.vercom.data.remote.dto.IPVDto
 import com.geniumsoft.vercom.data.remote.dto.IPVJsonDto
@@ -183,11 +185,18 @@ class DetalleHistorialTurnoFragment : Fragment() {
         val gson = GsonBuilder().setPrettyPrinting().create()
         val json = gson.toJson(ipv)
 
+        val prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val punto = prefs.getString("puntoVentaNombre", "")
+        val turnoActual = viewModel.turno.value
+        val turnoID = turnoActual?.id
+        val fecha = turnoActual?.saldoFinalFecha?.FormatoFechaDigit()
+
         val directorio =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         if (!directorio.exists()) directorio.mkdirs()
 
-        val nombreArchivo = "ipv_${System.currentTimeMillis()}.json"
+
+        val nombreArchivo = "IPV_${punto}_TRN${turnoID}F${fecha}.json"
         val archivo = File(directorio, nombreArchivo)
 
         archivo.writeText(json, Charsets.UTF_8)
@@ -204,7 +213,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         if (!downloads.exists()) downloads.mkdirs()
 
-        val file = File(downloads, "ipv_${ipv.fecha.replace(":", "-")}.xls")
+        val file = File(downloads, "IPV_${ipv.fecha.replace(":", "-")}.xls")
 
         val workbook = Workbook.createWorkbook(file)
         val sheet = workbook.createSheet("IPV", 0)

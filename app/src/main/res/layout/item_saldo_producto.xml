@@ -33,18 +33,30 @@
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
             android:textColor="?attr/colorTertiary" />
 
+        <!-- Encabezados -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="SALDO INITIAL"
+                android:text="SALDO INICIAL"
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall" />
+
+            <!-- Indicador en el medio -->
+            <ImageView
+                android:id="@+id/imgIndicador"
+                android:layout_width="48dp"
+                android:layout_height="32dp"
+                android:layout_marginHorizontal="8dp"
+                android:contentDescription="Indicador"
+                android:src="@drawable/ic_same"
+                app:tint="@color/vercom_info_light" />
 
             <TextView
                 android:layout_width="0dp"
@@ -55,10 +67,12 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall" />
         </LinearLayout>
 
+        <!-- Cantidades -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
             <TextView
                 android:id="@+id/txtCantInicial"
@@ -81,11 +95,13 @@
                 android:textColor="?attr/colorSecondary"
                 android:textStyle="bold" />
         </LinearLayout>
+
         <!-- Saldos -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
             <TextView
                 android:id="@+id/txtSaldoInicial"
@@ -94,7 +110,6 @@
                 android:layout_weight="1"
                 android:text="Inicial: $0.00"
                 android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-
                 android:textColor="?attr/colorPrimary"
                 android:textStyle="bold" />
 

@@ -3,9 +3,11 @@ package com.geniumsoft.vercom.ui.features.turno.adapter
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.databinding.ItemSaldoProductoBinding
 import com.geniumsoft.vercom.domain.models.SaldoProductoUI
@@ -23,6 +25,27 @@ class MovimientosInventarioAdapter :
             binding.txtSaldoInicial.text = "IMP: ${Utils.formatCurrency(item.saldoInicial)}"
             binding.txtCantFinal.text = "CANT: ${item.cantidadFinal}"
             binding.txtSaldoFinal.text = "IMP: ${Utils.formatCurrency(item.saldoFinal)}"
+            // 🔎 Indicador de variación de stock
+            when {
+                item.cantidadFinal < item.cantidadInicial -> {
+                    binding.imgIndicador.setImageResource(R.drawable.ic_arrow_dawn)
+                    binding.imgIndicador.setColorFilter(
+                        ContextCompat.getColor(binding.root.context, R.color.vercom_error_light)
+                    )
+                }
+                item.cantidadFinal > item.cantidadInicial -> {
+                    binding.imgIndicador.setImageResource(R.drawable.ic_arrow_up)
+                    binding.imgIndicador.setColorFilter(
+                        ContextCompat.getColor(binding.root.context, R.color.vercom_success_light)
+                    )
+                }
+                else -> {
+                    binding.imgIndicador.setImageResource(R.drawable.ic_same)
+                    binding.imgIndicador.setColorFilter(
+                        ContextCompat.getColor(binding.root.context, R.color.vercom_info_light)
+                    )
+                }
+            }
         }
 
         fun bindPartial(item: SaldoProductoUI, payloads: Bundle) {

@@ -100,6 +100,7 @@ class Utils {
 
         private val formatoFecha = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
         private val formatoFechaHora = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.getDefault())
+        private val formatoFechaHoraDigit = SimpleDateFormat("ddMMyyyy", Locale.getDefault())
 
         /**
          * Convierte un texto en formato dd/MM/yyyy a Date con hora actual
@@ -127,6 +128,10 @@ class Utils {
          */
         fun Date.FormatoFechaAhora(): String {
             return formatoFechaHora.format(this)
+        }
+
+        fun Date.FormatoFechaDigit(): String {
+            return formatoFechaHoraDigit.format(this)
         }
 
         /**
