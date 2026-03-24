@@ -41,12 +41,12 @@ interface OperacionDetalleDao {
     suspend fun resumenPorCategoria(fechaInicio: Long, fechaFin: Long): List<ResumenCategoria>
 
     @Query("""
-        SELECT nombreProducto AS nombreProducto, SUM(importe) AS total
+        SELECT nombreProducto AS nombreProducto,SUM(cantidad) as cantidad, SUM(importe) AS total
         FROM operacion_detalles
         WHERE operacionId IN (
             SELECT id FROM operaciones WHERE fecha BETWEEN :fechaInicio AND :fechaFin
         )
-        GROUP BY nombreProducto
+        GROUP BY productoId
     """)
     suspend fun resumenPorProducto(fechaInicio: Long, fechaFin: Long): List<ResumenProducto>
 

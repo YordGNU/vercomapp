@@ -1,9 +1,11 @@
 package com.geniumsoft.vercom.ui.home
 
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.local.entities.Turno
 import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
@@ -49,8 +51,13 @@ class HomeViewModel @Inject constructor(
             val operaciones = repoOperacion.obtenerOperacionesParaCierrePorCategoria()
             val resumenTOperacion = generarResumenPorOperacion(operaciones)
             val resumenPago = generarResumenPorMetodoPago(operaciones)
+            val resumenCategoria = generarResumenPorCategoria(operaciones)
+            val resumenProducto = generarResumenPorProducto(operaciones)
+
             _resumenPago.value = resumenPago
             _resumenOperacion.value = resumenTOperacion
+            _resumenCategoria.value = resumenCategoria
+            _resumenProducto.value = resumenProducto
             _turno.value = turnoActual
         }
     }
@@ -61,12 +68,6 @@ class HomeViewModel @Inject constructor(
     private val _resumenProducto = MutableLiveData<List<ResumenProducto>>()
     val resumenProducto: LiveData<List<ResumenProducto>> = _resumenProducto
 
-    fun cargarGraficas(fechaInicio: Long, fechaFin: Long) {
-        viewModelScope.launch {
-            _resumenCategoria.value = repoOperacion.obtenerResumenCategoria(fechaInicio, fechaFin)
-            _resumenProducto.value = repoOperacion.obtenerResumenProducto(fechaInicio, fechaFin)
-        }
-    }
 
     private fun generarResumenPorOperacion(operaciones: List<OperacionConDetalles>): List<ResumenOperacion> {
         return operaciones
@@ -88,6 +89,47 @@ class HomeViewModel @Inject constructor(
                     detalles = detalles
                 )
             }
+    }
+
+    private fun generarResumenPorCategoria(operaciones: List<OperacionConDetalles>): List<ResumenCategoria> {
+        val data = operaciones
+            .filter { it.operacion.tipoOperacionId == 2 }
+            .flatMap { it.detalles }
+
+        // 🔹 Agrupar por tipo de pago
+        val operaciones = data.groupBy { it.categoriaProducto }
+            .map { (categoria, detalles) ->
+                val categoria = if (categoria == 1) {
+                    "D."
+                } else {
+                    "I"
+                }
+                val totalCantidad = detalles.sumOf { it.cantidad }
+                val totalImporte = detalles.sumOf { it.importe }
+                ResumenCategoria(
+                    nombreCategoria = categoria,
+                    total = totalImporte
+                )
+            }
+        return operaciones
+    }
+
+    private fun generarResumenPorProducto(operaciones: List<OperacionConDetalles>): List<ResumenProducto> {
+        val data = operaciones
+            .filter { it.operacion.tipoOperacionId == 2 }
+            .flatMap { it.detalles }
+
+        // 🔹 Agrupar por tipo de pago
+        val operaciones = data.groupBy { it.productoSKU }
+            .map { (SKU, detalles) ->
+                val totalImporte = detalles.sumOf { it.importe }
+                ResumenProducto(
+                    nombreProducto = detalles[0].nombreProducto,
+                    cantidad = detalles.sumOf { it.cantidad },
+                    total = totalImporte
+                )
+            }
+        return operaciones
     }
 
     private fun generarResumenPorMetodoPago(operaciones: List<OperacionConDetalles>): List<ResumenPago> {

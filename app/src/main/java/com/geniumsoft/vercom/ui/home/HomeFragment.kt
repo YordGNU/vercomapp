@@ -1,25 +1,36 @@
 package com.geniumsoft.vercom.ui.home
 
 import android.annotation.SuppressLint
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AnimationUtils
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.databinding.FragmentHomeBinding
 import com.geniumsoft.vercom.ui.features.turno.adapter.MovimientosInventarioAdapter
 import com.geniumsoft.vercom.ui.features.turno.adapter.ResumenPagoAdapter
 import com.geniumsoft.vercom.ui.features.turno.adapter.ResumenTOperacionAdapter
+import com.github.mikephil.charting.animation.Easing
+import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.charts.PieChart
+import com.github.mikephil.charting.components.Legend
+import com.github.mikephil.charting.components.XAxis
+import com.github.mikephil.charting.data.BarData
+import com.github.mikephil.charting.data.BarDataSet
+import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.data.PieData
 import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
 import com.github.mikephil.charting.utils.ColorTemplate
+import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -30,9 +41,7 @@ class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: HomeViewModel by viewModels()
-    private lateinit var resumenTOperacionAdapter: ResumenTOperacionAdapter
-    private lateinit var resumenMPagoAdapter: ResumenPagoAdapter
+    private val viewModel: HomeViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -51,24 +60,27 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel.cargarDatos()
-        configurarRecyclerViews()
         configurarObservers()
         configurarBotones()
+        configurarTabLayout()
     }
 
-    private fun configurarRecyclerViews() {
-        resumenTOperacionAdapter = ResumenTOperacionAdapter()
-        resumenMPagoAdapter = ResumenPagoAdapter()
 
-        binding.recyclerResumenOperaciones.apply {
-            layoutManager = LinearLayoutManager(requireContext())
-            adapter = resumenTOperacionAdapter
-        }
+    private fun configurarTabLayout(){
+        val tabLayout = binding.tabLayoutGraficos
+        val viewPager = binding.viewPagerGraficos
 
-        binding.recyclerResumenMPago.apply {
-            layoutManager = LinearLayoutManager(requireContext())
-            adapter = resumenMPagoAdapter
-        }
+        val adapter = GraficosPagerAdapter(this)
+        viewPager.adapter = adapter
+
+        TabLayoutMediator(tabLayout, viewPager) { tab, position ->
+            tab.text = when (position) {
+                0 -> "F. OPERACIÓN"
+                1 -> "M. DE PAGO"
+                2 -> "CATEGORIA"
+                else -> "OTRA"
+            }
+        }.attach()
     }
 
     private fun configurarObservers() {
@@ -84,52 +96,7 @@ class HomeFragment : Fragment() {
             binding.tvTurnoActivo.text= "Turno# ${turno?.id?:""} Operador: ${turno?.usuarioNombre?:""}"
         }
 
-        viewModel.resumenOperacion.observe(viewLifecycleOwner) { lista ->
-            resumenTOperacionAdapter.setData(lista)
-        }
-
-        viewModel.resumenPago.observe(viewLifecycleOwner) { lista ->
-            resumenMPagoAdapter.setData(lista)
-        }
-
-        viewModel.resumenCategoria.observe(viewLifecycleOwner) { categorias ->
-            val entries = categorias.map { PieEntry(it.total.toFloat(), it.nombreCategoria) }
-            setupPieChart(binding.pieChartCategorias, entries, "Ventas por Categoría")
-        }
-
-        viewModel.resumenProducto.observe(viewLifecycleOwner) { productos ->
-            val entries = productos.map { PieEntry(it.total.toFloat(), it.nombreProducto) }
-            setupPieChart(binding.pieChartProductos, entries, "Ventas por Producto")
-        }
-
-        viewModel.resumenPago.observe(viewLifecycleOwner) { pagos ->
-            val entries = pagos.map { PieEntry(it.totalCantidad.toFloat(), it.metodo_pago) }
-            setupPieChart(binding.pieChartMedioPago, entries, "Ventas por Medio de Pago")
-        }
-
-        viewModel.resumenOperacion.observe(viewLifecycleOwner) { operaciones ->
-            val entries = operaciones.map { PieEntry(it.totalCantidad.toFloat(), it.tipoOperacion) }
-            setupPieChart(binding.pieChartOperaciones, entries, "Ventas por Operación")
-        }
-
-
     }
-
-    private fun setupPieChart(pieChart: PieChart, entries: List<PieEntry>, label: String) {
-        val dataSet = PieDataSet(entries, label)
-        dataSet.colors = ColorTemplate.MATERIAL_COLORS.toList()
-        dataSet.valueTextSize = 12f
-
-        val data = PieData(dataSet)
-        pieChart.data = data
-
-        pieChart.isDrawHoleEnabled = true
-        pieChart.setUsePercentValues(true)
-        pieChart.description.isEnabled = false
-        pieChart.legend.isEnabled = true
-        pieChart.animateY(1000)
-    }
-
 
     private fun configurarBotones(){
         binding.fabAddOperacion.setOnClickListener {
@@ -151,6 +118,19 @@ class HomeFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    class GraficosPagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment) {
+        override fun getItemCount(): Int = 3// 2 gráficos
+
+        override fun createFragment(position: Int): Fragment {
+            return when (position) {
+                0 -> GraficoOperacionFragment()
+                1 -> GraficoPagoFragment()
+                2 -> GraficoCategoriaFragment()
+                else -> GraficoOperacionFragment()
+            }
+        }
     }
 
 }

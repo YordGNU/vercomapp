@@ -196,7 +196,6 @@ class OperacionViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val op = _operacion.value
             if (op == null || op.id == 0) {
-                Log.w("VM", "No se elimina: operación nula o id=0")
                 return@launch
             }
             repository.eliminarOperacion(op)
@@ -293,7 +292,7 @@ class OperacionViewModel @Inject constructor(
                 when (operacion.tipoOperacionId) {
                     1 -> stockNuevo += delta   // Entrada
                     2 -> stockNuevo -= delta   // Venta
-                    3 -> stockNuevo += delta   // Devolución
+                    3 -> stockNuevo -= delta   // Devolución
                     4 -> stockNuevo -= delta   // Merma
                 }
 
@@ -321,7 +320,7 @@ class OperacionViewModel @Inject constructor(
                     when (operacion.tipoOperacionId) {
                         1 -> stockNuevo -= originalDetalle.cantidad   // revertir Entrada
                         2 -> stockNuevo += originalDetalle.cantidad   // devolver Venta
-                        3 -> stockNuevo -= originalDetalle.cantidad   // revertir Devolución
+                        3 -> stockNuevo += originalDetalle.cantidad   // revertir Devolución
                         4 -> stockNuevo += originalDetalle.cantidad   // devolver Merma
                     }
 
@@ -332,7 +331,7 @@ class OperacionViewModel @Inject constructor(
                         Auditoria(
                             productoId = originalDetalle.productoId,
                             operacionId = operacion.id,
-                            cambio = -originalDetalle.cantidad,
+                            cambio = originalDetalle.cantidad,
                             stockAnterior = producto.stock,
                             stockNuevo = stockNuevo,
                             fecha = System.currentTimeMillis()
