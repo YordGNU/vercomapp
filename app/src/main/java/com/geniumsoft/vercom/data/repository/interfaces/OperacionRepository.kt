@@ -16,6 +16,9 @@ import com.geniumsoft.vercom.data.local.entities.OperacionDetalle
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.SyncLog
 import com.geniumsoft.vercom.data.remote.api.OperacionApiService
+import com.geniumsoft.vercom.domain.models.ResumenCategoria
+import com.geniumsoft.vercom.domain.models.ResumenProducto
+import java.util.Date
 import javax.inject.Inject
 
 class OperacionRepository @Inject constructor(
@@ -48,6 +51,15 @@ class OperacionRepository @Inject constructor(
             registrarLog(operacion.id, "ERROR", e.message ?: "Excepción desconocida")
         }
     }
+
+    suspend fun obtenerResumenCategoria(fechaInicio: Long, fechaFin: Long): List<ResumenCategoria> {
+        return operacionDetalleDao.resumenPorCategoria(fechaInicio, fechaFin)
+    }
+
+    suspend fun obtenerResumenProducto(fechaInicio: Long, fechaFin: Long): List<ResumenProducto> {
+        return operacionDetalleDao.resumenPorProducto(fechaInicio, fechaFin)
+    }
+
 
     suspend fun obtenerOperacionesPorTurno(turnoId: Int): List<OperacionConDetalles> {
         val turno = turnoDao.obtenerTurnoPorId(turnoId) ?: return emptyList()
@@ -109,6 +121,8 @@ class OperacionRepository @Inject constructor(
             )
         )
     }
+
+
 
     suspend fun sincronizarOperacion(operacion: OperacionConDetalles) {
         try {

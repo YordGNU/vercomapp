@@ -10,8 +10,10 @@ import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
 import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
 import com.geniumsoft.vercom.domain.models.DetalleProductoResumen
+import com.geniumsoft.vercom.domain.models.ResumenCategoria
 import com.geniumsoft.vercom.domain.models.ResumenOperacion
 import com.geniumsoft.vercom.domain.models.ResumenPago
+import com.geniumsoft.vercom.domain.models.ResumenProducto
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -50,6 +52,19 @@ class HomeViewModel @Inject constructor(
             _resumenPago.value = resumenPago
             _resumenOperacion.value = resumenTOperacion
             _turno.value = turnoActual
+        }
+    }
+
+    private val _resumenCategoria = MutableLiveData<List<ResumenCategoria>>()
+    val resumenCategoria: LiveData<List<ResumenCategoria>> = _resumenCategoria
+
+    private val _resumenProducto = MutableLiveData<List<ResumenProducto>>()
+    val resumenProducto: LiveData<List<ResumenProducto>> = _resumenProducto
+
+    fun cargarGraficas(fechaInicio: Long, fechaFin: Long) {
+        viewModelScope.launch {
+            _resumenCategoria.value = repoOperacion.obtenerResumenCategoria(fechaInicio, fechaFin)
+            _resumenProducto.value = repoOperacion.obtenerResumenProducto(fechaInicio, fechaFin)
         }
     }
 

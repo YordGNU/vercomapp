@@ -5,6 +5,8 @@ import androidx.room.Query
 import androidx.room.Transaction
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.local.entities.OperacionDetalle
+import com.geniumsoft.vercom.domain.models.ResumenCategoria
+import com.geniumsoft.vercom.domain.models.ResumenProducto
 
 @Dao
 interface OperacionDetalleDao {
@@ -26,5 +28,26 @@ interface OperacionDetalleDao {
 
     @Query("DELETE FROM operacion_detalles WHERE operacionId = :opId AND productoId = :prodId")
     suspend fun eliminarDetallePorOperacion(opId: Int, prodId: Int)
+
+
+    @Query("""
+        SELECT categoriaProducto AS nombreCategoria, SUM(importe) AS total
+        FROM operacion_detalles
+        WHERE operacionId IN (
+            SELECT id FROM operaciones WHERE fecha BETWEEN :fechaInicio AND :fechaFin
+        )
+        GROUP BY categoriaProducto
+    """)
+    suspend fun resumenPorCategoria(fechaInicio: Long, fechaFin: Long): List<ResumenCategoria>
+
+    @Query("""
+        SELECT nombreProducto AS nombreProducto, SUM(importe) AS total
+        FROM operacion_detalles
+        WHERE operacionId IN (
+            SELECT id FROM operaciones WHERE fecha BETWEEN :fechaInicio AND :fechaFin
+        )
+        GROUP BY nombreProducto
+    """)
+    suspend fun resumenPorProducto(fechaInicio: Long, fechaFin: Long): List<ResumenProducto>
 
 }

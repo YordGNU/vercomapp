@@ -30,6 +30,8 @@ class ProductoRepository @Inject constructor(
         return productoDao.contarProductos()
     }
 
+
+
     suspend fun insertar(producto: Producto): Long = productoDao.insertar(producto)
     suspend fun insertarProductos(lista: List<Producto>) {
         lista.forEach { producto ->

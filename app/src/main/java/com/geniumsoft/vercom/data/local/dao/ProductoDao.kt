@@ -9,6 +9,8 @@ import androidx.room.Query
 import androidx.room.Update
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
+import com.geniumsoft.vercom.domain.models.ResumenCategoria
+import com.geniumsoft.vercom.domain.models.ResumenProducto
 import kotlinx.coroutines.flow.Flow
 
 @Dao

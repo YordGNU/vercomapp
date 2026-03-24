@@ -15,6 +15,11 @@ import com.geniumsoft.vercom.databinding.FragmentHomeBinding
 import com.geniumsoft.vercom.ui.features.turno.adapter.MovimientosInventarioAdapter
 import com.geniumsoft.vercom.ui.features.turno.adapter.ResumenPagoAdapter
 import com.geniumsoft.vercom.ui.features.turno.adapter.ResumenTOperacionAdapter
+import com.github.mikephil.charting.charts.PieChart
+import com.github.mikephil.charting.data.PieData
+import com.github.mikephil.charting.data.PieDataSet
+import com.github.mikephil.charting.data.PieEntry
+import com.github.mikephil.charting.utils.ColorTemplate
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -87,7 +92,44 @@ class HomeFragment : Fragment() {
             resumenMPagoAdapter.setData(lista)
         }
 
+        viewModel.resumenCategoria.observe(viewLifecycleOwner) { categorias ->
+            val entries = categorias.map { PieEntry(it.total.toFloat(), it.nombreCategoria) }
+            setupPieChart(binding.pieChartCategorias, entries, "Ventas por Categoría")
+        }
+
+        viewModel.resumenProducto.observe(viewLifecycleOwner) { productos ->
+            val entries = productos.map { PieEntry(it.total.toFloat(), it.nombreProducto) }
+            setupPieChart(binding.pieChartProductos, entries, "Ventas por Producto")
+        }
+
+        viewModel.resumenPago.observe(viewLifecycleOwner) { pagos ->
+            val entries = pagos.map { PieEntry(it.totalCantidad.toFloat(), it.metodo_pago) }
+            setupPieChart(binding.pieChartMedioPago, entries, "Ventas por Medio de Pago")
+        }
+
+        viewModel.resumenOperacion.observe(viewLifecycleOwner) { operaciones ->
+            val entries = operaciones.map { PieEntry(it.totalCantidad.toFloat(), it.tipoOperacion) }
+            setupPieChart(binding.pieChartOperaciones, entries, "Ventas por Operación")
+        }
+
+
     }
+
+    private fun setupPieChart(pieChart: PieChart, entries: List<PieEntry>, label: String) {
+        val dataSet = PieDataSet(entries, label)
+        dataSet.colors = ColorTemplate.MATERIAL_COLORS.toList()
+        dataSet.valueTextSize = 12f
+
+        val data = PieData(dataSet)
+        pieChart.data = data
+
+        pieChart.isDrawHoleEnabled = true
+        pieChart.setUsePercentValues(true)
+        pieChart.description.isEnabled = false
+        pieChart.legend.isEnabled = true
+        pieChart.animateY(1000)
+    }
+
 
     private fun configurarBotones(){
         binding.fabAddOperacion.setOnClickListener {

@@ -22,4 +22,5 @@ interface CategoriaDao {
     @Query("SELECT * FROM categoria")
     fun obtenerCategoriasFlow(): Flow<List<Categoria>>
 
+
 }

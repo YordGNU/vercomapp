@@ -64,6 +64,9 @@ dependencies {
     implementation (libs.glide)
     kapt (libs.glide.compiler)
 
+    //GRAFICAS
+    implementation("com.github.PhilJay:MPAndroidChart:v3.0.3")
+
     // Room
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)

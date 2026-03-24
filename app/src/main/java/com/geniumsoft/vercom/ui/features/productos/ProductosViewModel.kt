@@ -261,6 +261,4 @@ class ProductosViewModel @Inject constructor(
             repository.actualizarProducto(idLocal, nombre, precio, costo)
         }
     }
-
-
 }
