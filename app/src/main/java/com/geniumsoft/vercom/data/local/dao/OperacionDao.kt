@@ -104,6 +104,7 @@ interface OperacionDao {
     @Query("SELECT * FROM operaciones ORDER BY fecha DESC")
     suspend fun obtenerOperacionesConDetallesDirecto(): List<OperacionConDetalles>
 
+    @Transaction
     @Query("""
     SELECT DISTINCT o.*
     FROM operaciones o
@@ -112,8 +113,7 @@ interface OperacionDao {
     WHERE o.fecha BETWEEN :fechaInicio AND :fechaFin
     AND (:tipo IS NULL OR o.tipoOperacionId = :tipo)
     AND (:categoria IS NULL OR p.categoria = :categoria)
-   ORDER BY o.fecha DESC
-   """)
+    ORDER BY o.fecha ASC""")
     suspend fun filtrarConDetalles(
         fechaInicio: Long,
         fechaFin: Long,

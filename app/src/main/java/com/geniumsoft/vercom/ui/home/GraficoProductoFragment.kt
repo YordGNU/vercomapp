@@ -22,9 +22,17 @@ class GraficoProductoFragment : Fragment(R.layout.fragment_grafico_producto) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val barChart = view.findViewById<BarChart>(R.id.pieChartProductos)
 
-        viewModel.resumenProducto.observe(viewLifecycleOwner) { productos ->
-            val entries = productos.map { BarEntry(it.cantidad.toFloat(),it.total.toFloat(), it.nombreProducto) }
-            ChartStyleUtil.setupBarChart(barChart, entries, "Ventas por Producto")
+        viewModel.resumenProducto.observe(viewLifecycleOwner) { resumen ->
+            val entries = resumen.mapIndexed { index, item ->
+                BarEntry(index.toFloat(), item.total.toFloat())
+            }
+            ChartStyleUtil.setupBarChart(
+                barChart,
+                entries,
+                resumen.map { it.nombreProducto },
+                "Ventas por Producto"
+            )
         }
+
     }
 }
