@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.DatePickerDialog
 import android.os.Build
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +21,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.ChartStyleUtil
+import com.geniumsoft.vercom.core.utils.ChartStyleUtil.setupPieChart
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaHoraString
 import com.geniumsoft.vercom.data.local.entities.Categoria
@@ -72,14 +74,11 @@ class ReporteFragment : Fragment() {
             },
             categorias = viewModel.categorias.value
         )
-
-        configurarRecycler()
         observarViewModel()
         configurarFiltros()
         configurarFecha()
         configurarBotones()
         configurarGraficos()
-
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -142,23 +141,22 @@ class ReporteFragment : Fragment() {
         }
     }
 
-    private fun configurarRecycler() {
-        adapter = ReporteAdapter(
-            categorias = emptyList()
-        )
-        binding.recyclerReporte.layoutManager = LinearLayoutManager(requireContext())
-        binding.recyclerReporte.adapter = adapter
-    }
+
 
     private fun configurarGraficos(){
         // 🔹 Observa resumen por operación
-        viewModel.resumenOperacion.observe(viewLifecycleOwner) { resumen ->
-            val entries = resumen.map { PieEntry(it.totalImporte.toFloat(), it.tipoOperacion) }
-            ChartStyleUtil.setupPieChart(
-                binding.pieChartOperacion,
-                entries,
-                "Operaciones por Tipo"
-            )
+        viewModel.resumenOperacion.observe(viewLifecycleOwner) { operaciones ->
+            val entries = operaciones.map {
+                val tipo = when (it.tipoOperacion) {
+                    1 ->  "Entrada"   // Entrada
+                    2 ->  "Venta"   // Venta
+                    3 ->  "Devolución"   // Devolución
+                    4 ->  "Merma"   // Merma
+                    else -> {" "}
+                }
+                PieEntry(it.totalImporte.toFloat(), tipo)
+            }
+            setupPieChart(binding.pieChartOperacion, entries, "Dist. por forma de operación")
         }
 
         // 🔹 Observa resumen por método de pago
@@ -181,17 +179,30 @@ class ReporteFragment : Fragment() {
             )
         }
 
-        // 🔹 Observa resumen por producto
         viewModel.resumenProducto.observe(viewLifecycleOwner) { resumen ->
             val entries = resumen.mapIndexed { index, item ->
-                BarEntry(index.toFloat(), item.total.toFloat())
+                BarEntry(index.toFloat(), (item.total ?: 0.0).toFloat())
             }
+            val labels = resumen.map { it.nombreProducto ?: "Sin nombre" }
+
             ChartStyleUtil.setupBarChart(
                 binding.barChartProducto,
                 entries,
-                resumen.map { it.nombreProducto },
+                labels,
                 "Ventas por Producto"
             )
+
+            // 🔹 Ajuste dinámico de altura
+            val alturaPorBarra = 80 // dp por cada barra
+            val totalAltura = (resumen.size * alturaPorBarra).coerceAtMost(300) // máximo 300dp
+
+            val params = binding.barChartProducto.layoutParams
+            params.height = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP,
+                totalAltura.toFloat(),
+                resources.displayMetrics
+            ).toInt()
+            binding.barChartProducto.layoutParams = params
         }
 
         // 🔹 Observa resumen por fecha

@@ -4,42 +4,49 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.drawable.GradientDrawable
+import androidx.core.graphics.toColorInt
 import com.github.mikephil.charting.animation.Easing
 import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.charts.PieChart
 import com.github.mikephil.charting.components.Legend
 import com.github.mikephil.charting.components.XAxis
-import com.github.mikephil.charting.data.*
+import com.github.mikephil.charting.data.BarData
+import com.github.mikephil.charting.data.BarDataSet
+import com.github.mikephil.charting.data.BarEntry
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.data.LineData
+import com.github.mikephil.charting.data.LineDataSet
+import com.github.mikephil.charting.data.PieData
+import com.github.mikephil.charting.data.PieDataSet
+import com.github.mikephil.charting.data.PieEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
-import com.github.mikephil.charting.model.GradientColor
-import com.github.mikephil.charting.utils.ColorTemplate
+import com.github.mikephil.charting.interfaces.datasets.IBarDataSet
 
 object ChartStyleUtil {
 
     private val chartColors = listOf(
-        Color.parseColor("#4A90E2"), // Azul elegante
-        Color.parseColor("#50E3C2"), // Verde agua
-        Color.parseColor("#F5A623"), // Amarillo suave
-        Color.parseColor("#D0021B"), // Rojo corporativo
-        Color.parseColor("#9013FE")  // Morado premium
+        "#4A90E2".toColorInt(), // azul
+        "#50E3C2".toColorInt(), // verde agua
+        "#F5A623".toColorInt(), // naranja
+        "#D0021B".toColorInt(), // rojo
+        "#9013FE".toColorInt(), // violeta
+        "#B8E986".toColorInt(), // verde claro
+        "#FF7F50".toColorInt(), // coral
+        "#00CED1".toColorInt()  // turquesa
     )
 
     fun setupPieChart(pieChart: PieChart, entries: List<PieEntry>, label: String) {
 
         val dataSet = PieDataSet(entries, "")
 
+        val isDarkMode = (pieChart.context.resources.configuration.uiMode
+                and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val textColors = if (isDarkMode) Color.WHITE else Color.DKGRAY
 
         // 🔹 Paleta corporativa premium
-        dataSet.colors = listOf(
-            Color.parseColor("#4A90E2"),
-            Color.parseColor("#50E3C2"),
-            Color.parseColor("#F5A623"),
-            Color.parseColor("#D0021B"),
-            Color.parseColor("#9013FE"),
-            Color.parseColor("#7ED321")
-        )
+        dataSet.colors = chartColors
 
         // 🔹 Separación elegante
         dataSet.sliceSpace = 3f
@@ -48,9 +55,9 @@ object ChartStyleUtil {
         dataSet.valueLinePart1OffsetPercentage = 90f
         dataSet.valueLinePart1Length = 0.35f
         dataSet.valueLinePart2Length = 0.45f
-        dataSet.valueLineColor = Color.DKGRAY
+        dataSet.valueLineColor = textColors
         dataSet.valueLineWidth = 1.8f
-        dataSet.isUsingSliceColorAsValueLineColor = false
+        dataSet.isUsingSliceColorAsValueLineColor = true
 
         // 🔹 Labels flotantes fuera del slice
         dataSet.yValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
@@ -63,11 +70,7 @@ object ChartStyleUtil {
             }
         }
 
-        val isDarkMode = (pieChart.context.resources.configuration.uiMode
-                and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val textColor = if (isDarkMode) Color.WHITE else Color.DKGRAY
-
-        dataSet.valueTextColor = textColor
+        dataSet.valueTextColor = textColors
         dataSet.valueTextSize = 14f
 
         // 🔹 Degradado radial real (simulación premium)
@@ -87,6 +90,7 @@ object ChartStyleUtil {
         // 🔹 Leyenda premium
         pieChart.legend.apply {
             applyUltraProStyle()
+            textColor = textColors
             orientation = Legend.LegendOrientation.HORIZONTAL
             horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
             verticalAlignment = Legend.LegendVerticalAlignment.BOTTOM
@@ -115,65 +119,76 @@ object ChartStyleUtil {
 
         pieChart.invalidate()
     }
-
-    fun setupBarChart(barChart: BarChart, entries: List<BarEntry>, labels: List<String>, label: String) {
-        val dataSet = BarDataSet(entries, label)
-
-        // 🔹 Degradado premium
-        val gradient = GradientColor(Color.parseColor("#4A90E2"), Color.parseColor("#63A4FF"))
-        dataSet.gradientColors = listOf(gradient)
-
-        // 🔹 Tooltip profesional
-        dataSet.valueFormatter = object : ValueFormatter() {
-            override fun getFormattedValue(value: Float): String = "%.2f".format(value)
+    fun setupBarChart(
+        barChart: BarChart,
+        entries: List<BarEntry>,
+        labels: List<String>,
+        chartLabel: String
+    ) {
+        // 🔹 Un solo DataSet con todas las barras
+        val dataSet = BarDataSet(entries, "").apply {
+            colors = chartColors
+            valueTextSize = 12f
+            valueTextColor = Color.WHITE
+            valueFormatter = object : ValueFormatter() {
+                override fun getFormattedValue(value: Float): String = "%.2f".format(value)
+            }
         }
 
-        val isDarkMode = (barChart.context.resources.configuration.uiMode
-                and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val textColor = if (isDarkMode) Color.WHITE else Color.DKGRAY
-
-        dataSet.valueTextColor = textColor
-        dataSet.valueTextSize = 12f
-
-        val data = BarData(dataSet)
-        data.barWidth = 0.4f
+        val data = BarData(dataSet).apply {
+            barWidth = 0.4f
+        }
         barChart.data = data
 
-        // 🔹 Animación
-        barChart.animateXY(1200, 1200, Easing.EaseOutBack)
+        // 🔹 Animación recomendada
+        barChart.animateY(1000, Easing.EaseOutBack)
 
-        // 🔹 Eje X con scroll
+        // 🔹 Configuración del eje X
         barChart.xAxis.apply {
             position = XAxis.XAxisPosition.BOTTOM
-            textSize = 12f
             setDrawGridLines(false)
             setDrawAxisLine(false)
             granularity = 1f
             valueFormatter = IndexAxisValueFormatter(labels)
-            labelRotationAngle = -30f // 🔹 rotar un poco para mayor claridad
+            labelRotationAngle = -30f
+            textSize = 12f
+            textColor = Color.WHITE
         }
 
-        // 🔹 Scroll horizontal
-        barChart.setVisibleXRangeMaximum(5f) // 🔹 muestra máximo 5 barras a la vez
+        // 🔹 Scroll horizontal dinámico
+        val totalProductos = labels.size
+        val maxVisible = when {
+            totalProductos <= 5 -> totalProductos.toFloat()
+            totalProductos <= 10 -> 6f
+            else -> 8f
+        }
+        barChart.setVisibleXRangeMaximum(maxVisible)
         barChart.isDragEnabled = true
         barChart.setScaleEnabled(true)
 
-        // 🔹 Eje Y
+        // 🔹 Configuración del eje Y
         barChart.axisLeft.apply {
             textSize = 12f
+            textColor = Color.WHITE
             setDrawGridLines(true)
-            gridColor = Color.parseColor("#22AAAAAA")
+            gridColor = "#22AAAAAA".toColorInt()
             setDrawAxisLine(false)
         }
         barChart.axisRight.isEnabled = false
 
-        // 🔹 Leyenda
+        // 🔹 Leyenda recomendada
         barChart.legend.apply {
             isEnabled = true
-            textSize = 14f
-            formSize = 14f
             form = Legend.LegendForm.CIRCLE
+            formSize = 14f
+            textSize = 14f
             horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
+            verticalAlignment = Legend.LegendVerticalAlignment.BOTTOM
+            orientation = Legend.LegendOrientation.HORIZONTAL
+            xEntrySpace = 20f
+            yEntrySpace = 12f
+            formToTextSpace = 10f
+            textColor = Color.WHITE
         }
 
         barChart.description.isEnabled = false
@@ -182,10 +197,10 @@ object ChartStyleUtil {
 
     fun setupLineChart(lineChart: LineChart, entries: List<Entry>, label: String) {
 
-        val primary = Color.parseColor("#4A90E2")
-        val primaryLight = Color.parseColor("#A3C8FF")
+        val primary = "#4A90E2".toColorInt()
+        val primaryLight = "#A3C8FF".toColorInt()
 
-        val dataSet = LineDataSet(entries, label)
+        val dataSet = LineDataSet(entries, "")
 
         // 🔹 Línea curva estilo premium
         dataSet.mode = LineDataSet.Mode.CUBIC_BEZIER
@@ -247,7 +262,7 @@ object ChartStyleUtil {
         lineChart.axisLeft.apply {
             textSize = 12f
             setDrawGridLines(true)
-            gridColor = Color.parseColor("#22AAAAAA")
+            gridColor = textColor
             setDrawAxisLine(false)
         }
 
@@ -264,6 +279,7 @@ object ChartStyleUtil {
 
         // 🔹 Sin descripción
         lineChart.description.isEnabled = false
+        lineChart.description.text = ""
 
         // 🔹 Renderizado suave
         lineChart.setDrawGridBackground(false)
@@ -277,15 +293,15 @@ object ChartStyleUtil {
     private fun Legend.applyUltraProStyle() {
         isEnabled = true
         textSize = 14f
-        textColor = Color.parseColor("#333333")
         form = Legend.LegendForm.CIRCLE
         formSize = 14f
         formLineWidth = 2f
         formLineDashEffect = DashPathEffect(floatArrayOf(10f, 5f), 0f)
 
-        horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
+        // 🔹 Ajuste para bottom/vertical/left
+        horizontalAlignment = Legend.LegendHorizontalAlignment.LEFT
         verticalAlignment = Legend.LegendVerticalAlignment.BOTTOM
-        orientation = Legend.LegendOrientation.HORIZONTAL
+        orientation = Legend.LegendOrientation.VERTICAL
 
         xEntrySpace = 20f
         yEntrySpace = 12f

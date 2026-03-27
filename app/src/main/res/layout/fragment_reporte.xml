@@ -60,9 +60,11 @@
                                 android:inputType="none"
                                 android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
                         </com.google.android.material.textfield.TextInputLayout>
+
                         <Space
                             android:layout_width="12dp"
                             android:layout_height="0dp" />
+
                         <com.google.android.material.textfield.TextInputLayout
                             style="@style/Widget.Material3.TextInputLayout.FilledBox"
                             android:layout_width="0dp"
@@ -92,6 +94,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:orientation="horizontal">
+
                         <com.google.android.material.textfield.TextInputLayout
                             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                             android:layout_width="0dp"
@@ -178,83 +181,77 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_margin="16dp"
                 android:letterSpacing="0.1"
-                android:text="Detalles"
+                android:text="DETALLES"
                 android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
                 android:textColor="#666666" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerReporte"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:nestedScrollingEnabled="false"
-                tools:itemCount="4"
-                tools:listitem="@layout/item_reporte_operacion" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:orientation="vertical">
                 <!-- Gráfico por tipo de operación -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_margin="16dp"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="6dp">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="16dp">
+
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Operaciones por Tipo"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            android:gravity="center"/>
+                            android:gravity="center"
+                            android:text="DIST. POR TIPO DE OPERACIÓN"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
                         <com.github.mikephil.charting.charts.PieChart
                             android:id="@+id/pieChartOperacion"
                             android:layout_width="match_parent"
-                            android:layout_height="250dp"/>
+                            android:layout_height="300dp"
+                            android:padding="8dp" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
                 <!-- Gráfico por método de pago -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_margin="16dp"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="6dp">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="16dp">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Distribución por Método de Pago"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            android:gravity="center"/>
+                            android:gravity="center"
+                            android:text="DIST. VENTAS POR TIPO DE METODO DE PAGO"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
                         <com.github.mikephil.charting.charts.PieChart
                             android:id="@+id/pieChartPago"
                             android:layout_width="match_parent"
-                            android:layout_height="250dp"/>
+                            android:layout_height="300dp"
+                            android:padding="8dp" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
                 <!-- Gráfico por categoría -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_margin="16dp"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="6dp">
 
@@ -262,20 +259,20 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="16dp">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Ventas por Categoría"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            android:gravity="center"/>
+                            android:gravity="center"
+                            android:text="DIST. VENTAS POR CATEGORÍA"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
                         <com.github.mikephil.charting.charts.PieChart
                             android:id="@+id/pieChartCategoria"
                             android:layout_width="match_parent"
-                            android:layout_height="250dp"/>
+                            android:layout_height="300dp"
+                            android:padding="8dp" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
                 <!-- Gráfico por producto -->
@@ -284,37 +281,38 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
                     app:cardCornerRadius="12dp"
-                    app:cardElevation="6dp">
+                    app:cardElevation="2dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="16dp">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Ventas por Producto"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            android:gravity="center"/>
+                            android:gravity="center"
+                            android:text="DIST. VENTAS POR PRODUCTOS"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
+
 
                         <com.github.mikephil.charting.charts.BarChart
                             android:id="@+id/barChartProducto"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            android:nestedScrollingEnabled="false"/>
+                            android:minHeight="300dp"
+                            android:padding="8dp"
+                            android:scrollbars="horizontal" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
-
                 <!-- Gráfico por fecha -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
                     app:cardCornerRadius="12dp"
-                    app:cardElevation="6dp">
+                    app:cardElevation="2dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -325,20 +323,20 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Evolución de Ventas por Fecha"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            android:gravity="center"/>
+                            android:gravity="center"
+                            android:text="EVOLUCIÓN DE VENTAS POR FECHA"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
                         <com.github.mikephil.charting.charts.LineChart
                             android:id="@+id/lineChartFecha"
                             android:layout_width="match_parent"
-                            android:layout_height="250dp"/>
+                            android:layout_height="250dp" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
             </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView> <!-- Resumen Flotante (Floating Summary Sheet) -->
+    </androidx.core.widget.NestedScrollView>
+    <!-- Resumen Flotante (Floating Summary Sheet) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/footerIPV"
         android:layout_width="match_parent"
@@ -445,7 +443,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:alpha="0.6"
-                        android:text="Perdidas"
+                        android:text="Mermas"
                         android:textSize="11sp" />
 
                     <TextView
