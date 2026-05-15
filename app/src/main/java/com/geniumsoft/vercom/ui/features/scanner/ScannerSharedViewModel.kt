@@ -3,16 +3,11 @@ package com.geniumsoft.vercom.ui.features.scanner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.core.utils.NotificationManager
 import com.geniumsoft.vercom.data.local.entities.OperacionDetalle
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
-import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -74,21 +69,23 @@ class ScannerSharedViewModel @Inject constructor(
                 return
             } else {
                 val metodo = if(tipoOperacionId == 2){ false } else { null }
+                val tipopago = if(tipoOperacionId == 2){ 1 } else { null }
                 val detalle =   OperacionDetalle(
-                        operacionId = 2,
-                        productoId = producto.idLocal,
-                        cantidad = 1.0,
-                        importe = producto.precio,
-                        costoUnitario = producto.costo,
-                        precioUnitario = producto.precio,
-                        nombreProducto = producto.nombre,
-                        categoriaProducto = producto.categoria,
-                        metodoPago = metodo,
-                        productoSKU = producto.codigo,
-                        metaDescripcion = "",
-                        productoImg = producto.imagenUri,
-                        permiteDecimales = producto.permiteDecimales
-                    )
+                    operacionId = 2,
+                    productoId = producto.idLocal,
+                    cantidad = 1.0,
+                    importe = producto.precio,
+                    costoUnitario = producto.costo,
+                    precioUnitario = producto.precio,
+                    nombreProducto = producto.nombre,
+                    categoriaProducto = producto.categoria,
+                    metodoPago = metodo,
+                    productoSKU = producto.codigo,
+                    metaDescripcion = "",
+                    productoImg = producto.imagenUri,
+                    permiteDecimales = producto.permiteDecimales,
+                    tipoPagoId = tipopago
+                )
                 _mensaje.value = "Producto agregado"
                 // 🔊 Dispara evento de sonido
                 _sonidoEvento.value = true

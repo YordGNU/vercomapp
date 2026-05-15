@@ -1,8 +1,5 @@
 package com.geniumsoft.vercom.ui.features.productos
 
-import android.content.Context
-import android.util.Log
-import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -23,16 +20,13 @@ import com.geniumsoft.vercom.data.repository.interfaces.UnidadRepository
 import com.geniumsoft.vercom.domain.models.Notificacion
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.plus
 import java.io.File
 import java.util.Date
 import javax.inject.Inject
@@ -48,23 +42,27 @@ class ProductosViewModel @Inject constructor(
 ) : ViewModel() {
 
     // Flujo principal de productos desde el repositorio
-    val productos = repository.getAllProductos()
-        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    val productos = repository.getAllProductos().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     // Estado de filtros
     private val _query = MutableStateFlow("")
-    private val _categoriaSeleccionadaId = MutableStateFlow<Int?>(null)
-    val categoriaSeleccionadaId: Int = _categoriaSeleccionadaId.value ?: 0
 
-    private val _categoriaSeleccionadaNombre = MutableLiveData<String>()
+    private val _categoriaSeleccionadaId = MutableStateFlow<Int?>(null)
+    val categoriaSeleccionadaId: StateFlow<Int?> = _categoriaSeleccionadaId
+
+    private val _categoriaSeleccionadaIdRemote = MutableStateFlow<Int?>(null)
+    val categoriaSeleccionadaIdRemote: StateFlow<Int?> = _categoriaSeleccionadaIdRemote
+
+    val _categoriaSeleccionadaNombre = MutableLiveData<String>()
     val categoriaSeleccionadaNombre: LiveData<String> = _categoriaSeleccionadaNombre
 
-    private val _unidadSeleccionadaId = MutableStateFlow<Int?>(null)
-    val unidadSeleccionadaId: Int = _unidadSeleccionadaId.value ?: 0
+    private val _unidadSeleccionadaIdLocal = MutableStateFlow<Int?>(null)
+    val unidadSeleccionadaIdLocal: StateFlow<Int?> = _unidadSeleccionadaIdLocal
 
-    private val _unidadSeleccionadaNombre = MutableLiveData<String>()
+    private val _unidadSeleccionadaIdRemote = MutableStateFlow<Int?>(null)
+    val unidadSeleccionadaIdRemote: StateFlow<Int?> = _unidadSeleccionadaIdRemote
+    val _unidadSeleccionadaNombre = MutableLiveData<String>()
     val unidadseleccionadaNombre: LiveData<String> = _unidadSeleccionadaNombre
-
 
     // Flujo combinado que se expone al Fragment
     val productosFiltrados: StateFlow<List<Producto>> =
@@ -118,13 +116,22 @@ class ProductosViewModel @Inject constructor(
         _notificacion.value = null
     }
 
-    fun setCategoriaSeleccionada(id: Int?, nombre: String? = null) {
-        _categoriaSeleccionadaId.value = id
-        _categoriaSeleccionadaNombre.value = nombre ?: "Todas"
+    fun setCategoriaSeleccionada(idLocal: Int, idRemote: Int?, nombre: String) {
+        _categoriaSeleccionadaId.value = idLocal
+        _categoriaSeleccionadaIdRemote.value = idRemote
+        _categoriaSeleccionadaNombre.value = nombre
     }
 
-    fun setUnidadSeleccionada(unidadId: Int, nombre: String) {
-        _unidadSeleccionadaId.value = unidadId
+    fun resetCategoriaSeleccionada() {
+        _categoriaSeleccionadaId.value = null
+        _categoriaSeleccionadaIdRemote.value = null
+        _categoriaSeleccionadaNombre.value = "Todas"
+    }
+
+
+    fun setUnidadSeleccionada(idLocal: Int, idRemote: Int?, nombre: String) {
+        _unidadSeleccionadaIdLocal.value = idLocal
+        _unidadSeleccionadaIdRemote.value = idRemote
         _unidadSeleccionadaNombre.value = nombre
     }
 
@@ -190,7 +197,8 @@ class ProductosViewModel @Inject constructor(
                         productoSKU = producto.codigo,
                         metaDescripcion = "",
                         productoImg = producto.imagenUri,
-                        permiteDecimales = false
+                        permiteDecimales = false,
+                        tipoPagoId = null
                     )
 
                     val operacion = Operacion(
@@ -261,4 +269,13 @@ class ProductosViewModel @Inject constructor(
             repository.actualizarProducto(idLocal, nombre, precio, costo)
         }
     }
+
+    fun mostrarTodosLosProductos() {
+        viewModelScope.launch {
+            repository.getAllProductos().collect { lista ->
+                _producto.value = producto.value
+            }
+        }
+    }
+
 }

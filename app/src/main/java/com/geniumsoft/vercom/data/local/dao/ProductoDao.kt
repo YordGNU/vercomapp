@@ -6,6 +6,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.Producto
@@ -97,6 +98,14 @@ interface ProductoDao {
 
     @Query("SELECT * FROM productos WHERE categoria = :categoria ORDER BY nombre ASC")
     fun getProductosPorCategoria(categoria: Int): Flow<List<Producto>>
+
+    @Update
+    suspend fun actualizarProductos(productos: List<Producto>)
+
+    @Transaction
+    suspend fun actualizarStock(productos: List<Producto>) {
+        actualizarProductos(productos)
+    }
 
 
 }

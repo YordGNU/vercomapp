@@ -1,6 +1,5 @@
 package com.geniumsoft.vercom.ui.features.operaciones
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -44,11 +43,21 @@ class OperacionViewModel @Inject constructor(
     private val _resumen = MutableLiveData<Resumen>()
     val resumen: LiveData<Resumen> get() = _resumen
 
+    private val _productoSeleccionado = MutableLiveData<Producto?>()
+    val productoSeleccionado: LiveData<Producto?> get() = _productoSeleccionado
+
+    fun setProductoSeleccionado(producto: Producto?) {
+        _productoSeleccionado.value = producto
+    }
+
+
     private val _tipoOperacionId = MutableLiveData<Int>()
     val tipoOperacionId: LiveData<Int> get() = _tipoOperacionId
 
     fun setTipoOperacion(tipo: Int) {
         _tipoOperacionId.value = tipo
+        _productos.value = emptyList()
+        actualizarResumen()
     }
 
     private val _operacion = MutableLiveData<Operacion?>()
@@ -115,22 +124,25 @@ class OperacionViewModel @Inject constructor(
             // 🔹 Crear detalle
 
             val metodo = if(tipoOperacionId == 2){ false} else{ null }
+            val tipopago = if(tipoOperacionId == 2){ 1 } else{ null }
+
             val detalle = OperacionDetalle(
                 operacionId = 0, // se asigna al guardar
                 productoId = producto.idLocal,
+                cantidad = cantidad,
+                importe = cantidad * producto.precio,
+                costoUnitario = producto.costo * cantidad,
+                precioUnitario = producto.precio,
                 nombreProducto = producto.nombre,
                 categoriaProducto = producto.categoria,
-                cantidad = cantidad,
-                precioUnitario = producto.precio,
-                costoUnitario = producto.costo * cantidad,
-                importe = cantidad * producto.precio,
                 metodoPago = metodo,
-                permiteDecimales = producto.permiteDecimales,
                 productoSKU = producto.codigo.uppercase(),
                 metaDescripcion = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(
                     Date()
                 ),
-                productoImg = producto.imagenUri
+                productoImg = producto.imagenUri,
+                permiteDecimales = producto.permiteDecimales,
+                tipoPagoId = tipopago
             )
 
             // 🔹 Agregar o acumular en la lista
@@ -172,25 +184,43 @@ class OperacionViewModel @Inject constructor(
     }
 
     fun insertarOperacion(operacion: Operacion, detalles: List<OperacionDetalle>) {
-        viewModelScope.launch {
-            // 🔹 Llamar a la función actualizarStock del Repository
-            val stockOk = repository.actualizarStock(detalles, operacion.tipoOperacionId)
+        viewModelScope.launch(Dispatchers.IO) {
+            // 🔹 Mapear correctamente los métodos de pago
+            val detallesConPago = mapearMetodoPago(detalles, operacion.tipoOperacionId)
+
+            // 🔹 Validar stock con la lista ya mapeada
+            val stockOk = repository.actualizarStock(detallesConPago, operacion.tipoOperacionId)
             if (!stockOk) {
-                notificationManager.mostrar(
-                    "Stock insuficiente",
-                    TipoNotificacion.ERROR
-                )
+                withContext(Dispatchers.Main) {
+                    notificationManager.mostrar("Stock insuficiente", TipoNotificacion.ERROR)
+                }
                 return@launch
             }
-            // 🔹 Guardar operación y detalles
-            repository.insertarOperacionCompleta(operacion, detalles)
-            notificationManager.mostrar(
-                "Operación guardada correctamente",
-                TipoNotificacion.SUCCESS
-            )
-            limpiarDetalles()
+
+            // 🔹 Guardar operación y detalles con pago
+            repository.insertarOperacionCompleta(operacion, detallesConPago)
+
+            withContext(Dispatchers.Main) {
+                notificationManager.mostrar("Operación guardada correctamente", TipoNotificacion.SUCCESS)
+                limpiarDetalles()
+            }
         }
     }
+
+    private fun mapearMetodoPago(detalles: List<OperacionDetalle>, tipoOperacionId: Int): List<OperacionDetalle> {
+        return detalles.map { detalle ->
+            val tipoPagoId = if (tipoOperacionId == 2) { // solo aplica a ventas
+                when (detalle.metodoPago) {
+                    true -> 2    // transferencia
+                    false -> 1   // efectivo
+                    null -> null // no aplica
+                }
+            } else null // no es venta → no aplica
+
+            detalle.copy(tipoPagoId = tipoPagoId)
+        }
+    }
+
 
     fun eliminarOperacion() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -570,16 +600,14 @@ class OperacionViewModel @Inject constructor(
         _enEdicionCantidad.value = false
     }
 
-    @OptIn(FlowPreview::class)
     fun buscarProducto(query: String): Flow<List<Producto>> {
         return if (query.isBlank()) {
             flowOf(emptyList())
         } else {
             productoRepository.buscarProductos(query)
-                .debounce(300) // 🔹 evita saturar el UI thread
-                .distinctUntilChanged()
         }
     }
+
 
     fun getTipoOperacionByID(id: Int): String {
         return when (id) {
@@ -615,5 +643,112 @@ class OperacionViewModel @Inject constructor(
         // 🔹 Publicar nueva referencia para forzar repintado inmediato
         _productos.value = listaFusionada
         actualizarResumen()
+    }
+
+    fun actualizarDetalle(
+        productoId: Int,
+        nuevaCantidad: Double? = null,
+        nuevoMetodoPago: Boolean? = null
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val listaActual = _productos.value ?: return@launch
+            val lista = listaActual.toMutableList()
+
+            val tipoOperacionId = _tipoOperacionId.value ?: 1
+
+            // 🔹 Buscar índice según tipo de operación
+            val index = if (tipoOperacionId == 2) {
+                // Ventas: distinguir por productoId + metodoPago
+                lista.indexOfFirst {
+                    it.productoId == productoId &&
+                            it.metodoPago == (nuevoMetodoPago ?: it.metodoPago)
+                }
+            } else {
+                // Otras operaciones: solo productoId
+                lista.indexOfFirst { it.productoId == productoId }
+            }
+
+            if (index == -1) {
+                // 🔹 Si no existe y se está cambiando método de pago, crear nuevo detalle
+                val tipopago = when (nuevoMetodoPago) {
+                    false -> 1 // efectivo
+                    true -> 2 // transferencia
+                    else -> null
+                }
+
+                val producto = repository.obtenerProductoPorId(productoId)
+                if (producto != null) {
+                    val cantidadFinal = nuevaCantidad ?: 1.0
+                    val nuevo = OperacionDetalle(
+                        productoId = productoId,
+                        cantidad = cantidadFinal,
+                        metodoPago = nuevoMetodoPago,
+                        precioUnitario = producto.precio,
+                        importe = cantidadFinal * producto.precio,
+                        nombreProducto = producto.nombre,
+                        productoSKU = producto.codigo,
+                        productoImg = producto.imagenUri,
+                        tipoPagoId = tipopago,
+                        categoriaProducto = producto.categoria,
+                        costoUnitario = producto.costo,
+                        permiteDecimales = producto.permiteDecimales,
+                        metaDescripcion = "",
+                        operacionId = 0,
+                    )
+                    lista.add(nuevo)
+                    _productos.postValue(lista.toList())
+                    withContext(Dispatchers.Main) { actualizarResumen() }
+                }
+                return@launch
+            }
+
+            val existente = lista[index]
+
+            // 🔹 Obtener producto desde BD
+            val producto = repository.obtenerProductoPorId(productoId)
+            if (producto == null) {
+                notificationManager.mostrar("Producto no encontrado", TipoNotificacion.ERROR)
+                return@launch
+            }
+
+            // 🔹 Validación de cantidad
+            val cantidadSolicitada = nuevaCantidad ?: existente.cantidad
+            if (cantidadSolicitada <= 0) {
+                notificationManager.mostrar(
+                    "Cantidad inválida. Se mantiene ${existente.cantidad}",
+                    TipoNotificacion.WARNING
+                )
+                return@launch
+            }
+
+            var cantidadFinal = cantidadSolicitada
+
+            // 🔹 Validación de stock (solo ventas, devoluciones, etc.)
+            if (tipoOperacionId in listOf(2, 3, 4) && cantidadSolicitada > producto.stock) {
+                cantidadFinal = producto.stock
+                notificationManager.mostrar(
+                    "Stock insuficiente. Cantidad ajustada a ${producto.stock}",
+                    TipoNotificacion.WARNING
+                )
+            }
+
+            // 🔹 Crear nuevo detalle actualizado
+            val actualizado = existente.copy(
+                cantidad = cantidadFinal,
+                metodoPago = nuevoMetodoPago ?: existente.metodoPago,
+                importe = cantidadFinal * existente.precioUnitario
+            )
+
+            // 🔹 Reemplazar en la lista
+            lista[index] = actualizado
+
+            // 🔹 Emitir nueva lista
+            _productos.postValue(lista.toList())
+
+            // 🔹 Actualizar resumen en el hilo principal
+            withContext(Dispatchers.Main) {
+                actualizarResumen()
+            }
+        }
     }
 }

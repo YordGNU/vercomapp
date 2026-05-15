@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Environment
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -29,6 +30,7 @@ import com.geniumsoft.vercom.ui.features.productos.ProductosViewModel
 import com.geniumsoft.vercom.ui.features.turno.adapter.MovimientosInventarioAdapter
 import com.geniumsoft.vercom.ui.features.turno.adapter.ResumenPagoAdapter
 import com.geniumsoft.vercom.ui.features.turno.adapter.ResumenTOperacionAdapter
+import com.google.android.material.chip.Chip
 import com.google.gson.GsonBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import jxl.Workbook
@@ -53,6 +55,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: DetalleHistorialTurnoViewModel by activityViewModels()
     private val productoviewModel: ProductosViewModel by activityViewModels()
+    private var _turnoID = 0
     private var archivoGenerado: File? = null
 
     private lateinit var inventarioAdapter: MovimientosInventarioAdapter
@@ -72,13 +75,25 @@ class DetalleHistorialTurnoFragment : Fragment() {
 
         // 🔹 Recuperar turnoId desde el Bundle (sin navArgs)
         val turnoId = arguments?.getInt("turnoId") ?: return
-        viewModel.cargarDetallesDeCierre(turnoId)
+        _turnoID = turnoId
+        viewModel.cargarDetallesDeCierre(turnoId, null)
 
         configurarRecyclerViews()
         configurarObservers()
 
         binding.btnExpJson.setOnClickListener {
-            val ipvJson = generarIPVJson()   // 🔥 IPV JSON solo con IDs
+            // 🔎 Obtener categoría seleccionada del ChipGroup
+            val checkedChipId = binding.chipGroupCierre.checkedChipId
+            val categoriaId: Int? = if (checkedChipId == View.NO_ID) {
+                null // fallback a todas
+            } else {
+                val chip = binding.chipGroupCierre.findViewById<Chip>(checkedChipId)
+                chip?.tag as? Int // en cada chip guardamos el id de la categoría en tag
+            }
+
+            // 🔹 Generar JSON filtrado
+            val ipvJson = generarIPVJson(categoriaId)
+
             val file = exportarIPVJson(requireContext(), ipvJson)
             exportarYCompartirJson(requireContext(), file)
 
@@ -88,6 +103,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
                 Toast.LENGTH_LONG
             ).show()
         }
+
 
         binding.btnExpExcel.setOnClickListener {
             val ipv = construirIPVDesdeTurno()
@@ -155,17 +171,24 @@ class DetalleHistorialTurnoFragment : Fragment() {
     }
 
     private fun configurarObservers() {
+        viewModel.saldoInicial.observe(viewLifecycleOwner) { saldoInicial ->
+            binding.tvSaldoInicial.text = "S.INICIAL: $saldoInicial"
+        }
+
+        viewModel.saldoFinal.observe(viewLifecycleOwner) { saldoFinal ->
+            binding.tvSaldoFinal.text = "S.FINAL: ${saldoFinal}"
+        }
+
         viewModel.turno.observe(viewLifecycleOwner) { turno ->
             val formato = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
             val inicio = formato.format(turno.saldoInicialFecha)
             val fin = turno.saldoFinalFecha?.let { formato.format(it) } ?: "-"
 
-            binding.tvSaldoInicial.text = "S.INICIAL: ${turno.saldoInicial}"
-            binding.tvSaldoFinal.text = "S.FINAL: ${turno.saldoFinal ?: "-"}"
             binding.tvObservaciones.text = turno.observaciones ?: "-"
             binding.tvFechaInicio.text = "INICIO: $inicio"
             binding.tvFechaFin.text = "FIN: $fin"
         }
+
 
         viewModel.resumenOperaciones.observe(viewLifecycleOwner) { lista ->
             resumenTOperacionAdapter.setData(lista)
@@ -177,6 +200,33 @@ class DetalleHistorialTurnoFragment : Fragment() {
 
         viewModel.movimientosInventario.observe(viewLifecycleOwner) { lista ->
             inventarioAdapter.submitList(lista)
+        }
+
+        viewModel.categoriasLocal.observe(viewLifecycleOwner) { categorias ->
+            binding.chipGroupCierre.removeAllViews()
+
+            // Chip "Todas"
+            val chipTodas = Chip(requireContext()).apply {
+                text = "Todas"
+                isCheckable = true
+                isChecked = true
+                setOnClickListener {
+                    viewModel.cargarDetallesDeCierre(_turnoID, null)
+                }
+            }
+            binding.chipGroupCierre.addView(chipTodas)
+
+            categorias.forEach { categoria ->
+                val chip = Chip(requireContext()).apply {
+                    text = categoria.nombre
+                    isCheckable = true
+                    setOnClickListener {
+                        val categoriaId = categoria.idremote ?: categoria.id
+                        viewModel.cargarDetallesDeCierre(_turnoID, categoriaId)
+                    }
+                }
+                binding.chipGroupCierre.addView(chip)
+            }
         }
 
     }
@@ -209,8 +259,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
         resumenPagos: List<ResumenPago>? = null
     ): File {
 
-        val downloads =
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         if (!downloads.exists()) downloads.mkdirs()
 
         val file = File(downloads, "IPV_${ipv.fecha.replace(":", "-")}.xls")
@@ -221,47 +270,41 @@ class DetalleHistorialTurnoFragment : Fragment() {
         // ============================
         // ESTILOS
         // ============================
-
-        // Encabezado gris claro
         val headerFormat = WritableCellFormat().apply {
             setBackground(Colour.GRAY_25)
             setBorder(Border.ALL, BorderLineStyle.THIN)
-            setAlignment(Alignment.CENTRE)
-            setVerticalAlignment(VerticalAlignment.CENTRE)
-            setWrap(true)
+            alignment = Alignment.CENTRE
+            verticalAlignment = VerticalAlignment.CENTRE
+            wrap = true
             setFont(WritableFont(WritableFont.ARIAL, 10, WritableFont.BOLD))
         }
 
-        // Totales gris oscuro
         val totalFormat = WritableCellFormat().apply {
             setBackground(Colour.GRAY_50)
             setBorder(Border.ALL, BorderLineStyle.THIN)
-            setAlignment(Alignment.CENTRE)
-            setVerticalAlignment(VerticalAlignment.CENTRE)
+            alignment = Alignment.CENTRE
+            verticalAlignment = VerticalAlignment.CENTRE
             setFont(WritableFont(WritableFont.ARIAL, 10, WritableFont.BOLD))
         }
 
-        // Subtotales pagos (azul suave)
         val subtotalPagoFormat = WritableCellFormat().apply {
             setBackground(Colour.ICE_BLUE)
             setBorder(Border.ALL, BorderLineStyle.THIN)
-            setAlignment(Alignment.CENTRE)
-            setVerticalAlignment(VerticalAlignment.CENTRE)
+            alignment = Alignment.CENTRE
+            verticalAlignment = VerticalAlignment.CENTRE
             setFont(WritableFont(WritableFont.ARIAL, 10, WritableFont.BOLD))
         }
 
-        // Celdas normales
         val cellFormat = WritableCellFormat().apply {
             setBorder(Border.ALL, BorderLineStyle.THIN)
-            setAlignment(Alignment.CENTRE)
-            setVerticalAlignment(VerticalAlignment.CENTRE)
+            alignment = Alignment.CENTRE
+            verticalAlignment = VerticalAlignment.CENTRE
         }
 
-        // Formato contable
         val moneyFormat = WritableCellFormat(NumberFormats.FLOAT).apply {
             setBorder(Border.ALL, BorderLineStyle.THIN)
-            setAlignment(Alignment.CENTRE)
-            setVerticalAlignment(VerticalAlignment.CENTRE)
+            alignment = Alignment.CENTRE
+            verticalAlignment = VerticalAlignment.CENTRE
         }
 
         var row = 0
@@ -269,7 +312,6 @@ class DetalleHistorialTurnoFragment : Fragment() {
         // ============================
         // ENCABEZADO GENERAL
         // ============================
-
         sheet.addCell(Label(0, row++, "IPV PUNTO DE VENTA: ${ipv.puntoVenta}"))
         sheet.addCell(Label(0, row++, "Fecha: ${ipv.fecha}"))
         row++
@@ -277,7 +319,6 @@ class DetalleHistorialTurnoFragment : Fragment() {
         // ============================
         // ENCABEZADOS DE TABLA
         // ============================
-
         val headers = listOf(
             "CÓDIGO", "NOMBRE", "U/M",
             "SI CANT", "SI IMP",
@@ -286,28 +327,28 @@ class DetalleHistorialTurnoFragment : Fragment() {
             "DEV CANT", "DEV IMP",
             "MER CANT", "SF CANT", "SF IMP"
         )
-
-        headers.forEachIndexed { col, title ->
-            sheet.addCell(Label(col, row, title, headerFormat))
-        }
+        headers.forEachIndexed { col, title -> sheet.addCell(Label(col, row, title, headerFormat)) }
         row++
 
         // ============================
         // FILAS DE PRODUCTOS
         // ============================
-
         ipv.productos.forEach { p ->
+            val ventasCant = p.ventas.sumOf { it.cant }
+            val ventasImp = p.ventas.sumOf { it.imp }
+            val precioVenta = p.ventas.maxOfOrNull { it.precio } ?: 0.0
+
             val values = listOf(
                 p.codigo,
-                p.nombre ?: "",
+                p.nombre,
                 p.unidad,
                 p.saldoInicial.cant,
                 p.saldoInicial.imp,
                 p.entradas.cant,
                 p.entradas.imp,
-                p.ventas.cant,
-                p.ventas.precio,
-                p.ventas.imp,
+                ventasCant,
+                precioVenta,
+                ventasImp,
                 p.devoluciones.cant,
                 p.devoluciones.imp,
                 p.mermas.cant,
@@ -317,15 +358,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
 
             values.forEachIndexed { col, v ->
                 when (v) {
-                    is Int, is Double, is Float, is Long -> sheet.addCell(
-                        Number(
-                            col,
-                            row,
-                            v.toString().toDouble(),
-                            moneyFormat
-                        )
-                    )
-
+                    is Int, is Double, is Float, is Long -> sheet.addCell(Number(col, row, v.toString().toDouble(), moneyFormat))
                     else -> sheet.addCell(Label(col, row, v.toString(), cellFormat))
                 }
             }
@@ -335,7 +368,6 @@ class DetalleHistorialTurnoFragment : Fragment() {
         // ============================
         // TOTALES
         // ============================
-
         val t = ipv.totales
         val totals = listOf(
             "TOTALES", "", "",
@@ -346,235 +378,133 @@ class DetalleHistorialTurnoFragment : Fragment() {
             "",
             "", t.saldoFinalImp
         )
-
         totals.forEachIndexed { col, v ->
-            if (v is Int || v is Double) {
-                sheet.addCell(Number(col, row, v.toString().toDouble(), totalFormat))
-            } else {
-                sheet.addCell(Label(col, row, v.toString(), totalFormat))
-            }
-        }
-
-        // ============================
-        // AUTOAJUSTE REAL AL CONTENIDO
-        // ============================
-
-        val maxColumnsIPV = headers.size   // 16 columnas
-        val maxWidthIPV = IntArray(maxColumnsIPV) { 0 }
-
-        // 1) Medir contenido más largo por columna
-        for (r in 0 until sheet.rows) {
-
-            val rowCells = sheet.getRow(r)   // Array<Cell>
-
-            for (c in 0 until maxColumnsIPV) {
-
-                // PROTECCIÓN ANTI-CRASH
-                if (c >= rowCells.size) continue
-
-                val cell = rowCells[c]
-                val text = cell.contents ?: ""
-
-                if (text.length > maxWidthIPV[c]) {
-                    maxWidthIPV[c] = text.length
-                }
-            }
-        }
-
-        // 2) Aplicar factor de escala y límite
-        for (c in 0 until maxColumnsIPV) {
-            val scaled = (maxWidthIPV[c] * 1.2).toInt()   // factor de escala
-            val limited = minOf(scaled, 40)               // límite máximo
-            sheet.setColumnView(c, limited)
-        }
-
-
-        // ============================
-        // HOJA 2: PAGOS
-        // ============================
-
-        if (!resumenPagos.isNullOrEmpty()) {
-            val sheetPagos = workbook.createSheet("Pagos", 1)
-            var r = 0
-
-            sheetPagos.addCell(Label(0, r++, "Desglose por tipo de pago (Ventas)"))
-
-            val headersPagos = listOf("TIPO PAGO", "PRODUCTO", "CANT", "PRECIO", "IMPORTE")
-            headersPagos.forEachIndexed { col, title ->
-                sheetPagos.addCell(Label(col, r, title, headerFormat))
-            }
-            r++
-
-            resumenPagos.forEach { pago ->
-                pago.detalles.forEach { d ->
-                    val values = listOf(
-                        pago.metodo_pago,
-                        d.productoNombre,
-                        d.cantidad,
-                        d.precio,
-                        d.importe
-                    )
-
-                    values.forEachIndexed { col, v ->
-                        when (v) {
-                            is Int, is Double -> sheetPagos.addCell(
-                                Number(
-                                    col,
-                                    r,
-                                    v.toString().toDouble(),
-                                    moneyFormat
-                                )
-                            )
-
-                            else -> sheetPagos.addCell(Label(col, r, v.toString(), cellFormat))
-                        }
-                    }
-                    r++
-                }
-
-                // Subtotal por tipo de pago
-                sheetPagos.addCell(Label(0, r, "Subtotal ${pago.metodo_pago}", subtotalPagoFormat))
-                sheetPagos.addCell(Number(4, r, pago.totalImporte, subtotalPagoFormat))
-                r++
-            }
-
-
-            val maxColumnsPagos = 5   // TIPO PAGO, PRODUCTO, CANT, PRECIO, IMPORTE
-            val maxWidthPagos = IntArray(maxColumnsPagos) { 0 }
-
-            // 1) Medir contenido más largo por columna
-            for (r in 0 until sheetPagos.rows) {
-
-                val rowCells = sheetPagos.getRow(r)   // <-- ESTO devuelve Array<Cell>
-
-                for (c in 0 until maxColumnsPagos) {
-
-                    // PROTECCIÓN ANTI-CRASH
-                    if (c >= rowCells.size) continue
-
-                    val cell = rowCells[c]
-                    val text = cell.contents ?: ""
-
-                    if (text.length > maxWidthPagos[c]) {
-                        maxWidthPagos[c] = text.length
-                    }
-                }
-            }
-
-            // 2) Aplicar factor de escala y límite
-            for (c in 0 until maxColumnsPagos) {
-                val scaled = (maxWidthPagos[c] * 1.2).toInt()
-                val limited = minOf(scaled, 40)
-                sheetPagos.setColumnView(c, limited)
-            }
-
+            if (v is Int || v is Double) sheet.addCell(Number(col, row, v.toString().toDouble(), totalFormat))
+            else sheet.addCell(Label(col, row, v.toString(), totalFormat))
         }
 
         // ============================
         // HOJAS POR CATEGORÍA
         // ============================
-
         val productosPorCategoria = ipv.productos.groupBy { it.categoria }
-
         productosPorCategoria.forEach { (categoria, listaProductos) ->
             val sheetCat = workbook.createSheet("Cat_${categoria}", workbook.numberOfSheets)
             var r = 0
-
-            // Encabezado
             sheetCat.addCell(Label(0, r++, "Categoría: $categoria"))
 
-            val headersCat = listOf(
-                "CÓDIGO", "NOMBRE", "U/M",
-                "SI CANT", "SI IMP",
-                "ENT CANT", "ENT IMP",
-                "VEN CANT", "PRECIO", "VEN IMP",
-                "DEV CANT", "DEV IMP",
-                "MER CANT", "SF CANT", "SF IMP"
-            )
-
-            headersCat.forEachIndexed { col, title ->
-                sheetCat.addCell(Label(col, r, title, headerFormat))
-            }
+            headers.forEachIndexed { col, title -> sheetCat.addCell(Label(col, r, title, headerFormat)) }
             r++
 
-            // Filas de productos de esa categoría
             listaProductos.forEach { p ->
+                val ventasCant = p.ventas.sumOf { it.cant }
+                val ventasImp = p.ventas.sumOf { it.imp }
+                val precioVenta = p.ventas.maxOfOrNull { it.precio } ?: 0.0
+
                 val values = listOf(
                     p.codigo,
-                    p.nombre ?: "",
+                    p.nombre,
                     p.unidad,
                     p.saldoInicial.cant,
                     p.saldoInicial.imp,
                     p.entradas.cant,
                     p.entradas.imp,
-                    p.ventas.cant,
-                    p.ventas.precio,
-                    p.ventas.imp,
+                    ventasCant,
+                    precioVenta,
+                    ventasImp,
                     p.devoluciones.cant,
                     p.devoluciones.imp,
                     p.mermas.cant,
                     p.saldoFinal.cant,
                     p.saldoFinal.imp
                 )
-
                 values.forEachIndexed { col, v ->
                     when (v) {
-                        is Int, is Double, is Float, is Long -> sheetCat.addCell(
-                            Number(col, r, v.toString().toDouble(), moneyFormat)
-                        )
-
+                        is Int, is Double, is Float, is Long -> sheetCat.addCell(Number(col, r, v.toString().toDouble(), moneyFormat))
                         else -> sheetCat.addCell(Label(col, r, v.toString(), cellFormat))
                     }
                 }
                 r++
             }
 
-            // Subtotal por categoría
             val totalImp = listaProductos.sumOf { it.saldoFinal.imp }
             sheetCat.addCell(Label(0, r, "Subtotal $categoria", subtotalPagoFormat))
             sheetCat.addCell(Number(14, r, totalImp, subtotalPagoFormat))
         }
 
+        // ============================
+        // HOJAS POR CATEGORÍA + TIPO DE PAGO
+        // ============================
+        val pagosPorCategoria = ipv.productos
+            .flatMap { p -> p.ventas.map { v -> Triple(p.categoria, p, v) } }
+            .groupBy { it.first to it.third.tipoPagoId }
+
+        pagosPorCategoria.forEach { (catPago, lista) ->
+            val (categoria, tipoPagoId) = catPago
+            val sheetCatPago = workbook.createSheet("Cat_${categoria}_Pago_${tipoPagoId}", workbook.numberOfSheets)
+            var r = 0
+
+            sheetCatPago.addCell(Label(0, r++, "Categoría: $categoria - TipoPago: $tipoPagoId"))
+
+            val headersPago = listOf("PRODUCTO", "CANT", "PRECIO", "IMPORTE")
+            headersPago.forEachIndexed { col, title -> sheetCatPago.addCell(Label(col, r, title, headerFormat)) }
+            r++
+
+            lista.forEach { (_, producto, venta) ->
+                val values = listOf(producto.codigo, venta.cant, venta.precio, venta.imp)
+                values.forEachIndexed { col, v ->
+                    when (v) {
+                        is Int, is Double, is Float, is Long -> sheetCatPago.addCell(Number(col, r, v.toString().toDouble(), moneyFormat))
+                        else -> sheetCatPago.addCell(Label(col, r, v.toString(), cellFormat))
+                    }
+                }
+                r++
+            }
+
+            val subtotal = lista.sumOf { it.third.imp }
+            sheetCatPago.addCell(Label(0, r, "Subtotal Cat $categoria Pago $tipoPagoId", subtotalPagoFormat))
+            sheetCatPago.addCell(Number(3, r, subtotal, subtotalPagoFormat))
+        }
 
         workbook.write()
         workbook.close()
-
         return file
     }
 
+
     private fun construirIPVDesdeTurno(): IPVDto {
         val turnoActual = viewModel.turno.value ?: return IPVDto(
-            "",
-            "",
-            emptyList(),
-            IPVTotalesDto(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+            puntoVenta = "",
+            fecha = "",
+            productos = emptyList(),
+            totales = IPVTotalesDto(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
         )
+
         val movimientos = viewModel.movimientosInventario.value ?: emptyList()
         val resumenOps = viewModel.resumenOperaciones.value ?: emptyList()
 
         // Obtener Punto de Venta y Operador desde Settings
         val prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
         val puntoVenta = prefs.getString("puntoVenta", "SIN PV") ?: "SIN PV"
-        val operador = prefs.getString("operadorInicial", "SIN OPERADOR") ?: "SIN OPERADOR"
+        prefs.getString("operadorInicial", "SIN OPERADOR") ?: "SIN OPERADOR"
 
         // Mapear productos a IPVProductoDto
         val productos = movimientos.map { saldo ->
 
+            val entradasOps = resumenOps.filter { it.tipoOperacion == 1 }
+                .flatMap { it.detalles }
+                .filter { it.productoSKU.trim().uppercase() == saldo.codigo.trim().uppercase() }
+
             val ventasOps = resumenOps.filter { it.tipoOperacion == 2 }
                 .flatMap { it.detalles }
-                .filter { it.productoSKU == saldo.codigo }
+                .filter { it.productoSKU.trim().uppercase() == saldo.codigo.trim().uppercase() }
 
             val devolOps = resumenOps.filter { it.tipoOperacion == 3 }
                 .flatMap { it.detalles }
-                .filter { it.productoSKU == saldo.codigo }
-
-            val entradasOps = resumenOps.filter { it.tipoOperacion == 1 }
-                .flatMap { it.detalles }
-                .filter { it.productoSKU == saldo.codigo }
+                .filter { it.productoSKU.trim().uppercase() == saldo.codigo.trim().uppercase() }
 
             val mermasOps = resumenOps.filter { it.tipoOperacion == 4 }
                 .flatMap { it.detalles }
-                .filter { it.productoSKU == saldo.codigo }
+                .filter { it.productoSKU.trim().uppercase() == saldo.codigo.trim().uppercase() }
 
             val unidad = MapperUtil.obtenerNombreUnidad(
                 saldo.unidad,
@@ -585,6 +515,16 @@ class DetalleHistorialTurnoFragment : Fragment() {
                 saldo.categoria,
                 viewModel.categoriasLocal.value
             )
+
+            // 🔑 Agrupar ventas por tipoPagoId y construir lista
+            val ventasList = ventasOps.groupBy { it.tipoPagoId }.map { (tipoPagoId, ops) ->
+                VentaDto(
+                    cant = ops.sumOf { it.cantidad },
+                    precio = saldo.precio,
+                    imp = ops.sumOf { it.importe },
+                    tipoPagoId = tipoPagoId
+                )
+            }
 
             IPVProductoDto(
                 idExterno = saldo.productoId,
@@ -597,12 +537,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
                     entradasOps.sumOf { it.cantidad },
                     entradasOps.sumOf { it.importe }
                 ),
-                ventas = VentaDto(
-                    cant = ventasOps.sumOf { it.cantidad },
-                    precio = saldo.precio,
-                    imp = ventasOps.sumOf { it.importe },
-                    tipoPagoId = null,
-                ),
+                ventas = ventasList, // ✅ ahora lista
                 devoluciones = MovimientoDto(
                     devolOps.sumOf { it.cantidad },
                     devolOps.sumOf { it.importe }
@@ -633,7 +568,8 @@ class DetalleHistorialTurnoFragment : Fragment() {
         )
     }
 
-    private fun generarIPVJson(): IPVJsonDto {
+
+    private fun generarIPVJson(categoriaId: Int? = null): IPVJsonDto {
         val turnoActual = viewModel.turno.value ?: return IPVJsonDto(
             puntoVenta = 0,
             fecha = "",
@@ -641,7 +577,10 @@ class DetalleHistorialTurnoFragment : Fragment() {
             totales = IPVTotalesDto(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
         )
 
-        val movimientos = viewModel.movimientosInventario.value ?: emptyList()
+        val movimientos = viewModel.movimientosInventario.value
+            ?.filter { categoriaId == null || it.categoria == categoriaId }
+            ?: emptyList()
+
         val resumenOps = viewModel.resumenOperaciones.value ?: emptyList()
 
         val prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -651,27 +590,30 @@ class DetalleHistorialTurnoFragment : Fragment() {
 
             val entradasOps = resumenOps.filter { it.tipoOperacion == 1 }
                 .flatMap { it.detalles }
-                .filter { it.productoSKU == saldo.codigo }
+                .filter { it.productoSKU.trim().uppercase() == saldo.codigo.trim().uppercase() }
 
             val ventasOps = resumenOps.filter { it.tipoOperacion == 2 }
                 .flatMap { it.detalles }
-                .filter { it.productoSKU == saldo.codigo }
+                .filter { it.productoSKU.trim().uppercase() == saldo.codigo.trim().uppercase() }
 
             val devolOps = resumenOps.filter { it.tipoOperacion == 3 }
                 .flatMap { it.detalles }
-                .filter { it.productoSKU == saldo.codigo }
+                .filter { it.productoSKU.trim().uppercase() == saldo.codigo.trim().uppercase() }
 
             val mermasOps = resumenOps.filter { it.tipoOperacion == 4 }
                 .flatMap { it.detalles }
-                .filter { it.productoSKU == saldo.codigo }
+                .filter { it.productoSKU.trim().uppercase() == saldo.codigo.trim().uppercase() }
 
-            // 🔑 Agrupar ventas por tipoPagoId
+            // 🔎 Log de depuración
+            Log.d("IPVJson", "Producto: ${saldo.codigo} | Entradas: ${entradasOps.size}, Ventas: ${ventasOps.size}, Devoluciones: ${devolOps.size}, Mermas: ${mermasOps.size}")
+
+            // Agrupar ventas por tipoPagoId
             val ventasList = ventasOps.groupBy { it.tipoPagoId }.map { (tipoPagoId, ops) ->
                 VentaDto(
                     cant = ops.sumOf { it.cantidad },
                     precio = saldo.precio,
                     imp = ops.sumOf { it.importe },
-                    tipoPagoId = tipoPagoId ?: 1 // fallback a efectivo si viene null
+                    tipoPagoId = tipoPagoId ?: 1
                 )
             }
 
@@ -685,7 +627,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
                     entradasOps.sumOf { it.cantidad },
                     entradasOps.sumOf { it.importe }
                 ),
-                ventas = ventasList, // 🔑 lista de ventas por tipoPagoId
+                ventas = ventasList,
                 devoluciones = MovimientoDto(
                     devolOps.sumOf { it.cantidad },
                     devolOps.sumOf { it.importe }
@@ -714,6 +656,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
             totales = totales
         )
     }
+
 
     override fun onDestroyView() {
         super.onDestroyView()

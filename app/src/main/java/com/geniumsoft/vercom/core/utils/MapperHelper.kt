@@ -18,4 +18,20 @@ object MapperUtil {
             ?.nombre ?: "SIN CATEGORÍA"
     }
 
+    /**
+     * Obtiene el id remoto de la categoría por nombre
+     */
+    fun obtenerCategoriaId(nombre: String?, categorias: List<Categoria>?): Int? {
+        if (nombre.isNullOrBlank() || categorias.isNullOrEmpty()) return null
+        return categorias.firstOrNull { it.nombre.equals(nombre, ignoreCase = true) }?.idremote
+    }
+
+    /**
+     * Obtiene el id externo de la unidad por nombre
+     */
+    fun obtenerUnidadId(nombre: String?, unidades: List<Unidad>?): Int? {
+        if (nombre.isNullOrBlank() || unidades.isNullOrEmpty()) return null
+        return unidades.firstOrNull { it.nombre.equals(nombre, ignoreCase = true) }?.idExterno
+    }
+
 }

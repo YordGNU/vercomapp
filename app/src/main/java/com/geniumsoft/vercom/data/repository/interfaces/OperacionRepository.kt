@@ -61,6 +61,7 @@ class OperacionRepository @Inject constructor(
     }
 
 
+
     suspend fun obtenerOperacionesPorTurno(turnoId: Int): List<OperacionConDetalles> {
         val turno = turnoDao.obtenerTurnoPorId(turnoId) ?: return emptyList()
         val inicio = turno.saldoInicialFecha.time
@@ -203,25 +204,41 @@ class OperacionRepository @Inject constructor(
 
 
     suspend fun actualizarStock(detalles: List<OperacionDetalle>, tipoOperacionId: Int?): Boolean {
-        for (detalle in detalles) {
-            val producto = obtenerProductoPorId(detalle.productoId) ?: return false
+        // 🔹 Agrupar detalles por productoId
+        val detallesAgrupados = detalles.groupBy { it.productoId }
 
-            when (tipoOperacionId) {
-                1 -> { // Entrada
-                    val nuevoStock = producto.stock + detalle.cantidad
-                    productoDao.actualizarProductoStock(producto.idLocal, nuevoStock)
-                }
-                2, 3, 4 -> { // Venta, Devolución, Merma
-                    val nuevoStock = producto.stock - detalle.cantidad
-                    if (nuevoStock < 0) {
-                        return false // 🔹 Stock insuficiente
-                    }
-                   productoDao.actualizarProductoStock(producto.idLocal, nuevoStock)
-                }
+        // 🔹 Obtener productos desde BD
+        val productos = detallesAgrupados.keys.mapNotNull { obtenerProductoPorId(it) }
+        if (productos.size != detallesAgrupados.size) return false
+
+        // 🔹 Validar primero
+        for (producto in productos) {
+            val cantidadTotal = detallesAgrupados[producto.idLocal]?.sumOf { it.cantidad } ?: 0.0
+            val nuevoStock = when (tipoOperacionId) {
+                1 -> producto.stock + cantidadTotal
+                2, 3, 4 -> producto.stock - cantidadTotal
+                else -> producto.stock
             }
+            if (nuevoStock < 0) return false
         }
+
+        // 🔹 Construir lista de productos actualizados
+        val productosActualizados = productos.map { producto ->
+            val cantidadTotal = detallesAgrupados[producto.idLocal]?.sumOf { it.cantidad } ?: 0.0
+            val nuevoStock = when (tipoOperacionId) {
+                1 -> producto.stock + cantidadTotal
+                2, 3, 4 -> producto.stock - cantidadTotal
+                else -> producto.stock
+            }
+            producto.copy(stock = nuevoStock)
+        }
+
+        // 🔹 Actualizar en lote de forma atómica
+        productoDao.actualizarStock(productosActualizados)
+
         return true
     }
+
 
     suspend fun obtenerProductoPorId(productoId: Int): Producto? {
         return productoDao.obtenerProductoPorId(productoId)

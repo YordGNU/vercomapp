@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.data.local.entities.Categoria
+import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.Turno
 import com.geniumsoft.vercom.data.local.entities.Unidad
 import com.geniumsoft.vercom.data.remote.dto.IPVDto
@@ -45,9 +46,14 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
     private val _resumen_mpago = MutableLiveData<List<ResumenPago>>()
     val resumen_metodopago: LiveData<List<ResumenPago>> get() = _resumen_mpago
 
-    val categoriasLocal: StateFlow<List<Categoria>> =
-        repoCategoria.obtenerCategoriasFlow()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    private val _saldoInicial = MutableLiveData<Double>()
+    val saldoInicial: LiveData<Double> = _saldoInicial
+
+    private val _saldoFinal = MutableLiveData<Double>()
+    val saldoFinal: LiveData<Double> = _saldoFinal
+
+    val categoriasLocal: LiveData<List<Categoria>>
+        get() = repoCategoria.obtenerCategoriasLive()
 
     val unidadesLocal: StateFlow<List<Unidad>> =
         repoUnidad.obtenerUnidadesFlow()
@@ -66,32 +72,27 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
         _jsonExport.value = json
     }
 
-    fun cargarDetallesDeCierre(turnoId: Int) {
+    fun cargarDetallesDeCierre(turnoId: Int, categoriaId: Int? = null) {
         viewModelScope.launch(Dispatchers.IO) {
             val turno = repoTurno.obtenerTurnoPorId(turnoId) ?: return@launch
-
-            // 🔹 Actualizar LiveData en el hilo principal
-            withContext(Dispatchers.Main) {
-                _turno.value = turno
-            }
-
             val operaciones = repoOperacion.obtenerOperacionesDelTurno(
                 inicio = turno.saldoInicialFecha.time,
                 fin = turno.saldoFinalFecha?.time ?: System.currentTimeMillis()
             )
+            val (saldoInicialCalc, saldoFinalCalc) = generarSaldoTurno(turno.id, categoriaId)
 
-            // 🔹 Resumen por categoría (agrupando por producto + método de pago)
+            // 🔹 Resumen por operación filtrado por categoría
             val resumenPorCategoria = operaciones.groupBy { it.operacion.tipoOperacionId }
                 .map { (tipo, lista) ->
                     val detalles = lista.flatMap { it.detalles }
-                        .groupBy { Pair(it.productoSKU, it.metodoPago) } // 🔑 agrupación doble
+                        .filter { categoriaId == null || it.categoriaProducto == categoriaId }
+                        .groupBy { Pair(it.productoSKU, it.metodoPago) }
                         .map { (key, items) ->
                             val (sku, metodoPagoId) = key
-
                             val metodo = when (metodoPagoId) {
                                 true -> 2   // transferencia
                                 false -> 1  // efectivo
-                                null -> null // no aplica (no es venta)
+                                null -> null
                             }
                             DetalleProductoResumen(
                                 productoNombre = items[0].nombreProducto,
@@ -99,7 +100,7 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
                                 cantidad = items.sumOf { it.cantidad },
                                 precio = items[0].precioUnitario,
                                 importe = items.sumOf { it.importe },
-                                tipoPagoId = metodo // fallback a efectivo
+                                tipoPagoId = metodo
                             )
                         }
                     ResumenOperacion(
@@ -110,34 +111,40 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
                     )
                 }
 
+            // 🔹 Movimientos de inventario filtrados por categoría
             val saldosProductos = repoSaldoProducto.obtenerSaldosPorTurno(turno.id)
-            val movimientosInventario = saldosProductos.map { saldo ->
+            val movimientosInventario = saldosProductos.mapNotNull { saldo ->
                 val producto = repoSaldoProducto.obtenerProductoPorId(saldo.productoId)
-                SaldoProductoUI(
-                    productoId = producto?.idExterno ?: saldo.productoId,
-                    nombre = producto?.nombre ?: "",
-                    codigo = producto?.codigo ?: "",
-                    unidad = producto?.unidad ?: 0,
-                    categoria = producto?.categoria ?: 0,
-                    precio = producto?.precio ?: 0.0,
-                    cantidadInicial = saldo.cantidadInicial,
-                    cantidadFinal = saldo.cantidadFinal,
-                    saldoInicial = saldo.saldoInicial,
-                    saldoFinal = saldo.saldoFinal,
-                )
+                producto?.let {
+                    if (categoriaId == null || it.categoria == categoriaId) {
+                        SaldoProductoUI(
+                            productoId = it.idExterno ?: 0,
+                            nombre = it.nombre,
+                            codigo = it.codigo,
+                            unidad = it.unidad,
+                            categoria = it.categoria,
+                            precio = it.precio,
+                            cantidadInicial = saldo.cantidadInicial,
+                            cantidadFinal = saldo.cantidadFinal,
+                            saldoInicial = saldo.saldoInicial,
+                            saldoFinal = saldo.saldoFinal
+                        )
+                    } else null
+                }
             }
 
-            // 🔹 Resumen por método de pago
+            // 🔹 Resumen por método de pago filtrado por categoría
             val data = operaciones
-                .filter { it.operacion.tipoOperacionId == 2 } // solo ventas
+                .filter { it.operacion.tipoOperacionId == 2 }
                 .flatMap { it.detalles }
+                .filter { categoriaId == null || it.categoriaProducto == categoriaId }
 
             val resumenPorPago = data.groupBy { it.metodoPago }
                 .map { (tipoPagoId, detalles) ->
                     val metodo = when (tipoPagoId) {
-                        true -> 2   // transferencia
-                        false -> 1  // efectivo
-                        null -> null // no aplica (no es venta)
+                        true -> 2
+                        false -> 1
+                        null -> null
                     }
                     val totalCantidad = detalles.sumOf { it.cantidad }
                     val totalImporte = detalles.sumOf { it.importe }
@@ -153,26 +160,47 @@ class DetalleHistorialTurnoViewModel @Inject constructor(
                             )
                         }
 
-                    val NameMetodo = when (metodo) {
-                        2 -> "Transferencia"   // transferencia
-                        1 -> "Efectivo"  // efectivo
-                        else -> {" - "}
+                    val nameMetodo = when (metodo) {
+                        2 -> "Transferencia"
+                        1 -> "Efectivo"
+                        else -> " - "
                     }
 
                     ResumenPago(
-                        metodo_pago = NameMetodo,
+                        metodo_pago = nameMetodo,
                         totalCantidad = totalCantidad,
                         totalImporte = totalImporte,
                         detalles = detallesResumen
                     )
                 }
 
-            // 🔹 Actualizar LiveData en el hilo principal
             withContext(Dispatchers.Main) {
+                _turno.value = turno
                 _resumenOperaciones.value = resumenPorCategoria
                 _movimientosInventario.value = movimientosInventario
                 _resumen_mpago.value = resumenPorPago
+                _saldoInicial.value = saldoInicialCalc
+                _saldoFinal.value = saldoFinalCalc
             }
         }
     }
+
+    private suspend fun generarSaldoTurno(
+        turnoId: Int,
+        categoriaId: Int? = null
+    ): Pair<Double, Double> {
+        val saldosProductos = repoSaldoProducto.obtenerSaldosPorTurno(turnoId)
+
+        val productosFiltrados = saldosProductos.filter { saldo ->
+            val producto = repoSaldoProducto.obtenerProductoPorId(saldo.productoId)
+            categoriaId == null || producto?.categoria == categoriaId
+        }
+
+        val saldoInicial = productosFiltrados.sumOf { it.saldoInicial }
+        val saldoFinal = productosFiltrados.sumOf { it.saldoFinal }
+
+        return saldoInicial to saldoFinal
+    }
+
+
 }

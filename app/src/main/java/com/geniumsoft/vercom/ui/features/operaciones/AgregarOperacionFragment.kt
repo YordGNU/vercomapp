@@ -51,7 +51,15 @@ import com.geniumsoft.vercom.databinding.ItemProductoOperacionBinding
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import com.geniumsoft.vercom.ui.features.scanner.ScannerSharedViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalDateTime.now
 import java.time.LocalDateTime.of
@@ -61,14 +69,13 @@ import java.util.Calendar
 
 
 @AndroidEntryPoint
-class AgregarOperacionFragment() : Fragment() {
+class AgregarOperacionFragment : Fragment() {
 
     private var _binding: FragmentAgregarOperacionBinding? = null
+    private val binding get() = _binding!!
+
     private var tipoOperacion: Int? = null
     private var fechaOperacion: String? = null
-
-    private val binding get() = _binding!!
-    private var productoSeleccionado: Producto? = null
 
     private val viewmodel: OperacionViewModel by activityViewModels()
     private val sharedViewModel: ScannerSharedViewModel by activityViewModels()
@@ -96,13 +103,13 @@ class AgregarOperacionFragment() : Fragment() {
         viewmodel.setTipoOperacion(tipoOperacion?:2)
     }
 
+
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
+        inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentAgregarOperacionBinding.inflate(inflater, container, false)
-        return _binding!!.root
+        return binding.root
     }
 
 
@@ -113,6 +120,7 @@ class AgregarOperacionFragment() : Fragment() {
         configurarRecyclerView()
         configurarBotones()
         configurarSelectorTipoOperacion()
+        observarTipoOperacion()
         configurarFecha()
         configurarSwipe()
         configurarBuscador()
@@ -167,7 +175,6 @@ class AgregarOperacionFragment() : Fragment() {
             setHasFixedSize(false) // 🔑 permite recalcular altura dinámicamente
             isNestedScrollingEnabled = false // 🔑 integra el scroll con el NestedScrollView
         }
-
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewmodel.productos.observe(viewLifecycleOwner) { lista ->
@@ -175,51 +182,60 @@ class AgregarOperacionFragment() : Fragment() {
                 }
             }
         }
-
         // Observer para actualizar resumen
         viewmodel.resumen.observe(viewLifecycleOwner) { r ->
             binding.textTotalProductos.text = r.totalProductos.toString()
             binding.textTotal.text = "$${String.format("%.2f", r.subtotal)}"
             binding.listCount.text = "ITEM ACTUALES (${r.item})"
         }
-
         // Ocultar/mostrar footer sin relayout pesado
         viewmodel.enEdicionCantidad.observe(viewLifecycleOwner) { enEdicion ->
             if (enEdicion) ocultarFooter() else mostrarFooter()
         }
     }
 
+    @OptIn(FlowPreview::class)
     private fun configurarBuscador() {
         val adapterDropdown = ArrayAdapter<Producto>(
             requireContext(),
             R.layout.simple_producto_list,
             mutableListOf()
         )
-
         binding.autoBuscarProducto.setAdapter(adapterDropdown)
 
         binding.autoBuscarProducto.setOnItemClickListener { _, _, position, _ ->
-            productoSeleccionado = adapterDropdown.getItem(position)
+            val productoSeleccionado = adapterDropdown.getItem(position)
             binding.autoBuscarProducto.setText(productoSeleccionado.toString(), false)
+            viewmodel.setProductoSeleccionado(productoSeleccionado)
         }
 
-        binding.autoBuscarProducto.addTextChangedListener { texto ->
-            val query = texto?.toString()?.trim().orEmpty()
-            lifecycleScope.launch {
-                viewmodel.buscarProducto(query).collect { productos ->
-                    adapterDropdown.clear()
-                    adapterDropdown.addAll(productos)
-                    adapterDropdown.notifyDataSetChanged()
+        viewLifecycleOwner.lifecycleScope.launch {
+            callbackFlow<String> {
+                val watcher = binding.autoBuscarProducto.addTextChangedListener { texto ->
+                    trySend(texto?.toString()?.trim().orEmpty())
+                }
+                awaitClose { binding.autoBuscarProducto.removeTextChangedListener(watcher) }
+            }
+                .debounce(300) // 🔹 aquí sí tiene sentido
+                .distinctUntilChanged()
+                .collectLatest { query ->
+                    viewmodel.buscarProducto(query).collectLatest { productos ->
+                        adapterDropdown.clear()
+                        adapterDropdown.addAll(productos)
+                        adapterDropdown.notifyDataSetChanged()
 
-                    if (productos.isNotEmpty()) {
-                        binding.autoBuscarProducto.post {
-                            binding.autoBuscarProducto.showDropDown()
+                        if (productos.isNotEmpty()) {
+                            binding.autoBuscarProducto.post {
+                                binding.autoBuscarProducto.showDropDown()
+                            }
                         }
                     }
                 }
-            }
         }
     }
+
+
+
 
     private fun configurarBotones() {
         binding.btnCancelar.setOnClickListener {
@@ -229,7 +245,7 @@ class AgregarOperacionFragment() : Fragment() {
 
         // 馃敼 Bot贸n para agregar producto
         binding.btnAgregarProducto.setOnClickListener {
-            val producto = productoSeleccionado
+            val producto = viewmodel.productoSeleccionado.value
             val cantidadTexto = binding.editCantidad.text?.toString()?.trim()
             val cantidad = cantidadTexto?.toDoubleOrNull()
 
@@ -256,12 +272,12 @@ class AgregarOperacionFragment() : Fragment() {
             // 🔹 Limpiar campos
             binding.autoBuscarProducto.setText("")
             binding.editCantidad.setText("")
-            productoSeleccionado = null
+            viewmodel.setProductoSeleccionado(null)
         }
 
         binding.btnGuardarOperacion.setOnClickListener {
             val fechaTexto = binding.editFecha.text?.toString()?.trim()
-            val tipoOperacionId = obtenerTipoOperacionSeleccionado() // 1=Entrada, 2=Venta, etc.
+            val tipoOperacionId = viewmodel.tipoOperacionId.value // 1=Entrada, 2=Venta, etc.
             val detalles = viewmodel.productos.value ?: emptyList() // 馃敼 usar ViewModel
 
             // Validaciones
@@ -298,12 +314,14 @@ class AgregarOperacionFragment() : Fragment() {
                 pendienteSync = true
             )
 
-            lifecycleScope.launch {
-                // 馃敼 Insertar operaci贸n en BD con detalles
+            lifecycleScope.launch(Dispatchers.IO) {
                 viewmodel.insertarOperacion(operacion, detalles)
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(requireContext(), "Operación guardada correctamente", Toast.LENGTH_SHORT).show()
+                    productoAdapter.submitList(emptyList())
+                }
             }
         }
-
     }
 
     val items = listOf(
@@ -314,15 +332,14 @@ class AgregarOperacionFragment() : Fragment() {
     )
 
     private fun configurarSelectorTipoOperacion() {
-
         val adapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_dropdown_item_1line,
-            items.map { it.nombre }   // solo nombres
+            items.map { it.nombre }
         )
         binding.editTipoOperacion.setAdapter(adapter)
 
-        // Seleccionar autom谩ticamente la opci贸n recibida
+        // Seleccionar automáticamente la opción recibida
         tipoOperacion?.let {
             val index = items.indexOfFirst { item -> item.id == it }
             if (index >= 0) {
@@ -331,27 +348,11 @@ class AgregarOperacionFragment() : Fragment() {
             }
         }
 
-        // Listener para capturar selecci贸n
-        binding.editTipoOperacion.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(
-                    parent: AdapterView<*>,
-                    view: View?,
-                    position: Int,
-                    id: Long
-                ) {
-                    val tipoOperacionId = when (position) {
-                        0 -> 1 // Entrada
-                        1 -> 2 // Venta
-                        2 -> 3 // Devoluci贸n
-                        3 -> 4 // Merma
-                        else -> 1
-                    }
-                    viewmodel.setTipoOperacion(tipoOperacionId)
-                }
-
-                override fun onNothingSelected(parent: AdapterView<*>) {}
-            }
+        // Listener correcto para AutoCompleteTextView
+        binding.editTipoOperacion.setOnItemClickListener { _, _, position, _ ->
+            val tipoOperacionId = items[position].id
+            viewmodel.setTipoOperacion(tipoOperacionId)
+        }
     }
 
     private fun obtenerTipoOperacionSeleccionado(): Int? {
@@ -360,6 +361,16 @@ class AgregarOperacionFragment() : Fragment() {
         }
         return if (posicion >= 0) items[posicion].id else null
     }
+
+
+    private fun observarTipoOperacion() {
+        viewmodel.tipoOperacionId.observe(viewLifecycleOwner) { tipo ->
+            // 🔹 Repintar lista para que los switches se habiliten/deshabiliten
+            productoAdapter.submitList(viewmodel.productos.value?.toList())
+        }
+
+    }
+
 
     private fun configurarSwipe() {
         val itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
@@ -554,22 +565,21 @@ class AgregarOperacionFragment() : Fragment() {
                 // Botón +
                 binding.btnMas.setOnClickListener {
                     val detalle = getItem(bindingAdapterPosition)
-                    viewModel.incrementarCantidad(detalle.productoId, detalle.metodoPago)
+                    val nuevaCantidad = detalle.cantidad + 1
+                    viewModel.actualizarCantidad(detalle.productoId, detalle.metodoPago, nuevaCantidad)
                 }
                 // Botón -
                 binding.btnMenos.setOnClickListener {
                     val detalle = getItem(bindingAdapterPosition)
-                    viewModel.decrementarCantidad(detalle.productoId, detalle.metodoPago)
+                    val nuevaCantidad = (detalle.cantidad - 1).coerceAtLeast(1.0)
+                    viewModel.actualizarCantidad(detalle.productoId, detalle.metodoPago, nuevaCantidad)
                 }
                 // Listener de foco
                 binding.txtCantidad.setOnFocusChangeListener { _, hasFocus ->
                     val detalle = getItem(bindingAdapterPosition)
-                    if (hasFocus) {
-                        viewModel.onEditarCantidadStart(detalle.productoId)
-                    } else {
+                    if (!hasFocus) {
                         val cantidad = binding.txtCantidad.text.toString().toDoubleOrNull() ?: 1.0
                         viewModel.actualizarCantidad(detalle.productoId, detalle.metodoPago, cantidad)
-                        viewModel.onEditarCantidadEnd(detalle.productoId)
                     }
                 }
                 // Listener IME
@@ -584,7 +594,6 @@ class AgregarOperacionFragment() : Fragment() {
                         true
                     } else false
                 }
-
             }
 
             @SuppressLint("SetTextI18n")
@@ -598,13 +607,17 @@ class AgregarOperacionFragment() : Fragment() {
                 // 🔹 Resetear listener para evitar bucles
                 binding.swTransfer.setOnCheckedChangeListener(null)
 
-                // 🔹 Pintar estado desde el modelo
+                // 🔹 Estado visual
                 binding.swTransfer.isChecked = detalle.metodoPago == true
-                binding.swTransfer.isEnabled = viewModel.tipoOperacionId.value == 2
 
-                // 🔹 Listener para actualizar método de pago
-                binding.swTransfer.setOnClickListener {
-                    viewModel.actualizarMetodoPago(detalle.productoId, binding.swTransfer.isChecked)
+                // 🔹 Habilitar solo si tipoOperacionId == 2 (Venta)
+                val esVenta = viewModel.tipoOperacionId.value == 2
+                binding.swTransfer.isEnabled = esVenta
+
+                if (esVenta) {
+                    binding.swTransfer.setOnCheckedChangeListener { _, isChecked ->
+                        viewModel.actualizarMetodoPago(detalle.productoId, isChecked)
+                    }
                 }
 
                 Glide.with(itemView.context)
@@ -629,14 +642,14 @@ class AgregarOperacionFragment() : Fragment() {
 
     class DiffPOperacionCallback : DiffUtil.ItemCallback<OperacionDetalle>() {
         override fun areItemsTheSame(oldItem: OperacionDetalle, newItem: OperacionDetalle): Boolean {
-            // 🔹 Identidad lógica: productoId + metodoPago
             return oldItem.productoId == newItem.productoId &&
                     oldItem.metodoPago == newItem.metodoPago
         }
 
         override fun areContentsTheSame(oldItem: OperacionDetalle, newItem: OperacionDetalle): Boolean {
             return oldItem.cantidad == newItem.cantidad &&
-                    oldItem.importe == newItem.importe
+                    oldItem.importe == newItem.importe &&
+                    oldItem.metodoPago == newItem.metodoPago
         }
 
         override fun getChangePayload(oldItem: OperacionDetalle, newItem: OperacionDetalle): Any? {
@@ -650,5 +663,6 @@ class AgregarOperacionFragment() : Fragment() {
             return if (diff.isEmpty) null else diff
         }
     }
+
 }
 

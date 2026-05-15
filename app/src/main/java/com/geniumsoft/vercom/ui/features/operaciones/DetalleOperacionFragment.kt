@@ -15,7 +15,9 @@ import androidx.core.view.children
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -31,6 +33,12 @@ import com.geniumsoft.vercom.databinding.ItemDetalleOperacionBinding
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import com.google.android.material.button.MaterialButton
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -41,7 +49,6 @@ class DetalleOperacionFragment : Fragment() {
 
     private val viewModel: OperacionViewModel by viewModels()
     private lateinit var adapter: DetalleOperacionAdapter
-    private var productoSeleccionado: Producto? = null
 
     object Notification {
 
@@ -99,6 +106,8 @@ class DetalleOperacionFragment : Fragment() {
         return binding.root
     }
 
+
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -112,11 +121,11 @@ class DetalleOperacionFragment : Fragment() {
         configurarBuscador()
         configurarBotones()
 
-        binding.btnSync.setOnClickListener {
+       /* binding.btnSync.setOnClickListener {
             if (operacionId != -1) {
               // viewModel.sincronizarOperacion(operacionId)
             }
-        }
+        }*/
 
         binding.btnDelete.setOnClickListener {
             if (operacionId != -1) {
@@ -175,42 +184,50 @@ class DetalleOperacionFragment : Fragment() {
         }
     }
 
+    @OptIn(FlowPreview::class)
     private fun configurarBuscador() {
         val adapterDropdown = ArrayAdapter<Producto>(
             requireContext(),
             R.layout.simple_producto_list,
             mutableListOf()
         )
-
         binding.autoBuscarProducto.setAdapter(adapterDropdown)
 
         binding.autoBuscarProducto.setOnItemClickListener { _, _, position, _ ->
-            productoSeleccionado = adapterDropdown.getItem(position)
+            val productoSeleccionado = adapterDropdown.getItem(position)
             binding.autoBuscarProducto.setText(productoSeleccionado.toString(), false)
+            viewModel.setProductoSeleccionado(productoSeleccionado)
         }
 
+        viewLifecycleOwner.lifecycleScope.launch {
+            callbackFlow<String> {
+                val watcher = binding.autoBuscarProducto.addTextChangedListener { texto ->
+                    trySend(texto?.toString()?.trim().orEmpty())
+                }
+                awaitClose { binding.autoBuscarProducto.removeTextChangedListener(watcher) }
+            }
+                .debounce(300) // 🔹 aquí sí tiene sentido
+                .distinctUntilChanged()
+                .collectLatest { query ->
+                    viewModel.buscarProducto(query).collectLatest { productos ->
+                        adapterDropdown.clear()
+                        adapterDropdown.addAll(productos)
+                        adapterDropdown.notifyDataSetChanged()
 
-        binding.autoBuscarProducto.addTextChangedListener { texto ->
-            val query = texto?.toString()?.trim().orEmpty()
-            lifecycleScope.launch {
-                viewModel.buscarProducto(query).collect { productos ->
-                    adapterDropdown.clear()
-                    adapterDropdown.addAll(productos)
-                    adapterDropdown.notifyDataSetChanged()
-
-                    if (productos.isNotEmpty()) {
-                        binding.autoBuscarProducto.post {
-                            binding.autoBuscarProducto.showDropDown()
+                        if (productos.isNotEmpty()) {
+                            binding.autoBuscarProducto.post {
+                                binding.autoBuscarProducto.showDropDown()
+                            }
                         }
                     }
                 }
-            }
         }
     }
 
+
     private fun configurarBotones(){
         binding.btnAgregarProducto.setOnClickListener {
-            val producto = productoSeleccionado
+            val producto = viewModel.productoSeleccionado.value
             val cantidadTexto = binding.editCantidad.text?.toString()?.trim()
             val cantidad = cantidadTexto?.toDoubleOrNull()
 
@@ -237,10 +254,9 @@ class DetalleOperacionFragment : Fragment() {
             // 🔹 Limpiar campos
             binding.autoBuscarProducto.setText("")
             binding.editCantidad.setText("")
-            productoSeleccionado = null
+            viewModel.setProductoSeleccionado(null)
         }
     }
-
 
     private fun configurarNotificaciones() {
         viewModel.notificationManager.notificacion.observe(viewLifecycleOwner) { notif ->

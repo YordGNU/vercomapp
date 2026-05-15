@@ -20,6 +20,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.map
 import androidx.navigation.fragment.findNavController
 import com.geniumsoft.vercom.R
+import com.geniumsoft.vercom.core.utils.MapperUtil
 import com.geniumsoft.vercom.core.utils.NotificacionHelper
 import com.geniumsoft.vercom.core.utils.PreferencesHelper
 import com.geniumsoft.vercom.core.utils.Utils
@@ -142,10 +143,9 @@ class AgregarProductoFragment : Fragment() {
         // Listener de selección
         binding.etCategoria.setOnItemClickListener { parent, _, position, _ ->
             val categoriaSeleccionada = items[position]
-            val categoriaId = categoriaSeleccionada.idremote?: categoriaSeleccionada.id
-
+            categoriaSeleccionada.idremote?: categoriaSeleccionada.id
             // Guardar el id en el ViewModel o variable temporal
-            viewModel.setCategoriaSeleccionada(categoriaId, categoriaSeleccionada.nombre)
+            viewModel.setCategoriaSeleccionada( categoriaSeleccionada.id,categoriaSeleccionada.idremote, categoriaSeleccionada.nombre)
         }
 
         // Observamos notificaciones
@@ -180,10 +180,9 @@ class AgregarProductoFragment : Fragment() {
         // Listener de selección
         binding.etUnidad.setOnItemClickListener { parent, _, position, _ ->
             val UnidadSeleccionada = items[position]
-            val UnidadId = UnidadSeleccionada.idExterno?: UnidadSeleccionada.idLocal
-
+            UnidadSeleccionada.idExterno ?: UnidadSeleccionada.idLocal
             // Guardar el id en el ViewModel o variable temporal
-            viewModel.setUnidadSeleccionada(UnidadId, UnidadSeleccionada.nombre)
+            viewModel.setUnidadSeleccionada(UnidadSeleccionada.idLocal, UnidadSeleccionada.idExterno, UnidadSeleccionada.nombre)
         }
 
         // Observamos notificaciones
@@ -202,16 +201,14 @@ class AgregarProductoFragment : Fragment() {
     }
 
     private fun guardarProducto() {
-        val categoria = binding.etCategoria.text.toString().trim()
-        val unidad = binding.etUnidad.text.toString().trim()
         val nombre = binding.etNombre.text.toString().trim()
         val codigo = binding.etCodigo.text.toString().trim()
-        val precio = binding.etPrecio.text.toString().toDoubleOrNull() ?: 0.0
-        val costo = binding.etCosto.text.toString().toDoubleOrNull() ?: 0.0
-        val stock = binding.etStock.text.toString().toDoubleOrNull() ?: 0.0
+        val precio = binding.etPrecio.text.toString().toDoubleOrNull()
+        val costo = binding.etCosto.text.toString().toDoubleOrNull()
+        val stock = binding.etStock.text.toString().toDoubleOrNull()
 
-
-        if (nombre.isEmpty() || codigo.isEmpty() || precio.isNaN() || costo.isNaN() || stock.isNaN()) {
+        // Validación de campos obligatorios
+        if (nombre.isEmpty() || codigo.isEmpty() || precio == null || costo == null || stock == null) {
             Snackbar.make(requireView(), "Completa todos los campos obligatorios", Snackbar.LENGTH_SHORT).show()
             return
         }
@@ -227,9 +224,27 @@ class AgregarProductoFragment : Fragment() {
             return
         }
 
-        val categoriaID = viewModel.categoriasLocal.value?.single { it.nombre == categoria }?.idremote?:id
-        val unidadID = viewModel.unidadesLocal.value?.single{it.nombre == unidad}?.idExterno?:id
+        // Obtener IDs usando MapperUtil
+        val categoriaID = viewModel.categoriaSeleccionadaIdRemote.value?: viewModel.categoriaSeleccionadaId.value
+        val unidadID = viewModel.unidadSeleccionadaIdRemote.value?: viewModel.unidadSeleccionadaIdLocal.value
 
+        if (unidadID == null || unidadID == 0) {
+            Snackbar.make(requireView(),
+                "Debe seleccionar una unidad válida",
+                Snackbar.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        if (categoriaID == null || categoriaID == 0) {
+            Snackbar.make(requireView(),
+                "Debe seleccionar una categoria válida",
+                Snackbar.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        // Crear producto con IDs correctos
         val producto = Producto(
             nombre = nombre,
             codigo = codigo,
@@ -241,8 +256,11 @@ class AgregarProductoFragment : Fragment() {
             unidad = unidadID,
             imagenUri = imagenSeleccionada
         )
+
         viewModel.agregarProducto(producto, puntoVentaId)
     }
+
+    
     private fun copiarImagenLocal(uri: Uri): String? {
         return try {
             // Decodificar solo bounds primero
@@ -368,7 +386,7 @@ class AgregarProductoFragment : Fragment() {
         private val categorias: List<Categoria>
     ) : ArrayAdapter<Categoria>(context, android.R.layout.simple_dropdown_item_1line, categorias) {
 
-        override fun getItem(position: Int): Categoria? {
+        override fun getItem(position: Int): Categoria {
             return categorias[position]
         }
 

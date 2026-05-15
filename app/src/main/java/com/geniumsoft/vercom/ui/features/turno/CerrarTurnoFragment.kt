@@ -17,6 +17,7 @@ import com.geniumsoft.vercom.ui.features.productos.ProductosViewModel
 import com.geniumsoft.vercom.ui.features.turno.adapter.MovimientosInventarioAdapter
 import com.geniumsoft.vercom.ui.features.turno.adapter.ResumenPagoAdapter
 import com.geniumsoft.vercom.ui.features.turno.adapter.ResumenTOperacionAdapter
+import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -107,6 +108,32 @@ class CerrarTurnoFragment : Fragment(R.layout.fragment_cerrar_turno) {
             binding.tvSaldoFinal.text = " ${saldo_final}"
         }
 
+        viewModel.categoriasLocal.observe(viewLifecycleOwner) { categorias ->
+            binding.chipGroupCierre.removeAllViews()
+
+            // Chip "Todas"
+            val chipTodas = Chip(requireContext()).apply {
+                text = "Todas"
+                isCheckable = true
+                isChecked = true
+                setOnClickListener {
+                    viewModel.cargarResumenCierre(viewModelProducto.productos.value, null)
+                }
+            }
+            binding.chipGroupCierre.addView(chipTodas)
+
+            categorias.forEach { categoria ->
+                val chip = Chip(requireContext()).apply {
+                    text = categoria.nombre
+                    isCheckable = true
+                    setOnClickListener {
+                        val categoriaId = categoria.idremote ?: categoria.id
+                        viewModel.cargarResumenCierre(viewModelProducto.productos.value, categoriaId)
+                    }
+                }
+                binding.chipGroupCierre.addView(chip)
+            }
+        }
     }
 
 

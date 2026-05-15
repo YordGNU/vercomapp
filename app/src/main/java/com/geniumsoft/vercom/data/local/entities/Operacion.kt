@@ -14,7 +14,7 @@ data class Operacion(
     val id: Int = 0,
     val puntoVentaId: Int? = null,
     val fecha: Date? = null,
-    val tipoOperacionId: Int? = null, // entrada, venta, devolución, merma
+    val tipoOperacionId: Int, // entrada, venta, devolución, merma
     val importeTotal: Double? = null,
     var pendienteSync: Boolean = true
 ) : Serializable

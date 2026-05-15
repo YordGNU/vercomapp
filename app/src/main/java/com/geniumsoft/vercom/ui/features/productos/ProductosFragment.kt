@@ -136,6 +136,7 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
 
         // Observa categorías y llena el ChipGroup
         viewModel.categoriasLocal.observe(viewLifecycleOwner) { categorias ->
+
             binding.chipGroup.removeAllViews()
 
             // Chip "Todas"
@@ -143,8 +144,15 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
                 text = "Todas"
                 isCheckable = true
                 isChecked = true
-                setOnClickListener { viewModel.setCategoriaSeleccionada(null, "Todas") }
+                setOnClickListener {
+                    viewModel.setCategoriaSeleccionada(0, null, "Todas")
+                    // 🔹 Ajuste: forzar null en el ID para que el filtro muestre todo
+                    viewModel.filtrarProductos("")
+                    viewModel.setCategoriaSeleccionada(idLocal = 0, idRemote = null, nombre = "Todas")
+                    viewModel.resetCategoriaSeleccionada()
+                }
             }
+
             binding.chipGroup.addView(chipTodas)
 
             categorias.forEach { categoria ->
@@ -153,7 +161,8 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
                     isCheckable = true
                     setOnClickListener {
                         viewModel.setCategoriaSeleccionada(
-                            categoria.idremote ?: 0,
+                            categoria.id,
+                            categoria.idremote,
                             categoria.nombre
                         )
                     }

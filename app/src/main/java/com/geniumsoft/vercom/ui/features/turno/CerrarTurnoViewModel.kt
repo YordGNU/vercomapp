@@ -5,10 +5,13 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.core.utils.NotificationManager
+import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.local.entities.Producto
 import com.geniumsoft.vercom.data.local.entities.Turno
+import com.geniumsoft.vercom.data.repository.interfaces.CategoriaRepository
 import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
+import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
 import com.geniumsoft.vercom.domain.models.DetalleProductoResumen
@@ -19,7 +22,9 @@ import com.geniumsoft.vercom.domain.models.SaldoProductoUI
 import com.geniumsoft.vercom.domain.models.TipoNotificacion
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Date
@@ -31,11 +36,17 @@ import kotlin.collections.component2
 class CerrarTurnoViewModel @Inject constructor(
     private val repoSaldoProducto: SaldoProductoRepository,
     private val repoTurno: TurnoRepository,
+    private val repoProducto: ProductoRepository,
     private val repoOperacion: OperacionRepository,
+    private val repoCategoria: CategoriaRepository,
     val notificationManager: NotificationManager
 ) : ViewModel() {
 
+    val categoriasLocal: LiveData<List<Categoria>>
+        get() = repoCategoria.obtenerCategoriasLive()
     private val _resumenTOperacion = MutableLiveData<List<ResumenOperacion>>()
+
+    val productos = repoProducto.getAllProductos().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     val resumenTOperacion: LiveData<List<ResumenOperacion>> get() = _resumenTOperacion
 
@@ -101,7 +112,7 @@ class CerrarTurnoViewModel @Inject constructor(
         }
     }
 
-    fun cargarResumenCierre(productos: List<Producto>) {
+    fun cargarResumenCierre(productos: List<Producto>, categoriaId: Int? = null) {
         viewModelScope.launch {
             val turnoActual = repoTurno.obtenerTurnoActual()
             if (turnoActual == null) {
@@ -109,27 +120,62 @@ class CerrarTurnoViewModel @Inject constructor(
                 return@launch
             }
 
-            // 🔎 Resumen por operación
-            val operaciones = repoOperacion.obtenerOperacionesParaCierrePorCategoria()
-            val resumenTOperacion = generarResumenPorOperacion(operaciones)
+            // 🔎 Resumen por operación filtrado
+            val operaciones = repoOperacion.obtenerOperacionesParaCierrePorCategoria(categoriaId)
+            val resumenTOperacion = generarResumenPorOperacion(operaciones, categoriaId)
             _resumenTOperacion.postValue(resumenTOperacion)
 
-            // 🔎 Resumen por método de pago
-            val resumenPago = generarResumenPorMetodoPago(turnoActual.id)
+
+            // 🔎 Resumen por método de pago filtrado
+            val resumenPago = generarResumenPorMetodoPago(turnoActual.id, categoriaId)
             _resumen_mpago.postValue(resumenPago)
 
-            // 🔎 Resumen por producto (ya consolidado con GROUP BY en la query)
-            val resumenProductos = generarResumenPorProducto(productos)
-            _movimientosInventario.postValue(resumenProductos)
+            // 🔎 Resumen por producto filtrado
+            val productosFiltrados = if (categoriaId != null) {
+                productos.filter { it.categoria == categoriaId }
+            } else productos
+            _movimientosInventario.postValue(generarResumenPorProducto(productosFiltrados))
 
-            // 🔎 Saldo inicial y final global
-            _saldoInicial.postValue(turnoActual.saldoInicial)
-            _saldoFinal.postValue(resumenProductos.sumOf { it.saldoFinal })
+            // 🔎 Saldos globales
+            val saldoInicial = generarSaldoInicial(productos, categoriaId)
+            _saldoInicial.postValue(saldoInicial)
+            _saldoFinal.postValue(productosFiltrados.sumOf { it.stock * it.precio })
         }
     }
 
-    private fun generarResumenPorOperacion(operaciones: List<OperacionConDetalles>): List<ResumenOperacion> {
-        return operaciones
+    private suspend fun generarSaldoInicial(
+        productos: List<Producto>,
+        categoriaId: Int? = null
+    ): Double {
+        val turnoActual = repoTurno.obtenerTurnoActual()
+            ?: throw IllegalStateException("No existe un turno abierto")
+
+        val saldosIniciales = repoSaldoProducto.obtenerSaldosPorTurnoUI(turnoActual.id)
+
+        return saldosIniciales.mapNotNull { item ->
+            val producto = productos.firstOrNull { it.idLocal == item.productoId }
+            producto?.let {
+                if (categoriaId == null || it.categoria == categoriaId) {
+                    item.saldoInicial
+                } else null
+            }
+        }.sum()
+    }
+
+
+    private fun generarResumenPorOperacion(
+        operaciones: List<OperacionConDetalles>,
+        categoriaId: Int? = null
+    ): List<ResumenOperacion> {
+        val operacionesFiltradas = if (categoriaId != null) {
+            operaciones.map { op ->
+                op.copy(detalles = op.detalles.filter { it.categoriaProducto == categoriaId })
+            }.filter { it.detalles.isNotEmpty() }
+        } else {
+            operaciones
+        }
+
+        return operacionesFiltradas
             .groupBy { it.operacion.tipoOperacionId }
             .map { (tipo, lista) ->
                 val detalles = lista.flatMap { it.detalles }
@@ -139,9 +185,10 @@ class CerrarTurnoViewModel @Inject constructor(
                         val precio = items.firstOrNull()?.precioUnitario ?: 0.0
                         val cantidad = items.sumOf { it.cantidad }
                         val importe = items.sumOf { it.importe }
-                        DetalleProductoResumen(nombre, sku, cantidad, precio, importe,)
+                        DetalleProductoResumen(nombre, sku, cantidad, precio, importe)
                     }
-                    .sortedByDescending { it.importe } // 🔑 ordenado por importe
+                    .sortedByDescending { it.importe }
+
                 ResumenOperacion(
                     tipoOperacion = tipo,
                     totalCantidad = detalles.sumOf { it.cantidad },
@@ -149,26 +196,31 @@ class CerrarTurnoViewModel @Inject constructor(
                     detalles = detalles
                 )
             }
-            .sortedBy { it.tipoOperacion } // 🔑 ordenado por tipo de operación
+            .sortedBy { it.tipoOperacion }
     }
 
-    private suspend fun generarResumenPorMetodoPago(turnoId: Int): List<ResumenPago> {
+
+    private suspend fun generarResumenPorMetodoPago(
+        turnoId: Int,
+        categoriaId: Int? = null
+    ): List<ResumenPago> {
         // Obtener todas las operaciones del turno
         val operaciones = repoOperacion.obtenerOperacionesPorTurno(turnoId)
+
         val data = operaciones
-            .filter { it.operacion.tipoOperacionId == 2 }
+            .filter { it.operacion.tipoOperacionId == 2 } // solo ventas
             .flatMap { it.detalles }
+            .filter { detalle ->
+                categoriaId == null || detalle.categoriaProducto == categoriaId
+            }
 
         return data
-            .groupBy { it.metodoPago } // agrupamos por método de pago
+            .groupBy { it.metodoPago }
             .map { (tipoPagoId, detalles) ->
-                val metodo = if (tipoPagoId == true) {
-                    "TRANFER."
-                } else {
-                    "EFECTIVO"
-                }
+                val metodo = if (tipoPagoId == true) "TRANSFER." else "EFECTIVO"
                 val totalCantidad = detalles.sumOf { it.cantidad }
                 val totalImporte = detalles.sumOf { it.importe }
+
                 val detallesResumen = detalles.groupBy { it.productoSKU }
                     .map { (sku, items) ->
                         DetalleProductoResumen(
@@ -176,9 +228,10 @@ class CerrarTurnoViewModel @Inject constructor(
                             productoSKU = sku,
                             cantidad = items.sumOf { it.cantidad },
                             precio = items[0].precioUnitario,
-                            importe = items.sumOf { it.importe },
+                            importe = items.sumOf { it.importe }
                         )
                     }
+
                 ResumenPago(
                     metodo_pago = metodo,
                     totalCantidad = totalCantidad,
@@ -186,37 +239,42 @@ class CerrarTurnoViewModel @Inject constructor(
                     detalles = detallesResumen
                 )
             }
-            .sortedByDescending { it.totalImporte } // ordenado por importe para la UI
+            .sortedByDescending { it.totalImporte }
     }
 
-     private suspend fun generarResumenPorProducto(productos: List<Producto>): List<SaldoProductoUI> {
-         // 🔎 Obtener turno actual
-         val turnoActual = repoTurno.obtenerTurnoActual()
-             ?: throw IllegalStateException("No existe un turno abierto")
+    private suspend fun generarResumenPorProducto(
+        productos: List<Producto>,
+        categoriaId: Int? = null
+    ): List<SaldoProductoUI> {
+        // 🔎 Obtener turno actual
+        val turnoActual = repoTurno.obtenerTurnoActual()
+            ?: throw IllegalStateException("No existe un turno abierto")
 
-         // 🔎 Obtener saldos iniciales guardados al abrir turno
-         val saldosIniciales = repoSaldoProducto.obtenerSaldosPorTurnoUI(turnoActual.id)
+        // 🔎 Obtener saldos iniciales guardados al abrir turno
+        val saldosIniciales = repoSaldoProducto.obtenerSaldosPorTurnoUI(turnoActual.id)
 
-         // 🔎 Construir resumen con saldo inicial y final
-         return saldosIniciales.mapNotNull { item ->
-             val producto = productos.firstOrNull { it.idLocal == item.productoId }
-             producto?.let {
-                 SaldoProductoUI(
-                     productoId = it.idLocal,
-                     nombre = it.nombre,
-                     unidad = it.unidad,
-                     categoria = it.categoria,
-                     codigo = it.codigo,
-                     precio = it.precio,
-                     cantidadInicial = item.cantidadInicial,
-                     cantidadFinal = it.stock, // stock actual
-                     saldoInicial = item.saldoInicial,
-                     saldoFinal = it.stock * it.precio,
-
-                 )
-             }
-         }.sortedByDescending { it.saldoFinal } // 🔑 ordenado por saldo final
-     }
+        // 🔎 Construir resumen con saldo inicial y final
+        return saldosIniciales.mapNotNull { item ->
+            val producto = productos.firstOrNull { it.idLocal == item.productoId }
+            producto?.let {
+                // 🔑 Filtrar por categoría si corresponde
+                if (categoriaId == null || it.categoria == categoriaId) {
+                    SaldoProductoUI(
+                        productoId = it.idLocal,
+                        nombre = it.nombre,
+                        unidad = it.unidad,
+                        categoria = it.categoria,
+                        codigo = it.codigo,
+                        precio = it.precio,
+                        cantidadInicial = item.cantidadInicial,
+                        cantidadFinal = it.stock, // stock actual
+                        saldoInicial = item.saldoInicial,
+                        saldoFinal = it.stock * it.precio
+                    )
+                } else null
+            }
+        }.sortedByDescending { it.saldoFinal } // 🔑 ordenado por saldo final
+    }
 
     fun cerrarTurno(observaciones: String) {
         viewModelScope.launch {

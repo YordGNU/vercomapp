@@ -32,7 +32,6 @@ data class OperacionDetalle(
     val productoSKU: String,
     val metaDescripcion: String,
     val productoImg: String?,
-    val permiteDecimales: Boolean
-) {
-
-}
+    val permiteDecimales: Boolean,
+    val tipoPagoId: Int?
+)

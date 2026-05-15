@@ -15,7 +15,7 @@ data class IPVProductoDto(
     val categoria: String,   // 🔑 Nuevo campo
     val saldoInicial: MovimientoDto,
     val entradas: MovimientoDto,
-    val ventas: VentaDto,
+    val ventas: List<VentaDto>,   // 🔑 ahora es lista
     val devoluciones: MovimientoDto,
     val mermas: MovimientoDto,
     val saldoFinal: MovimientoDto
@@ -43,12 +43,11 @@ data class IPVTotalesDto(
 )
 
 data class IPVJsonDto(
-    val puntoVenta: Int,                     // 🔑 ID del punto de venta
-    val fecha: String,                       // fecha del cierre
-    val productos: List<IPVJsonProductoDto>, // lista de productos
-    val totales: IPVTotalesDto               // totales globales
+    val puntoVenta: Int,
+    val fecha: String,
+    val productos: List<IPVJsonProductoDto>,
+    val totales: IPVTotalesDto
 )
-
 
 data class IPVJsonProductoDto(
     val idExterno: Int,
@@ -57,12 +56,8 @@ data class IPVJsonProductoDto(
     val categoriaId: Int?,
     val saldoInicial: MovimientoDto,
     val entradas: MovimientoDto,
-    val ventas: List<VentaDto>,   // 🔑 ahora es lista
+    val ventas: List<VentaDto>,   // 🔑 lista
     val devoluciones: MovimientoDto,
     val mermas: MovimientoDto,
     val saldoFinal: MovimientoDto
 )
-
-
-
-
