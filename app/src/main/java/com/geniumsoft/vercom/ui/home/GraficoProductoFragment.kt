@@ -20,7 +20,7 @@ class GraficoProductoFragment : Fragment(R.layout.fragment_grafico_producto) {
     private val viewModel: HomeViewModel by activityViewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val barChart = view.findViewById<BarChart>(R.id.pieChartProductos)
+        val barChart = view.findViewById<BarChart>(R.id.barChartProductos)
 
         viewModel.resumenProducto.observe(viewLifecycleOwner) { resumen ->
             val entries = resumen.mapIndexed { index, item ->
