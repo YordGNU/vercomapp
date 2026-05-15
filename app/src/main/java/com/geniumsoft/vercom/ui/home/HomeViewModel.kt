@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.viewpager2.adapter.FragmentStateAdapter
+import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaString
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.local.entities.Turno
 import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
@@ -13,6 +14,7 @@ import com.geniumsoft.vercom.data.repository.interfaces.ProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
 import com.geniumsoft.vercom.domain.models.DetalleProductoResumen
 import com.geniumsoft.vercom.domain.models.ResumenCategoria
+import com.geniumsoft.vercom.domain.models.ResumenFecha
 import com.geniumsoft.vercom.domain.models.ResumenOperacion
 import com.geniumsoft.vercom.domain.models.ResumenPago
 import com.geniumsoft.vercom.domain.models.ResumenProducto
@@ -36,8 +38,18 @@ class HomeViewModel @Inject constructor(
     private val _resumenPago = MutableLiveData<List<ResumenPago>>()
     val resumenPago: LiveData<List<ResumenPago>> = _resumenPago
 
+    private val _resumenFecha = MutableLiveData<List<ResumenFecha>>()
+    val resumenFecha: LiveData<List<ResumenFecha>> = _resumenFecha
+
     private val _resumenOperacion = MutableLiveData<List<ResumenOperacion>>()
     val resumenOperacion: LiveData<List<ResumenOperacion>> = _resumenOperacion
+
+
+    private val _resumenCategoria = MutableLiveData<List<ResumenCategoria>>()
+    val resumenCategoria: LiveData<List<ResumenCategoria>> = _resumenCategoria
+
+    private val _resumenProducto = MutableLiveData<List<ResumenProducto>>()
+    val resumenProducto: LiveData<List<ResumenProducto>> = _resumenProducto
 
     private val _turno = MutableLiveData<Turno?>()
     val turno: LiveData<Turno?> get() = _turno
@@ -46,28 +58,26 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             val turnoActual = repoTurno.obtenerTurnoActual()
             val saldoActual = repoProducto.getSaldoActual()
-            _saldoInicial.value = turnoActual?.saldoInicial
+
+            _saldoInicial.value = turnoActual?.saldoInicial ?: 0.0
             _saldoFinal.value = if (turnoActual != null) saldoActual else 0.0
+
             val operaciones = repoOperacion.obtenerOperacionesParaCierrePorCategoria()
+
             val resumenTOperacion = generarResumenPorOperacion(operaciones)
             val resumenPago = generarResumenPorMetodoPago(operaciones)
             val resumenCategoria = generarResumenPorCategoria(operaciones)
             val resumenProducto = generarResumenPorProducto(operaciones)
+            val resumenFecha = generarResumenPorFecha(operaciones)
 
             _resumenPago.value = resumenPago
             _resumenOperacion.value = resumenTOperacion
             _resumenCategoria.value = resumenCategoria
             _resumenProducto.value = resumenProducto
+            _resumenFecha.value = resumenFecha
             _turno.value = turnoActual
         }
     }
-
-    private val _resumenCategoria = MutableLiveData<List<ResumenCategoria>>()
-    val resumenCategoria: LiveData<List<ResumenCategoria>> = _resumenCategoria
-
-    private val _resumenProducto = MutableLiveData<List<ResumenProducto>>()
-    val resumenProducto: LiveData<List<ResumenProducto>> = _resumenProducto
-
 
     private fun generarResumenPorOperacion(operaciones: List<OperacionConDetalles>): List<ResumenOperacion> {
         return operaciones
@@ -104,7 +114,7 @@ class HomeViewModel @Inject constructor(
                 } else {
                     "I"
                 }
-                val totalCantidad = detalles.sumOf { it.cantidad }
+                detalles.sumOf { it.cantidad }
                 val totalImporte = detalles.sumOf { it.importe }
                 ResumenCategoria(
                     nombreCategoria = categoria,
@@ -115,21 +125,35 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun generarResumenPorProducto(operaciones: List<OperacionConDetalles>): List<ResumenProducto> {
-        val data = operaciones
-            .filter { it.operacion.tipoOperacionId == 2 }
+        return operaciones
             .flatMap { it.detalles }
-
-        // 🔹 Agrupar por tipo de pago
-        val operaciones = data.groupBy { it.productoSKU }
-            .map { (SKU, detalles) ->
-                val totalImporte = detalles.sumOf { it.importe }
+            .groupBy { it.nombreProducto ?: "Sin producto" }
+            .map { (producto, lista) ->
+                val totalCantidad = lista.sumOf { it.cantidad ?: 0.0 }
+                val totalImporte = lista.sumOf { it.importe ?: 0.0 }
                 ResumenProducto(
-                    nombreProducto = detalles[0].nombreProducto,
-                    cantidad = detalles.sumOf { it.cantidad },
+                    nombreProducto = producto,
+                    cantidad = totalCantidad,
                     total = totalImporte
                 )
             }
+    }
+
+    private fun generarResumenPorFecha(operaciones: List<OperacionConDetalles>): List<ResumenFecha> {
         return operaciones
+            .filter { (it.operacion.tipoOperacionId ?: -1) == 2 } // solo ventas
+            .groupBy { it.operacion.fecha }
+            .map { (fecha, lista) ->
+                val detalles = lista.flatMap { it.detalles }
+                val totalCantidad = detalles.sumOf { (it.cantidad ?: 0.0).toDouble() }
+                val totalImporte = detalles.sumOf { (it.importe ?: 0.0).toDouble() }
+                ResumenFecha(
+                    fecha = fecha?.toFechaString() ?: "Sin fecha",
+                    cantidad = totalCantidad,
+                    total = totalImporte
+                )
+            }
+            .sortedBy { it.fecha }
     }
 
     private fun generarResumenPorMetodoPago(operaciones: List<OperacionConDetalles>): List<ResumenPago> {
@@ -167,5 +191,6 @@ class HomeViewModel @Inject constructor(
             }
         return operaciones
     }
+
 
 }

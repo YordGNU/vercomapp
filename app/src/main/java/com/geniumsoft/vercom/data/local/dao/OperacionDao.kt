@@ -29,12 +29,22 @@ interface OperacionDao {
 
     @Query("SELECT * FROM operaciones")
     fun obtenerConProducto(): Flow<List<OperacionConDetalles>>
+
     @Insert
     suspend fun insertarOperacion(operacion: Operacion): Long
 
     @Insert
-    suspend fun insertarDetalle(detalle: OperacionDetalle): Long
+    suspend fun insertarDetalles(detalles: List<OperacionDetalle>)
 
+    @Transaction
+    suspend fun insertarOperacionCompleta(
+        operacion: Operacion,
+        detalles: List<OperacionDetalle>
+    ) {
+        val id = insertarOperacion(operacion).toInt()
+        val detallesConId = detalles.map { it.copy(operacionId = id) }
+        insertarDetalles(detallesConId)
+    }
 
     @Transaction
     @Query("SELECT * FROM operaciones ORDER BY fecha DESC")
@@ -82,9 +92,6 @@ interface OperacionDao {
     @Query("DELETE FROM operacion_detalles WHERE operacionId = :operacionId")
     suspend fun eliminarDetallesPorOperacion(operacionId: Int)
 
-    @Insert
-    suspend fun insertarDetalles(detalles: List<OperacionDetalle>)
-
     @Query("DELETE FROM operacion_detalles WHERE id = :detalleId")
     suspend fun eliminarDetalle(detalleId: Int)
 
@@ -104,6 +111,7 @@ interface OperacionDao {
     @Query("SELECT * FROM operaciones ORDER BY fecha DESC")
     suspend fun obtenerOperacionesConDetallesDirecto(): List<OperacionConDetalles>
 
+    @Transaction
     @Query("""
     SELECT DISTINCT o.*
     FROM operaciones o
@@ -112,8 +120,7 @@ interface OperacionDao {
     WHERE o.fecha BETWEEN :fechaInicio AND :fechaFin
     AND (:tipo IS NULL OR o.tipoOperacionId = :tipo)
     AND (:categoria IS NULL OR p.categoria = :categoria)
-   ORDER BY o.fecha DESC
-   """)
+    ORDER BY o.fecha ASC""")
     suspend fun filtrarConDetalles(
         fechaInicio: Long,
         fechaFin: Long,
