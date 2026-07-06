@@ -4,7 +4,7 @@ data class IPVDto(
     val puntoVenta: String,
     val fecha: String,
     val productos: List<IPVProductoDto>,
-    val totales: IPVTotalesDto
+    val totales: IPVTotalesDto,
 )
 
 data class IPVProductoDto(

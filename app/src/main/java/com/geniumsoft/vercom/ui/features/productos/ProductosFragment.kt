@@ -19,6 +19,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.PopupMenu
 import android.widget.Spinner
 import android.widget.TextView
@@ -366,8 +367,8 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
     ) : ListAdapter<Producto, ProductoAdapter.ProductoViewHolder>(DiffCallback()) {
 
         class ProductoViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-            val imgProducto: ShapeableImageView = view.findViewById(R.id.imgProducto)
-            val badgeEstado: ShapeableImageView = view.findViewById(R.id.badgeEstado)
+            val imgProducto: ImageView = view.findViewById(R.id.imgProducto)
+            val badgeEstado: ImageView = view.findViewById(R.id.badgeEstado)
             val tvIndicador: TextView = view.findViewById(R.id.tvIndicador) // 🔹 indicador visual
             val tvNombre: TextView = view.findViewById(R.id.txtNombre)
             val tvCodigo: TextView = view.findViewById(R.id.txtCodigo)
@@ -402,9 +403,9 @@ class ProductosFragment : Fragment(R.layout.fragment_productos) {
 
                 // Estado de sincronización
                 if (producto.pendienteSync) {
-                    badgeEstado.setStrokeColorResource(R.color.vercom_error_light)
+                    badgeEstado.setColorFilter(R.color.vercom_error_light)
                 } else {
-                    badgeEstado.setStrokeColorResource(R.color.vercom_success_light)
+                    badgeEstado.setColorFilter(R.color.vercom_success_light)
                 }
 
                 // Definir umbrales dinámicos

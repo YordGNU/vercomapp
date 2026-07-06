@@ -26,7 +26,8 @@ class GraficoFechaFragment : Fragment(R.layout.fragment_grafico_fecha) {
             ChartStyleUtil.setupLineChart(
                 lineChart,
                 entries,
-                "Ventas por Fecha"
+                lista.map { it.fecha },
+                label = "Ventas por día"
             )
         }
     }

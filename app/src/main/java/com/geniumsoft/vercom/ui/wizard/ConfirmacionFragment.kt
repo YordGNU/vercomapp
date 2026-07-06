@@ -2,19 +2,13 @@ package com.geniumsoft.vercom.ui.wizard
 
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
+import android.view. View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.geniumsoft.vercom.WizardActivity
-import com.geniumsoft.vercom.databinding.FragmentAparienciaBinding
 import com.geniumsoft.vercom.databinding.FragmentConfirmacionBinding
 
-/**
- * An example full-screen fragment that shows and hides the system UI (i.e.
- * status bar and navigation/system bar) with user interaction.
- */
 class ConfirmacionFragment : Fragment() {
 
     private var _binding: FragmentConfirmacionBinding? = null
@@ -27,13 +21,16 @@ class ConfirmacionFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentConfirmacionBinding.inflate(inflater, container, false)
-        return binding.root // 👈 solo devuelve el layout de este fragment
+        return binding.root
     }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val isOffline = viewModel.offlineMode.value == true
+
         // Resumen de configuración
-        binding.tvResumenApi.text = "API: ${viewModel.apiUrl.value ?: "No configurada"}"
+        binding.tvResumenApi.text = if (isOffline) "Modo: Offline" else "API: ${viewModel.apiUrl.value ?: "No configurada"}"
         binding.tvResumenApariencia.text = "Apariencia: ${if (viewModel.darkMode.value == true) "Oscuro" else "Claro"}"
         binding.tvResumenOperador.text = "Operador: ${viewModel.operador.value ?: "No definido"}"
         binding.tvResumenPuntoVenta.text = "Punto de venta: ${viewModel.puntoVentaNombre.value ?: "No definido"}"
@@ -42,7 +39,7 @@ class ConfirmacionFragment : Fragment() {
         val apiOk = !viewModel.apiUrl.value.isNullOrEmpty()
         val puntoOk = viewModel.puntoVentaId.value != null
 
-        if (apiOk && puntoOk) {
+        if (!isOffline && apiOk && puntoOk) {
             binding.btnFinalizar.text = "Sincronizar"
             binding.tvAccionFinal.text = "➡️ Se abrirá el paso de sincronización de productos y categorías."
         } else {
@@ -62,7 +59,7 @@ class ConfirmacionFragment : Fragment() {
         binding.btnFinalizar.setOnClickListener {
             val wizardActivity = requireActivity() as WizardActivity
 
-            if (apiOk && puntoOk) {
+            if (!isOffline && apiOk && puntoOk) {
                 // Descargar datos en listas temporales
                 viewModel.cargarProductosApi()
                 viewModel.cargarCategoriasApi()
@@ -75,9 +72,10 @@ class ConfirmacionFragment : Fragment() {
                 wizardActivity.finalizarWizard(
                     apiUrl = viewModel.apiUrl.value ?: "",
                     darkMode = viewModel.darkMode.value ?: false,
+                    offlineMode = isOffline,
                     operador = viewModel.operador.value ?: "",
                     puntoVentaID = viewModel.puntoVentaId.value ?: 0,
-                    puntoVentaNombre = viewModel.puntoVentaNombre.value?:""
+                    puntoVentaNombre = viewModel.puntoVentaNombre.value ?: ""
                 )
             }
         }

@@ -66,7 +66,7 @@ interface ProductoDao {
 
 
     @Query("SELECT SUM(stock * precio) FROM productos")
-    suspend fun getSaldo(): Double
+    suspend fun getSaldo(): Double?
 
     @Query("SELECT * FROM productos WHERE codigo = :codigo LIMIT 1")
     suspend fun obtenerPorCodigo(codigo: String): Producto?

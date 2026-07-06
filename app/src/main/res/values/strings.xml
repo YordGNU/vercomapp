@@ -63,4 +63,18 @@
     <string name="cambiar_imagen">Cambiar imagen</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="producto_example_name">Reloj Premium con nombre largo</string>
+    <string name="Inicio">Inicio</string>
+    <string name="do_payment">Procesar pago</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="item_actuales_0">ITEM ACTUALES (0)</string>
+    <string name="abrir_turno">Abrir Turno</string>
+    <string name="entrada">Entrada</string>
+    <string name="venta">Venta</string>
+    <string name="devolucion">Devolución</string>
+    <string name="merma">Merma</string>
+    <string name="cierre">Cierre</string>
+    <string name="resumen_reciente">RESUMEN RECIENTE</string>
+    <string name="ver_todo">Ver todo</string>
+    <string name="plus_12">+12</string>
 </resources>

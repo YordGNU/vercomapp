@@ -27,10 +27,7 @@ object ChartStyleUtil {
     )
 
     fun setupPieChart(pieChart: PieChart, entries: List<PieEntry>, label: String) {
-
         val dataSet = PieDataSet(entries, "")
-
-
         // 🔹 Paleta corporativa premium
         dataSet.colors = listOf(
             Color.parseColor("#4A90E2"),
@@ -130,7 +127,7 @@ object ChartStyleUtil {
 
         val isDarkMode = (barChart.context.resources.configuration.uiMode
                 and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val textColor = if (isDarkMode) Color.WHITE else Color.DKGRAY
+        var textColor = if (isDarkMode) Color.WHITE else Color.DKGRAY
 
         dataSet.valueTextColor = textColor
         dataSet.valueTextSize = 12f
@@ -145,12 +142,13 @@ object ChartStyleUtil {
         // 🔹 Eje X con scroll
         barChart.xAxis.apply {
             position = XAxis.XAxisPosition.BOTTOM
-            textSize = 12f
+            textSize = 10f
             setDrawGridLines(false)
             setDrawAxisLine(false)
             granularity = 1f
             valueFormatter = IndexAxisValueFormatter(labels)
-            labelRotationAngle = -30f // 🔹 rotar un poco para mayor claridad
+            labelRotationAngle = -45f
+            textColor = if (isDarkMode) Color.WHITE else Color.BLACK
         }
 
         // 🔹 Scroll horizontal
@@ -164,6 +162,7 @@ object ChartStyleUtil {
             setDrawGridLines(true)
             gridColor = Color.parseColor("#22AAAAAA")
             setDrawAxisLine(false)
+            textColor = if (isDarkMode) Color.WHITE else Color.BLACK
         }
         barChart.axisRight.isEnabled = false
 
@@ -174,13 +173,14 @@ object ChartStyleUtil {
             formSize = 14f
             form = Legend.LegendForm.CIRCLE
             horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
+            textColor = if (isDarkMode) Color.WHITE else Color.BLACK
         }
 
         barChart.description.isEnabled = false
         barChart.invalidate()
     }
 
-    fun setupLineChart(lineChart: LineChart, entries: List<Entry>, label: String) {
+    fun setupLineChart(lineChart: LineChart, entries: List<Entry>, labels: List<String>, label: String) {
 
         val primary = Color.parseColor("#4A90E2")
         val primaryLight = Color.parseColor("#A3C8FF")
@@ -194,15 +194,15 @@ object ChartStyleUtil {
         // 🔹 Grosor y color de línea
         val isDarkMode = (lineChart.context.resources.configuration.uiMode
                 and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val textColor = if (isDarkMode) Color.WHITE else Color.DKGRAY
+        var textColor = if (isDarkMode) Color.WHITE else Color.DKGRAY
 
         dataSet.valueTextColor = textColor
         dataSet.lineWidth = 3.5f
 
         // 🔹 Puntos elegantes
         dataSet.setDrawCircles(true)
-        dataSet.circleRadius = 6f
-        dataSet.circleHoleRadius = 3f
+        dataSet.circleRadius = 5f
+        dataSet.circleHoleRadius = 2.5f
         dataSet.setCircleColor(primary)
         dataSet.circleHoleColor = Color.WHITE
 
@@ -226,8 +226,7 @@ object ChartStyleUtil {
                 return "%.2f".format(value)
             }
         }
-        dataSet.valueTextColor = Color.DKGRAY
-        dataSet.valueTextSize = 12f
+        dataSet.valueTextSize = 10f
 
         val data = LineData(dataSet)
         lineChart.data = data
@@ -235,12 +234,17 @@ object ChartStyleUtil {
         // 🔹 Animación combinada
         lineChart.animateXY(1200, 1200, Easing.EaseInOutQuad)
 
-        // 🔹 Eje X minimalista
+        // 🔹 Eje X minimalista con fechas
         lineChart.xAxis.apply {
             position = XAxis.XAxisPosition.BOTTOM
-            textSize = 12f
+            textSize = 10f
             setDrawGridLines(false)
             setDrawAxisLine(false)
+            granularity = 1f
+            valueFormatter = IndexAxisValueFormatter(labels)
+            labelRotationAngle = -45f
+            setAvoidFirstLastClipping(true)
+            textColor = if (isDarkMode) Color.WHITE else Color.BLACK
         }
 
         // 🔹 Eje Y minimalista
@@ -249,6 +253,7 @@ object ChartStyleUtil {
             setDrawGridLines(true)
             gridColor = Color.parseColor("#22AAAAAA")
             setDrawAxisLine(false)
+            textColor = if (isDarkMode) Color.WHITE else Color.BLACK
         }
 
         lineChart.axisRight.isEnabled = false
@@ -260,6 +265,7 @@ object ChartStyleUtil {
             formSize = 14f
             form = Legend.LegendForm.CIRCLE
             horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
+            textColor = if (isDarkMode) Color.WHITE else Color.BLACK
         }
 
         // 🔹 Sin descripción
@@ -274,6 +280,7 @@ object ChartStyleUtil {
 
         lineChart.invalidate()
     }
+
     private fun Legend.applyUltraProStyle() {
         isEnabled = true
         textSize = 14f

@@ -101,11 +101,11 @@ class CerrarTurnoFragment : Fragment(R.layout.fragment_cerrar_turno) {
         }
 
         viewModel.saldoInicial.observe(viewLifecycleOwner) { saldo_inicial ->
-            binding.tvSaldoInicial.text = " ${saldo_inicial}"
+            binding.tvSaldoInicial.text = " ${saldo_inicial?:0.0}"
         }
 
         viewModel.saldoFinal.observe(viewLifecycleOwner) { saldo_final ->
-            binding.tvSaldoFinal.text = " ${saldo_final}"
+            binding.tvSaldoFinal.text = " ${saldo_final?:0.0}"
         }
 
         viewModel.categoriasLocal.observe(viewLifecycleOwner) { categorias ->

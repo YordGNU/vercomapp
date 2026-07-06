@@ -182,7 +182,7 @@ class ProductoRepository @Inject constructor(
     }
 
     suspend fun getSaldoActual(): Double {
-        return productoDao.getSaldo()
+        return productoDao.getSaldo() ?: 0.0
     }
 
     // --- Resultado sincronización ---

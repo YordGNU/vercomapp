@@ -66,6 +66,7 @@ import java.time.LocalDateTime.of
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Calendar
+import java.util.Date
 
 
 @AndroidEntryPoint
@@ -119,9 +120,7 @@ class AgregarOperacionFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         configurarRecyclerView()
         configurarBotones()
-        configurarSelectorTipoOperacion()
         observarTipoOperacion()
-        configurarFecha()
         configurarSwipe()
         configurarBuscador()
         configurarNotificaciones()
@@ -238,9 +237,9 @@ class AgregarOperacionFragment : Fragment() {
 
 
     private fun configurarBotones() {
-        binding.btnCancelar.setOnClickListener {
+        binding.btnClearList.setOnClickListener {
             sharedViewModel.limpiarLista()
-            findNavController().navigateUp()
+            viewmodel.limpiarDetalles()
         }
 
         // 馃敼 Bot贸n para agregar producto
@@ -266,7 +265,7 @@ class AgregarOperacionFragment : Fragment() {
             // 🔹 Usar el ViewModel en vez del Adapter directamente
             viewmodel.agregarProducto(
                 productoId = producto.idLocal,
-                cantidad = cantidad,
+                add_cantidad = cantidad,
             )
 
             // 🔹 Limpiar campos
@@ -276,16 +275,11 @@ class AgregarOperacionFragment : Fragment() {
         }
 
         binding.btnGuardarOperacion.setOnClickListener {
-            val fechaTexto = binding.editFecha.text?.toString()?.trim()
+            Date().toString()
             val tipoOperacionId = viewmodel.tipoOperacionId.value // 1=Entrada, 2=Venta, etc.
             val detalles = viewmodel.productos.value ?: emptyList() // 馃敼 usar ViewModel
 
             // Validaciones
-            if (fechaTexto == null) {
-                Toast.makeText(requireContext(), "Ingrese una fecha v谩lida", Toast.LENGTH_SHORT)
-                    .show()
-                return@setOnClickListener
-            }
             if (tipoOperacionId == null) {
                 Toast.makeText(
                     requireContext(),
@@ -300,7 +294,7 @@ class AgregarOperacionFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            val fechaformat = Utils.parseFechaConHoraActual(fechaTexto)
+            val fechaformat = Date()
 
             // Calcular importe total
             val importeTotal = detalles.sumOf { it.importe }
@@ -330,38 +324,6 @@ class AgregarOperacionFragment : Fragment() {
         TipoOperacion(3, "Devolucion"),
         TipoOperacion(4, "Merma"),
     )
-
-    private fun configurarSelectorTipoOperacion() {
-        val adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_dropdown_item_1line,
-            items.map { it.nombre }
-        )
-        binding.editTipoOperacion.setAdapter(adapter)
-
-        // Seleccionar automáticamente la opción recibida
-        tipoOperacion?.let {
-            val index = items.indexOfFirst { item -> item.id == it }
-            if (index >= 0) {
-                binding.editTipoOperacion.setText(items[index].nombre, false)
-                viewmodel.setTipoOperacion(items[index].id)
-            }
-        }
-
-        // Listener correcto para AutoCompleteTextView
-        binding.editTipoOperacion.setOnItemClickListener { _, _, position, _ ->
-            val tipoOperacionId = items[position].id
-            viewmodel.setTipoOperacion(tipoOperacionId)
-        }
-    }
-
-    private fun obtenerTipoOperacionSeleccionado(): Int? {
-        val posicion = items.indexOfFirst {
-            it.nombre == binding.editTipoOperacion.text.toString()
-        }
-        return if (posicion >= 0) items[posicion].id else null
-    }
-
 
     private fun observarTipoOperacion() {
         viewmodel.tipoOperacionId.observe(viewLifecycleOwner) { tipo ->
@@ -497,34 +459,6 @@ class AgregarOperacionFragment : Fragment() {
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
-    private fun configurarFecha() {
-        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
-        val fechaActual = now().format(formatter)
-        binding.editFecha.setText(fechaActual)
-        binding.editFecha.setOnClickListener {
-            val calendario = Calendar.getInstance()
-            val year = calendario.get(Calendar.YEAR)
-            val mes = calendario.get(Calendar.MONTH)
-            val day = calendario.get(Calendar.DAY_OF_MONTH)
-
-            val datePicker = DatePickerDialog(
-                requireContext(),
-                { _, year, month, dayOfMonth ->
-                    // 🔥 Aquí solo seleccionas fecha, pero puedes fijar hora actual también
-                    val fechaSeleccionada = of(
-                        year, month + 1, dayOfMonth,
-                        LocalTime.now().hour, LocalTime.now().minute
-                    ).format(formatter)
-
-                    binding.editFecha.setText(fechaSeleccionada)
-                },
-                year, mes, day
-            )
-            datePicker.show()
-        }
-    }
-
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
@@ -605,18 +539,18 @@ class AgregarOperacionFragment : Fragment() {
                 binding.txtImporte.text = "IMP: $${"%.2f".format(detalle.importe)}"
 
                 // 🔹 Resetear listener para evitar bucles
-                binding.swTransfer.setOnCheckedChangeListener(null)
+                binding.swTransfer.setOnClickListener (null)
 
                 // 🔹 Estado visual
-                binding.swTransfer.isChecked = detalle.metodoPago == true
+                binding.swTransfer.isActivated = detalle.metodoPago == true
 
                 // 🔹 Habilitar solo si tipoOperacionId == 2 (Venta)
                 val esVenta = viewModel.tipoOperacionId.value == 2
                 binding.swTransfer.isEnabled = esVenta
 
                 if (esVenta) {
-                    binding.swTransfer.setOnCheckedChangeListener { _, isChecked ->
-                        viewModel.actualizarMetodoPago(detalle.productoId, isChecked)
+                    binding.swTransfer.setOnClickListener { this
+                        viewModel.actualizarMetodoPago(detalle.productoId, binding.swTransfer.isActivated )
                     }
                 }
 

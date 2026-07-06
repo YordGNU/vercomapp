@@ -12,7 +12,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.WizardActivity
-import com.geniumsoft.vercom.data.remote.RetrofitClient
 import com.geniumsoft.vercom.databinding.FragmentApiConfigBinding
 import kotlinx.coroutines.launch
 
@@ -34,6 +33,20 @@ class ApiConfigFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Observar modo offline
+        viewModel.offlineMode.observe(viewLifecycleOwner) { isOffline ->
+            binding.switchOfflineMode.isChecked = isOffline
+            binding.tilApiUrl.isEnabled = !isOffline
+            binding.btnTestConextion.isEnabled = !isOffline
+            if (isOffline) {
+                binding.tilApiUrl.error = null
+            }
+        }
+
+        binding.switchOfflineMode.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setOfflineMode(isChecked)
+        }
+
         // --- BOTÓN PROBAR CONEXIÓN ---
         binding.btnTestConextion.setOnClickListener {
             val apiUrl = binding.etApiUrl.text.toString().trim()
@@ -41,24 +54,24 @@ class ApiConfigFragment : Fragment() {
             if (!esUrlValida(apiUrl)) {
                 binding.tilApiUrl.error = "Dirección inválida o vacía"
                 return@setOnClickListener
-            } else {
-                binding.tilApiUrl.error = null
             }
 
-            // Loader dentro del campo
-            binding.tilApiUrl.endIconDrawable =  AppCompatResources.getDrawable(requireContext(), R.drawable.loader_api)
+            // Actualizar URL en prefs para que el DynamicInterceptor la use en el test
+            viewModel.setApiUrl(apiUrl)
+
+            // UI Feedback
+            binding.tilApiUrl.endIconDrawable = AppCompatResources.getDrawable(requireContext(), R.drawable.loader_api)
             (binding.tilApiUrl.endIconDrawable as? Animatable)?.start()
-
             binding.btnTestConextion.isEnabled = false
-            binding.etApiUrl.isEnabled = false
 
-            testearApi(apiUrl) { ok ->
-                requireActivity().runOnUiThread {
+            lifecycleScope.launch {
+                try {
+                    // El viewModel ahora usa el ApiService inyectado con URL dinámica
+                    val ok = viewModel.testConnection()
+                    
                     (binding.tilApiUrl.endIconDrawable as? Animatable)?.stop()
                     binding.tilApiUrl.endIconDrawable = null
-
                     binding.btnTestConextion.isEnabled = true
-                    binding.etApiUrl.isEnabled = true
 
                     if (ok) {
                         binding.tilApiUrl.error = null
@@ -66,22 +79,30 @@ class ApiConfigFragment : Fragment() {
                     } else {
                         binding.tilApiUrl.error = "No se pudo conectar con la API"
                     }
+                } catch (e: Exception) {
+                    binding.btnTestConextion.isEnabled = true
+                    binding.tilApiUrl.error = "Error: ${e.message}"
                 }
             }
         }
 
         // --- BOTÓN SIGUIENTE ---
         binding.btnSiguiente.setOnClickListener {
+            val isOffline = binding.switchOfflineMode.isChecked
             val apiUrl = binding.etApiUrl.text.toString().trim()
 
-            if (!esUrlValida(apiUrl)) {
+            if (!isOffline && !esUrlValida(apiUrl)) {
                 binding.tilApiUrl.error = "Dirección inválida o vacía"
                 return@setOnClickListener
             }
 
             binding.tilApiUrl.error = null
-            viewModel.setApiUrl(apiUrl)
-            viewModel.precargarPuntosVenta()
+            viewModel.setApiUrl(if (isOffline) "" else apiUrl)
+            
+            if (!isOffline) {
+                viewModel.precargarPuntosVenta()
+            }
+
             (requireActivity() as WizardActivity).binding.viewPagerWizard.currentItem = 2
         }
     }
@@ -90,25 +111,6 @@ class ApiConfigFragment : Fragment() {
         if (url.isBlank()) return false
         if (!url.startsWith("http://") && !url.startsWith("https://")) return false
         return android.util.Patterns.WEB_URL.matcher(url).matches()
-    }
-
-    private fun testearApi(baseUrl: String, onResult: (Boolean) -> Unit) {
-
-        val url = if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
-
-        // Inicializar Retrofit con cliente que acepta certificados autofirmados
-        RetrofitClient.init(url)
-
-        lifecycleScope.launch {
-            try {
-                val res = RetrofitClient.api.ping()
-                onResult(res.isSuccessful)
-            } catch (ex: Exception) {
-                ex.printStackTrace()
-                onResult(false)
-            }
-        }
-
     }
 
     override fun onDestroyView() {

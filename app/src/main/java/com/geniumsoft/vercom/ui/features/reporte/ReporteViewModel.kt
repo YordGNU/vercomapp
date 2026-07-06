@@ -1,18 +1,16 @@
 package com.geniumsoft.vercom.ui.features.reporte
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.geniumsoft.vercom.core.utils.MapperUtil
+import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaString
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.data.repository.interfaces.OperacionRepository
-import com.geniumsoft.vercom.data.repository.interfaces.SaldoProductoRepository
 import com.geniumsoft.vercom.data.repository.interfaces.TurnoRepository
-import com.geniumsoft.vercom.domain.models.DetalleProductoResumen
 import com.geniumsoft.vercom.domain.models.IPVReporte
 import com.geniumsoft.vercom.domain.models.ResumenCategoria
 import com.geniumsoft.vercom.domain.models.ResumenFecha
@@ -20,11 +18,9 @@ import com.geniumsoft.vercom.domain.models.ResumenOperacion
 import com.geniumsoft.vercom.domain.models.ResumenPago
 import com.geniumsoft.vercom.domain.models.ResumenProducto
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import java.util.Calendar
+import java.util.Date
 import javax.inject.Inject
 
 @HiltViewModel
@@ -51,31 +47,17 @@ class ReporteViewModel @Inject constructor(
     private val _resumenOperacion = MutableLiveData<List<ResumenOperacion>>()
     val resumenOperacion: LiveData<List<ResumenOperacion>> = _resumenOperacion
 
-
     private val _resumenCategoria = MutableLiveData<List<ResumenCategoria>>()
     val resumenCategoria: LiveData<List<ResumenCategoria>> = _resumenCategoria
 
     private val _resumenProducto = MutableLiveData<List<ResumenProducto>>()
     val resumenProducto: LiveData<List<ResumenProducto>> = _resumenProducto
 
-    private val _categoriaSeleccionadaId = MutableStateFlow<Int?>(null)
-    val categoriaSeleccionadaId: Int = _categoriaSeleccionadaId.value ?: 0
-
-    private val _categoriaSeleccionadaNombre = MutableLiveData<String>()
-    val categoriaSeleccionadaNombre: LiveData<String> = _categoriaSeleccionadaNombre
-
-    fun setCategoriaSeleccionada(id: Int?, nombre: String? = null) {
-        _categoriaSeleccionadaId.value = id
-        _categoriaSeleccionadaNombre.value = nombre ?: "Todas"
-    }
-
-
     init {
         viewModelScope.launch {
             _categorias.value = repo.obtenerCategorias()
         }
     }
-
 
     fun aplicarFiltros(
         fechaInicio: Long,
@@ -84,155 +66,145 @@ class ReporteViewModel @Inject constructor(
         categoria: Int? = null
     ) {
         viewModelScope.launch {
-            // 🔹 Obtener operaciones filtradas desde el repo
+            // Normalizar fechaFin para abarcar hasta el último milisegundo del día
+            val calendar = Calendar.getInstance()
+            calendar.timeInMillis = fechaFin
+            calendar.set(Calendar.HOUR_OF_DAY, 23)
+            calendar.set(Calendar.MINUTE, 59)
+            calendar.set(Calendar.SECOND, 59)
+            calendar.set(Calendar.MILLISECOND, 999)
+            val adjustedEnd = calendar.timeInMillis
+
             val resultado = repo.filtrarConDetalles(
                 fechaInicio = fechaInicio,
-                fechaFin = fechaFin,
-                tipo = tipoOperacionId,
-                categoria = categoria
+                fechaFin = adjustedEnd,
+                tipo = if (tipoOperacionId == 0) null else tipoOperacionId,
+                categoria = if (categoria == 0) null else categoria
             )
 
-            // 🔹 Actualizar reporte principal
             _reporte.value = resultado
             _ipv.value = generarIPV(resultado)
 
-            // 🔹 Generar resúmenes para los gráficos
-            val resumenOperacion = generarResumenPorOperacion(resultado)
-            val resumenPago = generarResumenPorMetodoPago(resultado)
-            val resumenCategoria = generarResumenPorCategoria(resultado)
-            val resumenProducto = generarResumenPorProducto(resultado)
-            val resumenFecha = generarResumenPorFecha(resultado)
-
-            // 🔹 Publicar en LiveData para los fragments
-            _resumenOperacion.value = resumenOperacion
-            _resumenPago.value = resumenPago
-            _resumenCategoria.value = resumenCategoria
-            _resumenProducto.value = resumenProducto
-            _resumenFecha.value = resumenFecha
+            val currentCats = _categorias.value ?: emptyList()
+            _resumenOperacion.value = generarResumenPorOperacion(resultado)
+            _resumenPago.value = generarResumenPorMetodoPago(resultado, tipoOperacionId)
+            _resumenCategoria.value = generarResumenPorCategoria(resultado, tipoOperacionId, currentCats)
+            _resumenProducto.value = generarResumenPorProducto(resultado, tipoOperacionId)
+            
+            // Generar tendencia con relleno de huecos cronológicos
+            _resumenFecha.value = generarResumenPorFecha(resultado, fechaInicio, adjustedEnd, tipoOperacionId)
         }
     }
 
     private fun generarResumenPorOperacion(operaciones: List<OperacionConDetalles>): List<ResumenOperacion> {
-        return operaciones
-            .groupBy { it.operacion.tipoOperacionId }
-            .map { (tipo, lista) ->
-                val detalles = lista.flatMap { it.detalles }
-                    .groupBy { it.productoSKU }
-                    .map { (sku, items) ->
-                        val nombre = items[0].nombreProducto
-                        val cantidad = items.sumOf { it.cantidad }
-                        val importe = items.sumOf { it.importe }
-                        val precio = items[0].precioUnitario
-                        DetalleProductoResumen(nombre, sku, cantidad, precio, importe,)
-                    }
-                ResumenOperacion(
-                    tipoOperacion = tipo,
-                    totalCantidad = detalles.sumOf { it.cantidad },
-                    totalImporte = detalles.sumOf { it.importe },
-                    detalles = detalles
-                )
-            }
+        return operaciones.groupBy { it.operacion.tipoOperacionId }.map { (tipo, lista) ->
+            ResumenOperacion(
+                tipoOperacion = tipo ?: 0,
+                totalCantidad = lista.flatMap { it.detalles }.sumOf { it.cantidad },
+                totalImporte = lista.flatMap { it.detalles }.sumOf { it.importe },
+                detalles = emptyList()
+            )
+        }
     }
 
-    private fun generarResumenPorCategoria(operaciones: List<OperacionConDetalles>): List<ResumenCategoria> {
-        val data = operaciones
-            .filter { it.operacion.tipoOperacionId == 2 }
+    private fun generarResumenPorCategoria(
+        operaciones: List<OperacionConDetalles>, 
+        tipoFiltrado: Int?,
+        listaCategorias: List<Categoria>
+    ): List<ResumenCategoria> {
+        val targetType = if (tipoFiltrado == null || tipoFiltrado == 0) 2 else tipoFiltrado
+        return operaciones.filter { it.operacion.tipoOperacionId == targetType }
             .flatMap { it.detalles }
-
-        // 🔹 Agrupar por tipo de pago
-        val operaciones = data.groupBy { it.categoriaProducto }
-            .map { (categoria, detalles) ->
-                val categoria = if (categoria == 1) {
-                    "D."
-                } else {
-                    "I"
-                }
-                detalles.sumOf { it.cantidad }
-                val totalImporte = detalles.sumOf { it.importe }
+            .groupBy { it.categoriaProducto }
+            .map { (catId, detalles) ->
                 ResumenCategoria(
-                    nombreCategoria = categoria,
-                    total = totalImporte
+                    nombreCategoria = MapperUtil.obtenerNombreCategoria(catId, listaCategorias),
+                    total = detalles.sumOf { it.importe }
                 )
             }
-        return operaciones
     }
 
-    private fun generarResumenPorProducto(operaciones: List<OperacionConDetalles>): List<ResumenProducto> {
-        val data = operaciones
-            .filter { it.operacion.tipoOperacionId == 2 }
+    private fun generarResumenPorProducto(operaciones: List<OperacionConDetalles>, tipoFiltrado: Int?): List<ResumenProducto> {
+        val targetType = if (tipoFiltrado == null || tipoFiltrado == 0) 2 else tipoFiltrado
+        return operaciones.filter { it.operacion.tipoOperacionId == targetType }
             .flatMap { it.detalles }
-
-        // 🔹 Agrupar por tipo de pago
-        val operaciones = data.groupBy { it.productoSKU }
+            .groupBy { it.productoId }
             .map { (_, detalles) ->
-                val totalImporte = detalles.sumOf { it.importe }
                 ResumenProducto(
                     nombreProducto = detalles[0].nombreProducto,
                     cantidad = detalles.sumOf { it.cantidad },
-                    total = totalImporte
+                    total = detalles.sumOf { it.importe }
                 )
             }
-        return operaciones
+            .sortedByDescending { it.total }
+            .take(10)
     }
 
-    private fun generarResumenPorFecha(operaciones: List<OperacionConDetalles>): List<ResumenFecha> {
-        return operaciones
-            .filter { it.operacion.tipoOperacionId == 2 } // ejemplo: solo ventas
-            .groupBy { it.operacion.fecha }               // 🔹 agrupar por fecha
-            .map { (fecha, lista) ->
-                val totalCantidad = lista.flatMap { it.detalles }.sumOf { it.cantidad }
-                val totalImporte = lista.flatMap { it.detalles }.sumOf { it.importe }
-                ResumenFecha(
-                    fecha = fecha?.toFechaString() ?: "Null",
-                    cantidad = totalCantidad,
-                    total = totalImporte
-                )
-            }
-            .sortedBy { it.fecha } // 🔹 orden cronológico
-    }
-
-    private fun generarResumenPorMetodoPago(operaciones: List<OperacionConDetalles>): List<ResumenPago> {
-        val data = operaciones
-            .filter { it.operacion.tipoOperacionId == 2 }
-            .flatMap { it.detalles }
-
-        // 🔹 Agrupar por tipo de pago
-        val operaciones = data.groupBy { it.metodoPago }
-            .map { (tipoPagoId, detalles) ->
-                val metodo = if (tipoPagoId == true) {
-                    "TRANFER."
-                } else {
-                    "EFECTIVO"
+    private fun generarResumenPorFecha(
+        operaciones: List<OperacionConDetalles>,
+        fechaInicio: Long,
+        fechaFin: Long,
+        tipoFiltrado: Int?
+    ): List<ResumenFecha> {
+        val targetType = if (tipoFiltrado == null || tipoFiltrado == 0) 2 else tipoFiltrado
+        
+        // Agrupar datos existentes por día normalizado
+        val mapaDatos = operaciones
+            .filter { it.operacion.tipoOperacionId == targetType }
+            .groupBy { 
+                val cal = Calendar.getInstance().apply {
+                    time = it.operacion.fecha ?: Date()
+                    set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
                 }
-                val totalCantidad = detalles.sumOf { it.cantidad }
-                val totalImporte = detalles.sumOf { it.importe }
-                val detallesResumen = detalles.groupBy { it.productoSKU }
-                    .map { (sku, items) ->
-                        DetalleProductoResumen(
-                            productoNombre = items[0].nombreProducto,
-                            productoSKU = sku,
-                            cantidad = items.sumOf { it.cantidad },
-                            precio = items[0].precioUnitario,
-                            importe = items.sumOf { it.importe },
-
-                            )
-                    }
-                ResumenPago(
-                    metodo_pago = metodo,
-                    totalCantidad = totalCantidad,
-                    totalImporte = totalImporte,
-                    detalles = detallesResumen
-                )
+                cal.timeInMillis
+            }.mapValues { entry ->
+                val detalles = entry.value.flatMap { it.detalles }
+                Pair(detalles.sumOf { it.cantidad }, detalles.sumOf { it.importe })
             }
-        return operaciones
+
+        val resultado = mutableListOf<ResumenFecha>()
+        val cal = Calendar.getInstance().apply {
+            timeInMillis = fechaInicio
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }
+        
+        val endCal = Calendar.getInstance().apply {
+            timeInMillis = fechaFin
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }
+
+        // Iterar día por día para rellenar huecos con ceros
+        while (cal.timeInMillis <= endCal.timeInMillis) {
+            val currentMillis = cal.timeInMillis
+            val data = mapaDatos[currentMillis]
+            
+            resultado.add(ResumenFecha(
+                fecha = Date(currentMillis).toFechaString(),
+                cantidad = data?.first ?: 0.0,
+                total = data?.second ?: 0.0
+            ))
+            cal.add(Calendar.DAY_OF_YEAR, 1)
+        }
+
+        return resultado
     }
 
-
-    @RequiresApi(Build.VERSION_CODES.O)
-    private fun obtenerRangoFechas(fechaInicio: LocalDate, fechaFin: LocalDate): Pair<Long, Long> {
-        val inicio = fechaInicio.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val fin = fechaFin.atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        return Pair(inicio, fin)
+    private fun generarResumenPorMetodoPago(operaciones: List<OperacionConDetalles>, tipoFiltrado: Int?): List<ResumenPago> {
+        val targetType = if (tipoFiltrado == null || tipoFiltrado == 0) 2 else tipoFiltrado
+        return operaciones.filter { it.operacion.tipoOperacionId == targetType }
+            .flatMap { it.detalles }
+            .groupBy { it.metodoPago }
+            .map { (isTransfer, detalles) ->
+                ResumenPago(
+                    metodo_pago = if (isTransfer == true) "TRANSFERENCIA" else "EFECTIVO",
+                    totalCantidad = detalles.sumOf { it.cantidad },
+                    totalImporte = detalles.sumOf { it.importe },
+                    detalles = emptyList()
+                )
+            }
     }
 
     private fun generarIPV(lista: List<OperacionConDetalles>): IPVReporte {
@@ -241,26 +213,19 @@ class ReporteViewModel @Inject constructor(
         var totalDevoluciones = 0.0
         var totalMermas = 0.0
         var totalCostos = 0.0
-        var cantidadProductos = 0
+        var cantidadProductos = 0.0
+        
         lista.forEach { op ->
             op.detalles.forEach { det ->
-                cantidadProductos += det.cantidad.toInt()
-
+                cantidadProductos += det.cantidad
                 when (op.operacion.tipoOperacionId) {
-                    1 -> { // Entrada
-                        totalEntradas += det.importe
-                        totalCostos += det.costoUnitario
-                    }
-                    2 -> { // Venta
+                    1 -> totalEntradas += det.importe
+                    2 -> {
                         totalVentas += det.importe
                         totalCostos += det.costoUnitario
                     }
-                    3 -> { // Devolución
-                        totalDevoluciones += det.importe
-                    }
-                    4 -> { // Merma
-                        totalMermas += det.importe
-                    }
+                    3 -> totalDevoluciones += det.importe
+                    4 -> totalMermas += det.importe
                 }
             }
         }
@@ -268,7 +233,6 @@ class ReporteViewModel @Inject constructor(
         val totalPerdidas = totalDevoluciones + totalMermas
         val gananciaBruta = totalVentas - totalCostos - totalPerdidas
         val margen = if (totalVentas > 0) (gananciaBruta / totalVentas) * 100 else 0.0
-
 
         return IPVReporte(
             totalVentas = totalVentas,
@@ -280,9 +244,9 @@ class ReporteViewModel @Inject constructor(
             gananciaBruta = gananciaBruta,
             margen = margen,
             cantidadOperaciones = lista.size,
-            cantidadProductos = cantidadProductos,
+            cantidadProductos = cantidadProductos.toInt(),
             saldoInicial = 0.0,
-            saldoFinal = 0.0
+            saldoFinal = totalVentas - totalPerdidas
         )
     }
 }

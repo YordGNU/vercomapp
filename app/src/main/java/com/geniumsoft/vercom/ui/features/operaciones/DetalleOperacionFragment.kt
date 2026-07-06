@@ -248,7 +248,7 @@ class DetalleOperacionFragment : Fragment() {
             // 🔹 Usar el ViewModel en vez del Adapter directamente
             viewModel.agregarProducto(
                 productoId = producto.idLocal,
-                cantidad = cantidad,
+                add_cantidad = cantidad,
             )
 
             // 🔹 Limpiar campos

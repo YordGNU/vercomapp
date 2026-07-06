@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
@@ -29,14 +30,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ThemePreferences.applyTheme(this) // aplica el tema guardado
+        // ThemePreferences.applyTheme(this) se movió a VercomApp para evitar recreaciones prematuras y ClassCastException en algunos dispositivos
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        setSupportActionBar(binding.appBarMain.toolbar)
+        setSupportActionBar(binding.appBarMain.toolbar as Toolbar?)
 
-        val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         val firstRun = prefs.getBoolean("firstRun", true)
-        val darkMode = prefs.getBoolean("darkMode", false)
 
 
         // Caso 1: primera ejecución → lanzar Wizard

@@ -382,15 +382,15 @@ class ScannnerListQRFragment : Fragment() {
 
         var onEliminarClick: ((OperacionDetalle) -> Unit)? = null
 
-        inner class ViewHolder(val binding: ItemProductoEscaneadoBinding) :
+        class ViewHolder(val binding: ItemProductoEscaneadoBinding) :
             RecyclerView.ViewHolder(binding.root) {
 
             init {
-                binding.btnEliminar.setOnClickListener {
+               /* binding.btn.setOnClickListener {
                     val detalle = getItem(bindingAdapterPosition)
                     onEliminarClick?.invoke(detalle)
                 }
-
+              */
             }
 
             @SuppressLint("SetTextI18n")

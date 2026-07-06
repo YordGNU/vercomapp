@@ -34,7 +34,7 @@ class PermisosFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            binding.cardStoreWrite.visibility = View.GONE
+           // binding.cardStoreWrite.visibility = View.GONE
         }
 
         configurarPermiso(
@@ -143,7 +143,7 @@ class PermisosFragment : Fragment() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
 
         val permiso = permissions.firstOrNull() ?: return
-        val concedido = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+        grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
 
         when (permiso) {
             Manifest.permission.CAMERA -> actualizarEstadoVisual(

@@ -29,16 +29,23 @@ class AparienciaFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Aplicar tema guardado al entrar
-        ThemePreferences.applyTheme(requireContext())
-
-        // Inicializar estado visual
-        marcarSeleccion(ThemePreferences.isDarkMode(requireContext()))
+        // Inicializar estado visual basado en lo guardado o el ViewModel
+        val isDark = viewModel.darkMode.value ?: ThemePreferences.isDarkMode(requireContext())
+        updateVisualSelection(isDark)
 
         // Observar cambios en el ViewModel
         viewModel.darkMode.observe(viewLifecycleOwner) { enabled ->
-            marcarSeleccion(enabled == true)
-            ThemePreferences.setDarkMode(requireContext(), enabled == true)
+            val darkMode = enabled == true
+            updateVisualSelection(darkMode)
+            
+            // Solo aplicar si es diferente para evitar recreaciones infinitas o crasheos de ciclo de vida
+            val currentMode = AppCompatDelegate.getDefaultNightMode()
+            val targetMode = if (darkMode) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+            
+            if (currentMode != targetMode) {
+                ThemePreferences.setDarkMode(requireContext(), darkMode)
+                AppCompatDelegate.setDefaultNightMode(targetMode)
+            }
         }
 
         binding.imgLight.setOnClickListener { viewModel.setDarkMode(false) }
@@ -58,16 +65,13 @@ class AparienciaFragment : Fragment() {
         }
     }
 
-    private fun marcarSeleccion(darkMode: Boolean) {
-        // Aplicar apariencia
+    private fun updateVisualSelection(darkMode: Boolean) {
         if (darkMode) {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
             binding.imgDark.alpha = 1f
             binding.imgLight.alpha = 0.4f
             binding.iconSelectedDark.visibility = View.VISIBLE
             binding.iconSelectedLight.visibility = View.GONE
         } else {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
             binding.imgLight.alpha = 1f
             binding.imgDark.alpha = 0.4f
             binding.iconSelectedLight.visibility = View.VISIBLE

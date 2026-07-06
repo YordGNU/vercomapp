@@ -14,9 +14,11 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.geniumsoft.vercom.core.utils.MapperUtil
+import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.core.utils.Utils.Companion.FormatoFechaDigit
 import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaHoraString
 import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaString
+import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaTString
 import com.geniumsoft.vercom.data.remote.dto.IPVDto
 import com.geniumsoft.vercom.data.remote.dto.IPVJsonDto
 import com.geniumsoft.vercom.data.remote.dto.IPVJsonProductoDto
@@ -172,11 +174,11 @@ class DetalleHistorialTurnoFragment : Fragment() {
 
     private fun configurarObservers() {
         viewModel.saldoInicial.observe(viewLifecycleOwner) { saldoInicial ->
-            binding.tvSaldoInicial.text = "S.INICIAL: $saldoInicial"
+            binding.tvSaldoInicial.text = "$saldoInicial"
         }
 
         viewModel.saldoFinal.observe(viewLifecycleOwner) { saldoFinal ->
-            binding.tvSaldoFinal.text = "S.FINAL: ${saldoFinal}"
+            binding.tvSaldoFinal.text = "${saldoFinal}"
         }
 
         viewModel.turno.observe(viewLifecycleOwner) { turno ->
@@ -258,11 +260,11 @@ class DetalleHistorialTurnoFragment : Fragment() {
         ipv: IPVDto,
         resumenPagos: List<ResumenPago>? = null
     ): File {
-
+        val fechaCV = ipv.fecha.toFechaTString()
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         if (!downloads.exists()) downloads.mkdirs()
 
-        val file = File(downloads, "IPV_${ipv.fecha.replace(":", "-")}.xls")
+        val file = File(downloads, "IPV_${fechaCV}.xls")
 
         val workbook = Workbook.createWorkbook(file)
         val sheet = workbook.createSheet("IPV", 0)
@@ -313,7 +315,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
         // ENCABEZADO GENERAL
         // ============================
         sheet.addCell(Label(0, row++, "IPV PUNTO DE VENTA: ${ipv.puntoVenta}"))
-        sheet.addCell(Label(0, row++, "Fecha: ${ipv.fecha}"))
+        sheet.addCell(Label(0, row++, "Fecha: ${fechaCV}"))
         row++
 
         // ============================
@@ -537,7 +539,7 @@ class DetalleHistorialTurnoFragment : Fragment() {
                     entradasOps.sumOf { it.cantidad },
                     entradasOps.sumOf { it.importe }
                 ),
-                ventas = ventasList, // ✅ ahora lista
+                ventas = ventasList,
                 devoluciones = MovimientoDto(
                     devolOps.sumOf { it.cantidad },
                     devolOps.sumOf { it.importe }
@@ -603,9 +605,6 @@ class DetalleHistorialTurnoFragment : Fragment() {
             val mermasOps = resumenOps.filter { it.tipoOperacion == 4 }
                 .flatMap { it.detalles }
                 .filter { it.productoSKU.trim().uppercase() == saldo.codigo.trim().uppercase() }
-
-            // 🔎 Log de depuración
-            Log.d("IPVJson", "Producto: ${saldo.codigo} | Entradas: ${entradasOps.size}, Ventas: ${ventasOps.size}, Devoluciones: ${devolOps.size}, Mermas: ${mermasOps.size}")
 
             // Agrupar ventas por tipoPagoId
             val ventasList = ventasOps.groupBy { it.tipoPagoId }.map { (tipoPagoId, ops) ->

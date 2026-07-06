@@ -8,7 +8,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.CompoundButton
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
@@ -20,26 +19,23 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.core.utils.ChartStyleUtil
+import com.geniumsoft.vercom.core.utils.MapperUtil
 import com.geniumsoft.vercom.core.utils.Utils
 import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaHoraString
 import com.geniumsoft.vercom.data.local.entities.Categoria
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
-import com.geniumsoft.vercom.data.local.entities.TipoOperacion
 import com.geniumsoft.vercom.databinding.FragmentReporteBinding
 import com.geniumsoft.vercom.databinding.ItemReporteOperacionBinding
-import com.geniumsoft.vercom.ui.features.operaciones.OperacionFragment.OperacionAdapter
 import com.geniumsoft.vercom.ui.features.operaciones.OperacionFragment.OperacionAdapter.OperationStyle
 import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.PieEntry
-import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Calendar
 import java.util.Locale
-
 
 @AndroidEntryPoint
 class ReporteFragment : Fragment() {
@@ -57,29 +53,19 @@ class ReporteFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentReporteBinding.inflate(inflater, container, false)
-        binding.opShow.setButtonDrawable(R.drawable.ic_show)
         return binding.root
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        adapter = ReporteAdapter(
-            onItemClick = { operacion ->
-                val bundle = Bundle().apply {
-                    putInt("operacionId", operacion.operacion.id)
-                }
-                findNavController().navigate(R.id.action_nav_reportes_to_detallesOperacion, bundle)
-            },
-            categorias = viewModel.categorias.value
-        )
-
+        super.onViewCreated(view, savedInstanceState)
+        
         configurarRecycler()
         observarViewModel()
         configurarFiltros()
         configurarFecha()
         configurarBotones()
         configurarGraficos()
-
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -89,194 +75,149 @@ class ReporteFragment : Fragment() {
         binding.etFechaInicio.setText(fechaActual)
         binding.etFechaFin.setText(fechaActual)
 
-        binding.etFechaInicio.setOnClickListener {
+        val datePickerListener = { isInicio: Boolean ->
             val calendario = Calendar.getInstance()
             val year = calendario.get(Calendar.YEAR)
             val mes = calendario.get(Calendar.MONTH)
             val day = calendario.get(Calendar.DAY_OF_MONTH)
 
-            val datePicker = DatePickerDialog(
+            DatePickerDialog(
                 requireContext(),
-                { _, year, month, dayOfMonth ->
-                    val fechaSeleccionada = String.format("%02d/%02d/%04d", dayOfMonth, month + 1, year)
-                    binding.etFechaInicio.setText(fechaSeleccionada)
+                { _, y, m, d ->
+                    val fechaSeleccionada = String.format("%02d/%02d/%04d", d, m + 1, y)
+                    if (isInicio) binding.etFechaInicio.setText(fechaSeleccionada)
+                    else binding.etFechaFin.setText(fechaSeleccionada)
                 },
                 year, mes, day
-            )
-            datePicker.show()
+            ).show()
         }
-        binding.etFechaFin.setOnClickListener {
-            val calendario = Calendar.getInstance()
-            val year = calendario.get(Calendar.YEAR)
-            val mes = calendario.get(Calendar.MONTH)
-            val day = calendario.get(Calendar.DAY_OF_MONTH)
 
-            val datePicker = DatePickerDialog(
-                requireContext(),
-                { _, year, month, dayOfMonth ->
-                    val fechaSeleccionada = String.format("%02d/%02d/%04d", dayOfMonth, month + 1, year)
-                    binding.etFechaFin.setText(fechaSeleccionada)
-                },
-                year, mes, day
-            )
-            datePicker.show()
-        }
+        binding.etFechaInicio.setOnClickListener { datePickerListener(true) }
+        binding.etFechaFin.setOnClickListener { datePickerListener(false) }
     }
-    private fun configurarBotones(){
+
+    private fun configurarBotones() {
         binding.btnAplicarFiltros.setOnClickListener {
             aplicarFiltros()
         }
-        binding.opShow.setOnClickListener  {
-           toggleReport()
+        binding.opShow.setOnClickListener {
+            toggleReport()
         }
     }
-    private fun toggleReport(){
-        if(!visible){
-            visible = true
-            binding.opShow.setButtonDrawable(R.drawable.ic_hide)
+
+    private fun toggleReport() {
+        visible = !visible
+        if (visible) {
             binding.footerIPV.visibility = View.GONE
-        }else{
-            visible = false
-            binding.opShow.setButtonDrawable(R.drawable.ic_show)
+        } else {
             binding.footerIPV.visibility = View.VISIBLE
         }
     }
 
     private fun configurarRecycler() {
         adapter = ReporteAdapter(
-            categorias = emptyList()
+            onItemClick = { operacion ->
+                val bundle = Bundle().apply {
+                    putInt("operacionId", operacion.operacion.id)
+                }
+                findNavController().navigate(R.id.action_nav_reportes_to_detallesOperacion, bundle)
+            }
         )
         binding.recyclerReporte.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerReporte.adapter = adapter
     }
 
-    private fun configurarGraficos(){
-        // 🔹 Observa resumen por operación
+    private fun configurarGraficos() {
         viewModel.resumenOperacion.observe(viewLifecycleOwner) { resumen ->
-            val entries = resumen.map { PieEntry(it.totalImporte.toFloat(), it.tipoOperacion) }
-            ChartStyleUtil.setupPieChart(
-                binding.pieChartOperacion,
-                entries,
-                "Operaciones por Tipo"
-            )
+            val entries = resumen.map {
+                val tipo = when (it.tipoOperacion) {
+                    1 -> "Entrada"
+                    2 -> "Venta"
+                    3 -> "Devolución"
+                    4 -> "Merma"
+                    else -> "Otros"
+                }
+                PieEntry(it.totalImporte.toFloat(), tipo)
+            }
+            ChartStyleUtil.setupPieChart(binding.pieChartOperacion, entries, "Operaciones por Tipo")
         }
 
-        // 🔹 Observa resumen por método de pago
         viewModel.resumenPago.observe(viewLifecycleOwner) { resumen ->
             val entries = resumen.map { PieEntry(it.totalImporte.toFloat(), it.metodo_pago) }
-            ChartStyleUtil.setupPieChart(
-                binding.pieChartPago,
-                entries,
-                "Distribución por Método de Pago"
-            )
+            ChartStyleUtil.setupPieChart(binding.pieChartPago, entries, "Distribución por Método de Pago")
         }
 
-        // 🔹 Observa resumen por categoría
         viewModel.resumenCategoria.observe(viewLifecycleOwner) { resumen ->
             val entries = resumen.map { PieEntry(it.total.toFloat(), it.nombreCategoria) }
-            ChartStyleUtil.setupPieChart(
-                binding.pieChartCategoria,
-                entries,
-                "Ventas por Categoría"
-            )
+            ChartStyleUtil.setupPieChart(binding.pieChartCategoria, entries, "Ventas por Categoría")
         }
 
-        // 🔹 Observa resumen por producto
         viewModel.resumenProducto.observe(viewLifecycleOwner) { resumen ->
             val entries = resumen.mapIndexed { index, item ->
                 BarEntry(index.toFloat(), item.total.toFloat())
             }
-            ChartStyleUtil.setupBarChart(
-                binding.barChartProducto,
-                entries,
-                resumen.map { it.nombreProducto },
-                "Ventas por Producto"
-            )
+            val labels = resumen.map { it.nombreProducto }
+            ChartStyleUtil.setupBarChart(binding.barChartProducto, entries, labels, "Top Productos")
         }
 
-        // 🔹 Observa resumen por fecha
         viewModel.resumenFecha.observe(viewLifecycleOwner) { resumen ->
             val entries = resumen.mapIndexed { index, item ->
                 Entry(index.toFloat(), item.total.toFloat())
             }
-            ChartStyleUtil.setupLineChart(
-                binding.lineChartFecha,
-                entries,
-                "Evolución de Ventas por Fecha"
-            )
+            val labels = resumen.map { it.fecha }
+            ChartStyleUtil.setupLineChart(binding.lineChartFecha, entries, labels, "Tendencia")
         }
     }
 
     private fun configurarFiltros() {
-
-        // Categorías
         viewModel.categorias.observe(viewLifecycleOwner) { lista ->
-            val items = mutableListOf(
-                Categoria(0, null, "Todas"),
-            )
-            items += lista
-            val adapterCat = ArrayAdapter(
-                requireContext(),
-                android.R.layout.simple_list_item_1,
-                items.map { it.nombre }
-            )
+            val nombres = mutableListOf("Todas")
+            nombres.addAll(lista.map { it.nombre })
+            val adapterCat = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, nombres)
             binding.etCategoria.setAdapter(adapterCat)
+            adapter.setCategorias(lista)
         }
-        val items = listOf(
-            TipoOperacion(0, "Todas"),
-            TipoOperacion(1, "Entrada"),
-            TipoOperacion(2, "Venta"),
-            TipoOperacion(3, "Devolucion"),
-            TipoOperacion(4, "Merma"),
-        )
 
-        // Tipo de operación
-          val adapterTipo = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_list_item_1,
-            items.map { it.nombre }
-        )
+        val tipos = listOf("Todas", "Entrada", "Venta", "Devolucion", "Merma")
+        val adapterTipo = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, tipos)
         binding.etTipoOperacion.setAdapter(adapterTipo)
     }
 
     private fun aplicarFiltros() {
-        val tipo = obtenerTipoOperacionSeleccionado()
-        val categoria = binding.etCategoria.text.toString()
-        val formato = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val tipoNombre = binding.etTipoOperacion.text.toString()
+        val tipoId = when (tipoNombre) {
+            "Entrada" -> 1
+            "Venta" -> 2
+            "Devolucion" -> 3
+            "Merma" -> 4
+            else -> null
+        }
 
-        val fechaInicioDate = formato.parse(binding.etFechaInicio.text.toString())
-        val fechaFinDate = formato.parse(binding.etFechaFin.text.toString())
+        val categoriaNombre = binding.etCategoria.text.toString()
+        val categoriaId = if (categoriaNombre == "Todas") {
+            null
+        } else {
+            val cat = viewModel.categorias.value?.find { it.nombre == categoriaNombre }
+            cat?.idremote ?: cat?.id
+        }
+
+        val formato = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val fechaInicioDate = try { formato.parse(binding.etFechaInicio.text.toString()) } catch (e: Exception) { null }
+        val fechaFinDate = try { formato.parse(binding.etFechaFin.text.toString()) } catch (e: Exception) { null }
 
         val fechaInicioMillis = fechaInicioDate?.time ?: 0L
-        val fechaFinMillis = fechaFinDate?.time ?: Long.MAX_VALUE
-
-        val categoriaIng = viewModel.categorias.value?.singleOrNull{it.nombre == categoria}?.idremote
+        val fechaFinMillis = fechaFinDate?.time ?: System.currentTimeMillis()
 
         viewModel.aplicarFiltros(
             fechaInicio = fechaInicioMillis,
             fechaFin = fechaFinMillis,
-            tipoOperacionId = tipo,
-            categoria = categoriaIng
+            tipoOperacionId = tipoId,
+            categoria = categoriaId
         )
-    }
-
-    val items = listOf(
-        TipoOperacion(1, "Entrada"),
-        TipoOperacion(2, "Venta"),
-        TipoOperacion(3, "Devolucion"),
-        TipoOperacion(4, "Merma"),
-    )
-
-    private fun obtenerTipoOperacionSeleccionado(): Int? {
-        val posicion = items.indexOfFirst {
-            it.nombre == binding.etTipoOperacion.text.toString()
-        }
-        return if (posicion >= 0) items[posicion].id else null
     }
 
     @SuppressLint("SetTextI18n")
     private fun observarViewModel() {
-
         viewModel.reporte.observe(viewLifecycleOwner) { lista ->
             adapter.submitList(lista)
         }
@@ -284,9 +225,9 @@ class ReporteFragment : Fragment() {
         viewModel.ipv.observe(viewLifecycleOwner) { ipv ->
             binding.txtTotalVentas.text = Utils.formatCurrency(ipv.totalVentas)
             binding.txtTotalEntradas.text = Utils.formatCurrency(ipv.totalEntradas)
-            binding.txtTotalDevoluciones.text = Utils.formatCurrency(ipv.totalDevoluciones)
+            //binding.txtTotalDevoluciones.text = Utils.formatCurrency(ipv.totalDevoluciones)
             binding.txtTotalMermas.text = Utils.formatCurrency(ipv.totalMermas)
-            binding.txtTotalCostos.text = Utils.formatCurrency(ipv.totalCostos)
+            // binding.txtTotalCostos.text = Utils.formatCurrency(ipv.totalCostos)
             binding.txtGananciaBruta.text = Utils.formatCurrency(ipv.gananciaBruta)
             binding.txtMargen.text = "${Utils.formatPercent(ipv.margen)}%"
             binding.txtSaldoFinal.text = Utils.formatCurrency(ipv.saldoFinal)
@@ -298,23 +239,27 @@ class ReporteFragment : Fragment() {
         _binding = null
     }
 
-    class ReporteAdapter (
-        private val onItemClick: (OperacionConDetalles) -> Unit = {},
-        private val categorias: List<Categoria>?
-    ): ListAdapter<OperacionConDetalles, ReporteAdapter.ReporteViewHolder>(DiffCallback) {
+    class ReporteAdapter(
+        private val onItemClick: (OperacionConDetalles) -> Unit
+    ) : ListAdapter<OperacionConDetalles, ReporteAdapter.ReporteViewHolder>(DiffCallback) {
 
+        private var categorias: List<Categoria> = emptyList()
+
+        fun setCategorias(lista: List<Categoria>) {
+            this.categorias = lista
+            notifyDataSetChanged()
+        }
 
         object DiffCallback : DiffUtil.ItemCallback<OperacionConDetalles>() {
             override fun areItemsTheSame(old: OperacionConDetalles, new: OperacionConDetalles) =
                 old.operacion.id == new.operacion.id
-
             override fun areContentsTheSame(old: OperacionConDetalles, new: OperacionConDetalles) =
                 old == new
         }
 
-        inner class ReporteViewHolder(
-            private val binding: ItemReporteOperacionBinding
-        ) : RecyclerView.ViewHolder(binding.root) {
+        inner class ReporteViewHolder(private val binding: ItemReporteOperacionBinding) : 
+            RecyclerView.ViewHolder(binding.root) {
+            
             @SuppressLint("SetTextI18n")
             fun bind(item: OperacionConDetalles) {
                 val tipo = when (item.operacion.tipoOperacionId) {
@@ -332,21 +277,24 @@ class ReporteFragment : Fragment() {
                 }
 
                 binding.ivOperationType.setImageResource(style.iconRes)
-                binding.txtOperacionTitulo.text = "${tipo} #${item.operacion.id}"
-                binding.txtCategoria.text = "${item.detalles.map { it.categoriaProducto}}"
+                binding.txtOperacionTitulo.text = "$tipo #${item.operacion.id}"
+                
+                val catNames = item.detalles.map { 
+                    MapperUtil.obtenerNombreCategoria(it.categoriaProducto, categorias)
+                }.distinct().joinToString(", ")
+                
+                binding.txtCategoria.text = catNames
                 binding.txtFecha.text = item.operacion.fecha?.toFechaHoraString()
-                binding.tvQuantityChange.text = if (item.detalles.isNotEmpty()) "+${item.detalles.size}" else "${item.detalles.count()}"
+                binding.tvQuantityChange.text = if (item.detalles.isNotEmpty()) "+${item.detalles.size}" else "0"
                 binding.quantityBadge.setCardBackgroundColor(style.badgeColor.toColorInt())
                 binding.tvQuantityChange.setTextColor(style.badgeTextColor.toColorInt())
-                binding.txtTotal.text = "Total: ${item.operacion.importeTotal}"
+                binding.txtTotal.text = "Total: ${Utils.formatCurrency(item.operacion.importeTotal?:0.0)}"
                 itemView.setOnClickListener { onItemClick(item) }
             }
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ReporteViewHolder {
-            val binding = ItemReporteOperacionBinding.inflate(
-                LayoutInflater.from(parent.context), parent, false
-            )
+            val binding = ItemReporteOperacionBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             return ReporteViewHolder(binding)
         }
 
@@ -354,5 +302,4 @@ class ReporteFragment : Fragment() {
             holder.bind(getItem(position))
         }
     }
-
 }

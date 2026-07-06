@@ -64,6 +64,26 @@ class ProductosViewModel @Inject constructor(
     val _unidadSeleccionadaNombre = MutableLiveData<String>()
     val unidadseleccionadaNombre: LiveData<String> = _unidadSeleccionadaNombre
 
+    init {
+        ensureDefaults()
+    }
+
+    private fun ensureDefaults() {
+        viewModelScope.launch {
+            // Asegurar categoría por defecto
+            val categorias = repoCategoria.obtenerCategorias()
+            if (categorias.isEmpty()) {
+                repoCategoria.insertarCategoria(listOf(Categoria(nombre = "General", idremote = 0)))
+            }
+
+            // Asegurar unidad por defecto
+            val unidades = repoUnidad.obtenerUnidades()
+            if (unidades.isEmpty()) {
+                repoUnidad.insertarUnidades(listOf(Unidad(nombre = "U", idExterno = 0)))
+            }
+        }
+    }
+
     // Flujo combinado que se expone al Fragment
     val productosFiltrados: StateFlow<List<Producto>> =
         combine(productos, _query, _categoriaSeleccionadaId) { lista, texto, categoriaId ->
@@ -127,7 +147,6 @@ class ProductosViewModel @Inject constructor(
         _categoriaSeleccionadaIdRemote.value = null
         _categoriaSeleccionadaNombre.value = "Todas"
     }
-
 
     fun setUnidadSeleccionada(idLocal: Int, idRemote: Int?, nombre: String) {
         _unidadSeleccionadaIdLocal.value = idLocal

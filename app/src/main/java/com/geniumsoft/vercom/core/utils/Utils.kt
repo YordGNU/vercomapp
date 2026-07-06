@@ -123,6 +123,8 @@ class Utils {
          */
         fun Date.toFechaString(): String = formatoFecha.format(this)
 
+        fun String.toFechaTString(): String = formatoFecha.format(this).replace(":", "-")
+
         /**
          * Convierte un Date a String con fecha y hora
          */

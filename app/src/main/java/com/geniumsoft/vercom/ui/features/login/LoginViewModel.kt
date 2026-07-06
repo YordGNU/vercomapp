@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.geniumsoft.vercom.R
+import com.geniumsoft.vercom.core.utils.PreferencesHelper
 import com.geniumsoft.vercom.data.local.dao.SesionDao
 import com.geniumsoft.vercom.data.local.entities.Sesion
 import com.geniumsoft.vercom.data.repository.interfaces.LoginRepository
@@ -13,7 +14,11 @@ import com.geniumsoft.vercom.ui.features.login.data.Result
 import kotlinx.coroutines.launch
 
 
-class LoginViewModel(private val loginRepository: LoginRepository, private val sesionDao: SesionDao) : ViewModel() {
+class LoginViewModel(
+    private val loginRepository: LoginRepository, 
+    private val sesionDao: SesionDao,
+    private val prefs: PreferencesHelper
+) : ViewModel() {
 
     private val _loginForm = MutableLiveData<LoginFormState>()
     val loginFormState: LiveData<LoginFormState> = _loginForm
@@ -27,6 +32,8 @@ class LoginViewModel(private val loginRepository: LoginRepository, private val s
             if (result is Result.Success) {
                 val loggedUser = result.data
 
+                val puntoVentaId = prefs.puntoVentaId
+
                 _loginResult.postValue(
                     LoginResult(success = LoggedInUserView(loggedUser.displayName))
                 )
@@ -35,7 +42,7 @@ class LoginViewModel(private val loginRepository: LoginRepository, private val s
                     Sesion(
                         userId = loggedUser.userId.toInt(),
                         userName = loggedUser.displayName,
-                        puntoVentaId = null,
+                        puntoVentaId = if (puntoVentaId != -1) puntoVentaId else null,
                         fechaLogin = System.currentTimeMillis()
                     )
                 )

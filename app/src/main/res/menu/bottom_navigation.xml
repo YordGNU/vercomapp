@@ -7,7 +7,7 @@
         <item
             android:id="@+id/nav_home"
             android:icon="@drawable/ic_shop"
-            android:title="@string/dashboard" />
+            android:title="@string/Inicio" />
 
         <item
             android:id="@+id/nav_productos"

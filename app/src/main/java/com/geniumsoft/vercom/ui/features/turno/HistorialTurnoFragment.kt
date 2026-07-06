@@ -115,12 +115,12 @@ class HistorialTurnoFragment : Fragment(R.layout.fragment_historial_turno) {
         val promedio = if (lista.isNotEmpty()) totalMes / lista.size else 0.0
 
         // Diferencias (cuando saldoFinal ≠ saldoInicial)
-        val diffs = lista.count { (it.saldoFinal ?: 0.0) != it.saldoInicial }
+        lista.count { (it.saldoFinal ?: 0.0) != it.saldoInicial }
 
         // Actualizar vistas
         binding.tvMonthTotal.text = "${Utils.formatCurrency(totalMes)}"
         binding.tvAverage.text = "${Utils.formatCurrency(promedio)}"
-        binding.tvDiffs.text = diffs.toString()
+       // binding.tvDiffs.text = diffs.toString()
     }
 
     override fun onDestroyView() {

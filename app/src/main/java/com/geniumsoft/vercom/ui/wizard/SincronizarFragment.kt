@@ -67,13 +67,13 @@ class SincronizarFragment : Fragment() {
         }
 
         viewModel.operadores.observe(viewLifecycleOwner) { lista ->
-            if (lista.isNotEmpty()) {
+           /* if (lista.isNotEmpty()) {
                 binding.txtInfoOperadores.text = "Pendientes a sincronizar: ${lista.size}"
                 binding.iconCheckOperadores.visibility = View.VISIBLE
             } else {
                 binding.txtInfoOperadores.text = "Modo offline: no se descargaron operadores"
                 binding.iconCheckOperadores.visibility = View.GONE
-            }
+            }*/
         }
 
         binding.btnSincronizarTodo.setOnClickListener {
@@ -90,7 +90,7 @@ class SincronizarFragment : Fragment() {
                     binding.iconCheckProductos.setImageResource(R.drawable.ic_check_circle)
                     binding.iconCheckCategorias.setImageResource(R.drawable.ic_check_circle)
                     binding.iconCheckUnidades.setImageResource(R.drawable.ic_check_circle)
-                    binding.iconCheckOperadores.setImageResource(R.drawable.ic_check_circle)
+                   // binding.iconCheckOperadores.setImageResource(R.drawable.ic_check_circle)
 
                     binding.imgProducto.setColorFilter(
                         ContextCompat.getColor(requireContext(), R.color.vercom_success_light),
@@ -104,15 +104,15 @@ class SincronizarFragment : Fragment() {
                         ContextCompat.getColor(requireContext(), R.color.vercom_success_light),
                         PorterDuff.Mode.SRC_IN
                     )
-                    binding.imgOperador.setColorFilter(
+                  /*  binding.imgOperador.setColorFilter(
                         ContextCompat.getColor(requireContext(), R.color.vercom_success_light),
                         PorterDuff.Mode.SRC_IN
-                    )
+                    )*/
 
                     binding.txtInfoProductos.text = "Sincronizado correctamente"
                     binding.txtInfoCategorias.text = "Sincronizado correctamente"
                     binding.txtInfoUnidades.text = "Sincronizado correctamente"
-                    binding.txtInfoOperadores.text = "Sincronizado correctamente"
+                   // binding.txtInfoOperadores.text = "Sincronizado correctamente"
 
                     binding.txtInfo.text = "✅ Sincronización completada"
 
@@ -124,6 +124,7 @@ class SincronizarFragment : Fragment() {
                         operador = viewModel.operador.value ?: "",
                         puntoVentaID = viewModel.puntoVentaId.value?:0,
                         puntoVentaNombre = viewModel.puntoVentaNombre.value?:"",
+                        offlineMode = viewModel.offlineMode.value?: false
                     )
                 }
             )

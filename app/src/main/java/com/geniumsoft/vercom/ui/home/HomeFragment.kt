@@ -84,6 +84,9 @@ class HomeFragment : Fragment() {
     }
 
     private fun configurarObservers() {
+        viewModel.turno.observe(viewLifecycleOwner){ turno ->
+            binding.btnCerrarTurno.isEnabled = turno?.abierto == true
+        }
         viewModel.saldoInicial.observe(viewLifecycleOwner) { saldo_inicial ->
             binding.tvSaldoInicial.text = "${saldo_inicial?: 0.0}"
         }

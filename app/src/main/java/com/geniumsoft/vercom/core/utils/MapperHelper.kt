@@ -8,13 +8,13 @@ object MapperUtil {
 
     fun obtenerNombreUnidad(idUnidad: Int?, unidades: List<Unidad>?): String {
         return unidades
-            ?.firstOrNull { it.idExterno == idUnidad }
+            ?.firstOrNull { it.idExterno == idUnidad || it.idLocal == idUnidad }
             ?.nombre ?: "U"
     }
 
     fun obtenerNombreCategoria(idCategoria: Int?, categorias: List<Categoria>?): String {
         return categorias
-            ?.firstOrNull { it.idremote == idCategoria }
+            ?.firstOrNull { it.idremote == idCategoria || it.id == idCategoria }
             ?.nombre ?: "SIN CATEGORÍA"
     }
 

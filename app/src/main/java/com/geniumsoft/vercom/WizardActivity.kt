@@ -43,31 +43,23 @@ class WizardActivity : AppCompatActivity() {
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
         binding = ActivityWizardBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         isFullscreen = true
-
         val viewPager = binding.viewPagerWizard
-
         // Deshabilitar swipe manual
         viewPager.isUserInputEnabled = false
-
         val adapter = WizardAdapter(this)
         binding.viewPagerWizard.adapter = adapter
-
         // Bloquear swipe
         binding.viewPagerWizard.isUserInputEnabled = false
-
-
         // TabLayout como indicador visual
         binding.dotsIndicator.attachTo(binding.viewPagerWizard)
-
-
     }
 
     fun finalizarWizard(
         apiUrl: String,
         darkMode: Boolean,
+        offlineMode: Boolean,
         operador: String,
         puntoVentaID: Int,
         puntoVentaNombre: String
@@ -76,6 +68,7 @@ class WizardActivity : AppCompatActivity() {
 
         prefsHelper.apiUrl = apiUrl
         prefsHelper.darkMode = darkMode
+        prefsHelper.offlineMode = offlineMode
         prefsHelper.operadorInicial = operador
         prefsHelper.puntoVentaId = puntoVentaID
         prefsHelper.puntoVentaNombre = puntoVentaNombre

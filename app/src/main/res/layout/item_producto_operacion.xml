@@ -4,130 +4,159 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
-    android:layout_marginTop="8dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
-    app:layout_constraintStart_toEndOf="parent"
-    app:strokeWidth="0dp">
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginVertical="6dp"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="0dp"
+    style="@style/Widget.Material3.CardView.Outlined">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp"> <!-- Imagen con esquinas redondeadas -->
-        <!-- Badge de Estado (Sincronización) -->
+        android:padding="12dp">
 
+        <!-- Imagen del Producto -->
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/imgProducto"
-            android:layout_width="100dp"
-            android:layout_height="0dp"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
             android:scaleType="centerCrop"
             android:src="@drawable/ic_producto"
-            app:layout_constraintBottom_toBottomOf="@+id/layoutPrecios"
-            app:layout_constraintEnd_toStartOf="@id/layoutPrecios"
-            app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/txtNombre"
-            app:layout_constraintVertical_bias="0.0"
+            app:layout_constraintTop_toTopOf="parent"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
 
-        <!-- Nombre del Producto -->
+        <!-- Información -->
         <TextView
             android:id="@+id/txtNombre"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="16dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Reloj Premium con nombre largo"
-            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/imgProducto"
-            app:layout_constraintTop_toTopOf="parent" />
-        <!-- Código de Producto -->
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Nombre del Producto" />
+
         <TextView
             android:id="@+id/txtSKU"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="SKU: SMNS3TRSD"
+            android:alpha="0.6"
             android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toEndOf="@id/txtNombre"
             app:layout_constraintStart_toStartOf="@id/txtNombre"
-            app:layout_constraintTop_toBottomOf="@id/txtNombre" />
-        <!-- Precios: Precio y Costo en una línea o agrupados -->
+            app:layout_constraintTop_toBottomOf="@id/txtNombre"
+            tools:text="SKU: 12345678" />
+
         <LinearLayout
-            android:id="@+id/layoutPrecios"
-            android:layout_width="0dp"
+            android:id="@+id/priceContainer"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgProducto"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal"
             app:layout_constraintStart_toStartOf="@id/txtNombre"
-            app:layout_constraintTop_toBottomOf="@+id/txtSKU">
+            app:layout_constraintTop_toBottomOf="@id/txtSKU">
 
             <TextView
                 android:id="@+id/txtPrecio"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="PRECIO: $125"
-                android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
+                android:alpha="0.7"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                tools:text="$125.00" />
 
             <TextView
                 android:id="@+id/txtImporte"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="IMP: $299.00"
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:layout_marginStart="12dp"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorPrimary"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                tools:text="Subtotal: $250.00" />
+        </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="4dp"
-                android:background="@drawable/bg_quantity_selector"
-                android:orientation="horizontal"
-                android:padding="8dp">
+        <!-- Selector de Cantidad y Pago -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintTop_toBottomOf="@id/imgProducto">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnMenos"
-                    android:layout_width="24dp"
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                app:cardCornerRadius="20dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
                     android:layout_height="match_parent"
-                    android:padding="0dp"
-                    app:icon="@drawable/ic_minus"
-                    app:iconSize="24dp" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/txtCantidad"
-                    style="?attr/textAppearanceTitleMedium"
-                    android:layout_width="50dp"
-                    android:layout_height="match_parent"
-                    android:background="@null"
-                    android:gravity="center"
-                    android:imeOptions="actionDone"
-                    android:inputType="numberDecimal"
-                    android:text="1" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnMenos"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:padding="0dp"
+                        android:paddingStart="8dp"
+                        app:icon="@drawable/ic_minus"
+                        app:iconSize="18dp"
+                        app:iconTint="?attr/colorPrimary" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnMas"
-                    android:layout_width="24dp"
-                    android:layout_height="match_parent"
-                    android:padding="0dp"
-                    app:icon="@drawable/ic_plus"
-                    app:iconSize="24dp" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/txtCantidad"
+                        android:layout_width="44dp"
+                        android:layout_height="match_parent"
+                        android:background="@android:color/transparent"
+                        android:gravity="center"
+                        android:inputType="numberDecimal"
+                        android:padding="0dp"
+                        android:text="1"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                        android:textStyle="bold" />
 
-                <Switch
-                    android:id="@+id/swTransfer"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginEnd="0dp"
-                    android:drawableStart="@drawable/ic_transferencia"
-                    android:enabled="false"
-                    android:gravity="right"
-                    tools:ignore="UseSwitchCompatOrMaterialXml" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnMas"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:paddingStart="8dp"
+                        app:icon="@drawable/ic_plus"
+                        app:iconSize="18dp"
+                        app:iconTint="?attr/colorPrimary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-            </LinearLayout>
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="8dp"
+                android:alpha="0.6"
+                android:src="@drawable/ic_transferencia"
+                app:tint="?attr/colorOnSurface" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/swTransfer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="0dp"
+                android:scaleX="0.9"
+                android:scaleY="0.9" />
 
         </LinearLayout>
 

@@ -33,10 +33,10 @@ class HistorialTurnoAdapter(
         private val tvDate: TextView = itemView.findViewById(R.id.tvDate)
         private val tvStatusBadge: TextView = itemView.findViewById(R.id.tvStatusBadge)
 
-        private val lbBalance: TextView = itemView.findViewById(R.id.lblBalance)
+       // private val lbBalance: TextView = itemView.findViewById(R.id.lblBalance)
         private val tvBalanceValue: TextView = itemView.findViewById(R.id.tvBalanceValue)
 
-        private val lbUser: TextView = itemView.findViewById(R.id.lbUser)
+      //  private val lbUser: TextView = itemView.findViewById(R.id.lbUser)
         private val tvUser: TextView = itemView.findViewById(R.id.tvUser)
         private val viewLine: View = itemView.findViewById(R.id.viewLine)
         private val viewDot: View = itemView.findViewById(R.id.viewDot)
@@ -51,9 +51,9 @@ class HistorialTurnoAdapter(
             // Estado
             if (turno.abierto) {
                 tvStatusBadge.text = "Abierto"
-                lbUser.text = "Abierto por"
+               // lbUser.text = "Abierto por"
                 tvStatusBadge.setTextColor(Color.parseColor("#F97316")) // naranja
-                lbBalance.text = "Saldo Inicial"
+                // lbBalance.text = "Saldo Inicial"
                 tvBalanceValue.text = "${Utils.formatCurrency(turno.saldoInicial ?: 0.0)}"
             } else {
                 tvStatusBadge.text = "Cerrado"

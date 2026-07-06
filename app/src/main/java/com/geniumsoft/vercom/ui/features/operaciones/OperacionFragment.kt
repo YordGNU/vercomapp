@@ -20,6 +20,7 @@ import com.geniumsoft.vercom.core.utils.Utils.Companion.toFechaHoraString
 import com.geniumsoft.vercom.data.local.entities.OperacionConDetalles
 import com.geniumsoft.vercom.databinding.FragmentOperacionesBinding
 import com.google.android.material.card.MaterialCardView
+import com.tbuonomo.viewpagerdotsindicator.setBackgroundCompat
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -41,9 +42,11 @@ class OperacionFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel.cargarDatos()
         configurarRecycler()
         accionTarjetas()
         configurarBotones()
+        configurarObservers()
     }
 
     private fun animarCard(card: View) {
@@ -54,6 +57,56 @@ class OperacionFragment : Fragment() {
             .withEndAction {
                 card.animate().scaleX(1f).scaleY(1f).duration = 100
             }
+    }
+
+    private fun configurarObservers(){
+
+        viewModel.turno.observe(viewLifecycleOwner){ turno ->
+            if (turno?.abierto == true) {
+                binding.ivOpenTurno.setBackgroundResource(R.drawable.bg_circle_light_green)
+                binding.cardCierre.isEnabled = true
+            }else{
+                binding.cardCierre.isEnabled = false
+                binding.cardCierre.setCardBackgroundColor(Color.parseColor("#1FBDBCBC"))
+                binding.ivOpenTurno.setBackgroundResource(R.drawable.bg_circle_light_red)
+            }
+        }
+        viewModel.cont_entrada.observe(viewLifecycleOwner) { entrada ->
+            binding.tvcontEntrada.text = if (entrada != 0){
+                binding.tvcontEntrada.visibility = View.VISIBLE
+                "+${entrada}"
+            }  else{
+                binding.tvcontEntrada.visibility = View.GONE
+                return@observe
+            }
+        }
+        viewModel.cont_venta.observe(viewLifecycleOwner) { venta ->
+            binding.tvcontVenta.text = if (venta != 0){
+                binding.tvcontVenta.visibility = View.VISIBLE
+                "+${venta}"
+            }  else{
+                binding.tvcontVenta.visibility = View.GONE
+                return@observe
+            }
+        }
+        viewModel.cont_devol.observe(viewLifecycleOwner) { devolucion ->
+            binding.tvcontDevolucion.text = if (devolucion != 0){
+                binding.tvcontDevolucion.visibility = View.VISIBLE
+                "+${devolucion}"
+            }  else{
+                binding.tvcontDevolucion.visibility = View.GONE
+                return@observe
+            }
+        }
+        viewModel.cont_merma.observe(viewLifecycleOwner) { merma ->
+            binding.tvcontMerma.text = if (merma != 0){
+                binding.tvcontMerma.visibility = View.VISIBLE
+                "+${merma}"
+            }  else{
+                binding.tvcontMerma.visibility = View.GONE
+                return@observe
+            }
+        }
     }
 
     private fun configurarRecycler(){

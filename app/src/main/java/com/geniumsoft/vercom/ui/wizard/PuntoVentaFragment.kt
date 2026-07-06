@@ -1,31 +1,21 @@
 package com.geniumsoft.vercom.ui.wizard
 
-import android.graphics.drawable.Animatable
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.lifecycleScope
-import com.geniumsoft.vercom.R
 import com.geniumsoft.vercom.WizardActivity
-import com.geniumsoft.vercom.data.remote.RetrofitClient
 import com.geniumsoft.vercom.data.remote.dto.PuntoVentaDto
 import com.geniumsoft.vercom.databinding.FragmentPuntoVentaBinding
-import kotlinx.coroutines.launch
 
 class PuntoVentaFragment : Fragment() {
 
     private var _binding: FragmentPuntoVentaBinding? = null
     private val binding get() = _binding!!
     private val viewModel: WizardViewModel by activityViewModels()
-
-    private var listaPV = emptyList<PuntoVentaDto>()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -39,8 +29,25 @@ class PuntoVentaFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.txtEstadoCarga.text = "Cargando puntos de venta..."
-        binding.progressPuntosVenta.visibility = View.VISIBLE
+        viewModel.offlineMode.observe(viewLifecycleOwner){
+            mode ->
+            if (mode == false){
+                binding.txtEstadoCarga.text = "Cargando puntos de venta..."
+                binding.txtPuntoVenta.hint = "Selecciones el punto de venta"
+                binding.progressPuntosVenta.visibility = View.VISIBLE
+            }
+            else{
+                binding.txtEstadoCarga.text = "Modo offline.."
+                binding.progressPuntosVenta.visibility = View.GONE
+                val adapterOffline = ArrayAdapter(
+                    requireContext(),
+                    android.R.layout.simple_spinner_dropdown_item,
+                    listOf("0 - Tienda Offline")
+                )
+                binding.txtPuntoVenta.setAdapter(adapterOffline)
+                viewModel.setPuntoVenta(0, "Tienda - Offline")
+            }
+        }
 
         // Observar la lista precargada
         viewModel.puntosVenta.observe(viewLifecycleOwner) { lista ->
@@ -66,14 +73,11 @@ class PuntoVentaFragment : Fragment() {
                     viewModel.setPuntoVenta(seleccionado.id, seleccionado.nombre)
                 }
             }
-
         }
-
 
         binding.btnAtras.setOnClickListener {
             val viewPager = (requireActivity() as WizardActivity).binding.viewPagerWizard
             val posicionActual = viewPager.currentItem
-
             if (posicionActual > 0) {
                 viewPager.currentItem = posicionActual - 1
             }
@@ -81,12 +85,10 @@ class PuntoVentaFragment : Fragment() {
 
         binding.btnSiguiente.setOnClickListener {
             val texto = binding.txtPuntoVenta.text.toString()
-
             if (texto.isBlank()) {
                 binding.tilPuntoVenta.error = "Seleccione un punto de venta"
                 return@setOnClickListener
             }
-
             binding.tilPuntoVenta.error = null
 
             val idSeleccionado = texto.split(" - ")[0].toIntOrNull()

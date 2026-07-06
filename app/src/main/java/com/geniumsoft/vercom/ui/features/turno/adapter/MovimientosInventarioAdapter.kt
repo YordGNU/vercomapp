@@ -19,15 +19,15 @@ class MovimientosInventarioAdapter :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: SaldoProductoUI) {
-            binding.txtNombreProducto.text = item.nombre
-            binding.txtCodigoProducto.text = "SKU: ${item.codigo}"
-            binding.txtCantInicial.text = "CANT: ${item.cantidadInicial}"
-            binding.txtSaldoInicial.text = "IMP: ${Utils.formatCurrency(item.saldoInicial)}"
-            binding.txtCantFinal.text = "CANT: ${item.cantidadFinal}"
-            binding.txtSaldoFinal.text = "IMP: ${Utils.formatCurrency(item.saldoFinal)}"
+            binding.tvNombreProducto.text = item.nombre
+           // binding.txtCodigoProducto.text = "SKU: ${item.codigo}"
+            binding.tvSaldoInicial.text = "CANT: ${item.cantidadInicial}"
+            binding.tvCantidadVendida.text = "IMP: ${Utils.formatCurrency(item.diferencia)}"
+            binding.tvSaldoFinal.text = "CANT: ${item.cantidadFinal}"
+            binding.tvStockTotal.text = item.cantidadFinal.toString()
             // 🔎 Indicador de variación de stock
             when {
-                item.cantidadFinal < item.cantidadInicial -> {
+             /*   item.cantidadFinal < item.cantidadInicial -> {
                     binding.imgIndicador.setImageResource(R.drawable.ic_arrow_dawn)
                     binding.imgIndicador.setColorFilter(
                         ContextCompat.getColor(binding.root.context, R.color.vercom_error_light)
@@ -45,16 +45,18 @@ class MovimientosInventarioAdapter :
                         ContextCompat.getColor(binding.root.context, R.color.vercom_info_light)
                     )
                 }
+
+              */
             }
         }
 
         fun bindPartial(item: SaldoProductoUI, payloads: Bundle) {
             payloads.keySet().forEach { key ->
                 when (key) {
-                    "cantidadInicial" -> binding.txtCantInicial.text = "CANT: ${item.cantidadInicial}"
-                    "saldoInicial" -> binding.txtSaldoInicial.text = "IMP: ${Utils.formatCurrency(item.saldoInicial)}"
-                    "cantidadFinal" -> binding.txtCantFinal.text = "CANT: ${item.cantidadFinal}"
-                    "saldoFinal" -> binding.txtSaldoFinal.text = "IMP: ${Utils.formatCurrency(item.saldoFinal)}"
+                    "cantidadInicial" -> binding.tvSaldoInicial.text = "CANT: ${item.cantidadInicial}"
+                    "saldoInicial" -> binding.tvSaldoInicial.text = "IMP: ${Utils.formatCurrency(item.saldoInicial)}"
+                    "cantidadFinal" -> binding.tvSaldoFinal.text = "CANT: ${item.cantidadFinal}"
+                    "saldoFinal" -> binding.tvStockTotal.text = item.saldoFinal.toString()
                 }
             }
         }
