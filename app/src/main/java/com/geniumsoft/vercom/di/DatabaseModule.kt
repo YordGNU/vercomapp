@@ -2,19 +2,11 @@ package com.geniumsoft.vercom.di
 
 import android.content.Context
 import androidx.room.Room
-import com.geniumsoft.vercom.data.local.AppDatabase
-import com.geniumsoft.vercom.data.local.dao.AuditoriaDao
-import com.geniumsoft.vercom.data.local.dao.CategoriaDao
-import com.geniumsoft.vercom.data.local.dao.OperacionDao
-import com.geniumsoft.vercom.data.local.dao.OperacionDetalleDao
-import com.geniumsoft.vercom.data.local.dao.ProductoDao
-import com.geniumsoft.vercom.data.local.dao.SaldoProductoDao
-import com.geniumsoft.vercom.data.local.dao.SesionDao
-import com.geniumsoft.vercom.data.local.dao.SyncLogDao
-import com.geniumsoft.vercom.data.local.dao.TurnoDao
-import com.geniumsoft.vercom.data.local.dao.UnidadDao
-import com.geniumsoft.vercom.data.local.dao.UsuarioDao
-import com.geniumsoft.vercom.data.local.entities.SaldoProducto
+import com.geniumsoft.vercom.core.constants.AppConstants
+import com.geniumsoft.vercom.data.local.VercomDatabase
+import com.geniumsoft.vercom.data.local.dao.*
+import com.geniumsoft.vercom.data.remote.api.ApiClient
+import com.geniumsoft.vercom.data.remote.api.ApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,33 +18,41 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
 
-    // DATABASE
     @Provides
     @Singleton
-    fun provideDatabase(
-        @ApplicationContext appContext: Context
-    ): AppDatabase =
-        Room.databaseBuilder(
-            appContext,
-            AppDatabase::class.java,
-            "vercom_db"
-        ).build()
+    fun provideVercomDatabase(
+        @ApplicationContext context: Context
+    ): VercomDatabase {
+        return Room.databaseBuilder(
+            context,
+            VercomDatabase::class.java,
+            AppConstants.DB_NAME
+        )
+            .fallbackToDestructiveMigration()
+            .build()
+    }
 
-    // DAOs
-    @Provides fun provideProductoDao(db: AppDatabase): ProductoDao = db.productoDao()
+    @Provides
+    @Singleton
+    fun provideProductoDao(database: VercomDatabase): ProductoDao {
+        return database.productoDao()
+    }
 
-    @Provides fun provideCategoriaDao(db: AppDatabase): CategoriaDao = db.categoriaDao()
+    @Provides
+    @Singleton
+    fun provideOperacionDao(database: VercomDatabase): OperacionDao {
+        return database.operacionDao()
+    }
 
-    @Provides fun provideUnidadDao(db: AppDatabase): UnidadDao = db.unidadDao()
+    @Provides
+    @Singleton
+    fun provideClienteDao(database: VercomDatabase): ClienteDao {
+        return database.clienteDao()
+    }
 
-    @Provides fun provideUsuarioDao(db: AppDatabase): UsuarioDao = db.usuarioDao()
-
-    @Provides fun provideSesionDao(db: AppDatabase): SesionDao = db.sesionDao()
-
-    @Provides fun provideOperacionDao(db: AppDatabase): OperacionDao = db.operacionDao()
-    @Provides fun provideOperacionDetalleDao(db: AppDatabase): OperacionDetalleDao = db.operacionDetalleDao()
-    @Provides fun provideSyncLogDao(db: AppDatabase): SyncLogDao = db.syncLogDao()
-    @Provides fun provideAuditoriaDao(db: AppDatabase): AuditoriaDao = db.auditoriaDao()
-    @Provides fun provideTurnoDao(db: AppDatabase): TurnoDao = db.turnoDao()
-    @Provides fun provideSaldoProductoDao(db: AppDatabase): SaldoProductoDao = db.saldoProductoDao()
+    @Provides
+    @Singleton
+    fun provideCarritoDao(database: VercomDatabase): CarritoDao {
+        return database.carritoDao()
+    }
 }
